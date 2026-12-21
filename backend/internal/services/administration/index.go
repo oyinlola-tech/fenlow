@@ -9,12 +9,12 @@ import (
 )
 
 type Service struct {
-	DummyHash string
- RequestFingerprintKey []byte
-	Store     *repositories.StaffStore
-	Config    configs.StaffConfig
-	Emails    jobs.EmailSender
-	Cache     *redis.Client
+	DummyHash             string
+	RequestFingerprintKey []byte
+	Store                 *repositories.StaffStore
+	Config                configs.StaffConfig
+	Emails                jobs.EmailSender
+	Cache                 *redis.Client
 }
 
 type Principal struct {

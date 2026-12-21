@@ -4,18 +4,14 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"net/http"
 	"net/url"
 	"strings"
-	"time"
 
 	"github.com/go-webauthn/webauthn/protocol"
 	"github.com/go-webauthn/webauthn/webauthn"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
-	"fenlow/backend/internal/constants"
-	"fenlow/backend/internal/databases/dbgen"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/lib"
 )
@@ -110,4 +106,3 @@ func savePasskey(ctx context.Context, tx pgx.Tx, id uuid.UUID, credential *webau
 	_, err = tx.Exec(ctx, "INSERT INTO customer_passkeys(credential_id,user_id,credential,flags) VALUES ($1,$2,$3,$4)", credential.ID, id, raw, int(credential.Flags.ProtocolValue()))
 	return err
 }
-

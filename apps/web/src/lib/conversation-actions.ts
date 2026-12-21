@@ -10,7 +10,15 @@ export type PendingMessage = {
 
 type Ref<T> = { current: T };
 
-export function conversationActions({ socket, queue, typingSent, readVisible, updateQueue, updateCursor, setMutationError }: {
+export function conversationActions({
+  socket,
+  queue,
+  typingSent,
+  readVisible,
+  updateQueue,
+  updateCursor,
+  setMutationError,
+}: {
   socket: Ref<WebSocket | null>;
   queue: Ref<Map<string, PendingMessage>>;
   typingSent: Ref<boolean>;

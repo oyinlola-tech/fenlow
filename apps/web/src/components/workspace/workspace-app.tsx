@@ -165,7 +165,14 @@ export function WorkspaceApp({
       {loading ? (
         <div className="console-state">Loading workspace…</div>
       ) : workspaces === null ? (
-        <WorkspaceAuthForm mode={mode} authOnly={authOnly} busy={busy} message={message} run={run} refresh={refresh} />
+        <WorkspaceAuthForm
+          mode={mode}
+          authOnly={authOnly}
+          busy={busy}
+          message={message}
+          run={run}
+          refresh={refresh}
+        />
       ) : (
         <div className={`console-layout workspace-layout ${collapsed ? "is-collapsed" : ""}`}>
           <WorkspaceNavigation

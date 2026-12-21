@@ -188,7 +188,15 @@ export function useConversation(workspace: string, conversation: string) {
     };
   }, [workspace, conversation, merge, flush, updateCursor, updateQueue]);
 
-  const actions = conversationActions({ socket, queue, typingSent, readVisible, updateQueue, updateCursor, setMutationError });
+  const actions = conversationActions({
+    socket,
+    queue,
+    typingSent,
+    readVisible,
+    updateQueue,
+    updateCursor,
+    setMutationError,
+  });
 
   return {
     messages,
