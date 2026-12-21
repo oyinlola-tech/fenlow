@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/fenlow_session.dart';
 
@@ -45,7 +46,9 @@ class _WorkspaceSignInState extends ConsumerState<WorkspaceSignIn> {
     } on DioException catch (error) {
       if (mounted)
         setState(
-          () => message = error.response?.statusCode == 403
+          () => message = error.error is PlatformException
+              ? 'Device verification is unavailable. Check Google Play services and try again.'
+              : error.response?.statusCode == 403
               ? 'Sign in on the Fenlow website to complete verification, or try again later.'
               : 'Request failed. Check your details and try again.',
         );
