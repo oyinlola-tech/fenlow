@@ -253,7 +253,9 @@ textarea {
 button {
   border-radius: 8px;
   font-weight: 600;
-  transition: background-color 160ms var(--ease), border-color 160ms var(--ease);
+  transition:
+    background-color 160ms var(--ease),
+    border-color 160ms var(--ease);
 }
 
 button:hover:not(:disabled) {
@@ -277,7 +279,9 @@ button.selected {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
@@ -327,7 +331,8 @@ button.selected {
 .staff-auth-sheet-back {
   inset: 12% 15% 13%;
   transform: rotate(-10deg);
-  background: var(--surface-secondary) url("./assets/studio-portrait-nav.webp") center / cover;
+  background: var(--surface-secondary) url("./assets/studio-portrait-nav.webp")
+    center / cover;
 }
 
 .staff-auth-sheet-front {
@@ -339,7 +344,8 @@ button.selected {
 .staff-auth-art-image {
   height: 76%;
   border-radius: 10px;
-  background: var(--stage-glow) url("./assets/coastal-film-nav.webp") center / cover;
+  background: var(--stage-glow) url("./assets/coastal-film-nav.webp") center /
+    cover;
 }
 
 .staff-auth-art-lines {

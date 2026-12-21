@@ -21,11 +21,11 @@ import (
 
 type ChallengeError struct {
 	Kind string
-	Err error
+	Err  error
 }
 
-func (e ChallengeError) Error() string { return e.Err.Error() }
-func (e ChallengeError) Unwrap() error { return e.Err }
+func (e ChallengeError) Error() string  { return e.Err.Error() }
+func (e ChallengeError) Unwrap() error  { return e.Err }
 func (e ChallengeError) Reason() string { return e.Kind }
 
 type Verifier struct {

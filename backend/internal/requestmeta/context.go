@@ -27,24 +27,24 @@ func (s Source) Valid() bool {
 }
 
 type Request struct {
-	ID           string
-	Source       Source
-	Version      string
-	Platform     string
-	Installation string
-	Origin       string
-	Hostname     string
-	Started      time.Time
-	Actor        uuid.UUID
-	Workspace    uuid.UUID
-	Decision     string
-	Action       string
-	Challenge    string
-	ChallengeReason string
+	ID                 string
+	Source             Source
+	Version            string
+	Platform           string
+	Installation       string
+	Origin             string
+	Hostname           string
+	Started            time.Time
+	Actor              uuid.UUID
+	Workspace          uuid.UUID
+	Decision           string
+	Action             string
+	Challenge          string
+	ChallengeReason    string
 	HostnameValidation string
-	RateLimit string
-	Abuse string
-	AuthOutcome string
+	RateLimit          string
+	Abuse              string
+	AuthOutcome        string
 }
 
 type key struct{}

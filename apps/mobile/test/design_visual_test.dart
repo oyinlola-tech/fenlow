@@ -12,7 +12,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('auth visual reference in light, dark and system themes', (tester) async {
+  testWidgets('auth visual reference in light, dark and system themes', (
+    tester,
+  ) async {
     await tester.runAsync(() async {
       for (final font in [
         ('Inter Tight', 'InterTight.ttf'),
@@ -62,11 +64,15 @@ void main() {
         expect(theme.brightness, brightness);
         expect(
           theme.colorScheme.surface,
-          brightness == Brightness.dark ? FenlowColors.darkSurface : FenlowColors.lightSurface,
+          brightness == Brightness.dark
+              ? FenlowColors.darkSurface
+              : FenlowColors.lightSurface,
         );
         expect(tester.takeException(), isNull);
         await tester.runAsync(() async {
-          final boundary = boundaryKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+          final boundary =
+              boundaryKey.currentContext!.findRenderObject()!
+                  as RenderRepaintBoundary;
           final image = await boundary.toImage();
           final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
           image.dispose();

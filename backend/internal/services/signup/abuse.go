@@ -9,8 +9,8 @@ import (
 	"github.com/redis/go-redis/v9"
 
 	appErrors "fenlow/backend/internal/errors"
-	"fenlow/backend/internal/requestmeta"
 	"fenlow/backend/internal/lib"
+	"fenlow/backend/internal/requestmeta"
 )
 
 var failureScript = redis.NewScript(`

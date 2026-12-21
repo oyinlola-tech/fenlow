@@ -5,7 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('sign-in uses the shared theme and toggles password visibility', (tester) async {
+  testWidgets('sign-in uses the shared theme and toggles password visibility', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
@@ -20,7 +22,9 @@ void main() {
     await tester.tap(find.byTooltip('Show password'));
     await tester.pump();
     expect(find.byTooltip('Hide password'), findsOneWidget);
-    final password = tester.widgetList<TextField>(find.byType(TextField)).elementAt(1);
+    final password = tester
+        .widgetList<TextField>(find.byType(TextField))
+        .elementAt(1);
     expect(password.obscureText, isFalse);
   });
 }

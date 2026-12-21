@@ -62,7 +62,10 @@ export function GuestUpload({ token }: { token: string }) {
           )}
         </form>
         {message && (
-          <p className={`console-message${failed ? " is-error" : ""}`} role={failed ? "alert" : "status"}>
+          <p
+            className={`console-message${failed ? " is-error" : ""}`}
+            role={failed ? "alert" : "status"}
+          >
             {message}
           </p>
         )}

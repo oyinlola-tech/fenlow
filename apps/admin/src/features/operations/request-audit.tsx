@@ -31,12 +31,17 @@ export function RequestAudit({
   const [records, setRecords] = useState<RequestRecord[] | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const sourceCounts = (records ?? []).reduce<Record<string, number>>((counts, record) => {
-    const source = record.source ?? "unclassified";
-    counts[source] = (counts[source] ?? 0) + 1;
-    return counts;
-  }, {});
-  const failedChallenges = (records ?? []).filter((record) => record.challenge_outcome === "failed").length;
+  const sourceCounts = (records ?? []).reduce<Record<string, number>>(
+    (counts, record) => {
+      const source = record.source ?? "unclassified";
+      counts[source] = (counts[source] ?? 0) + 1;
+      return counts;
+    },
+    {},
+  );
+  const failedChallenges = (records ?? []).filter(
+    (record) => record.challenge_outcome === "failed",
+  ).length;
   async function load(data: FormData) {
     setBusy(true);
     setError("");
@@ -136,7 +141,9 @@ export function RequestAudit({
           <p>Counts cover the latest matching results, up to 100 requests.</p>
           <ul>
             {Object.entries(sourceCounts).map(([source, count]) => (
-              <li key={source}>{source} · {count}</li>
+              <li key={source}>
+                {source} · {count}
+              </li>
             ))}
           </ul>
           <p>Failed challenges · {failedChallenges}</p>

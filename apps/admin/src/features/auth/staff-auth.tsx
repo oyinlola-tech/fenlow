@@ -70,7 +70,10 @@ export function StaffAuth({
           <div className="staff-auth-sheet staff-auth-sheet-back" />
           <div className="staff-auth-sheet staff-auth-sheet-front">
             <div className="staff-auth-art-image" />
-            <div className="staff-auth-art-lines"><i /><i /></div>
+            <div className="staff-auth-art-lines">
+              <i />
+              <i />
+            </div>
           </div>
         </div>
         <div>
@@ -79,59 +82,64 @@ export function StaffAuth({
         </div>
       </aside>
       <main className="auth-panel">
-      <p className="eyebrow">Fenlow Admin</p>
-      <h1>{enrolling ? "Staff enrollment" : "Staff sign in"}</h1>
-      <p>Internal operations access requires an enrolled authenticator.</p>
-      <form key={String(enrolling)} className="admin-form" onSubmit={submit}>
-        {enrolling ? (
+        <p className="eyebrow">Fenlow Admin</p>
+        <h1>{enrolling ? "Staff enrollment" : "Staff sign in"}</h1>
+        <p>Internal operations access requires an enrolled authenticator.</p>
+        <form key={String(enrolling)} className="admin-form" onSubmit={submit}>
+          {enrolling ? (
+            <label>
+              Invitation token
+              <input name="token" autoComplete="off" required />
+            </label>
+          ) : (
+            <label>
+              Email
+              <input
+                name="email"
+                type="email"
+                autoComplete="username"
+                required
+              />
+            </label>
+          )}
           <label>
-            Invitation token
-            <input name="token" autoComplete="off" required />
-          </label>
-        ) : (
-          <label>
-            Email
-            <input name="email" type="email" autoComplete="username" required />
-          </label>
-        )}
-        <label>
-          Password
-          <input
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-          />
-        </label>
-        {secret && (
-          <p className="secret">
-            Add this secret to your authenticator <strong>{secret}</strong>
-          </p>
-        )}
-        {(!enrolling || secret) && (
-          <label>
-            MFA code
+            Password
             <input
-              name="code"
-              inputMode="numeric"
-              pattern="[0-9]{6}"
-              autoComplete="one-time-code"
+              name="password"
+              type="password"
+              autoComplete="current-password"
               required
             />
           </label>
-        )}
-        <button disabled={busy}>
-          {enrolling
-            ? secret
-              ? "Complete enrollment"
-              : "Reveal enrollment secret"
-            : "Sign in"}
+          {secret && (
+            <p className="secret">
+              Add this secret to your authenticator <strong>{secret}</strong>
+            </p>
+          )}
+          {(!enrolling || secret) && (
+            <label>
+              MFA code
+              <input
+                name="code"
+                inputMode="numeric"
+                pattern="[0-9]{6}"
+                autoComplete="one-time-code"
+                required
+              />
+            </label>
+          )}
+          <button disabled={busy}>
+            {enrolling
+              ? secret
+                ? "Complete enrollment"
+                : "Reveal enrollment secret"
+              : "Sign in"}
+          </button>
+        </form>
+        {message && <p role="status">{message}</p>}
+        <button className="secondary" onClick={switchMode}>
+          {enrolling ? "Back to sign in" : "Enroll with invitation"}
         </button>
-      </form>
-      {message && <p role="status">{message}</p>}
-      <button className="secondary" onClick={switchMode}>
-        {enrolling ? "Back to sign in" : "Enroll with invitation"}
-      </button>
       </main>
     </div>
   );

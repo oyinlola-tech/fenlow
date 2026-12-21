@@ -36,7 +36,10 @@ export function AdminApp() {
   return (
     <div className="admin-app">
       <header className="admin-header">
-        <div className="admin-brand"><Logo /><span>Admin</span></div>
+        <div className="admin-brand">
+          <Logo />
+          <span>Admin</span>
+        </div>
         <div className="header-actions">
           <ThemeSelect
             value={theme}

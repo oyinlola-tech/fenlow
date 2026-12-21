@@ -2,11 +2,12 @@ package signup
 
 import (
 	"context"
-	"fenlow/backend/internal/requestmeta"
 	"errors"
 	"os"
 	"testing"
 	"time"
+
+	"fenlow/backend/internal/requestmeta"
 
 	"github.com/redis/go-redis/v9"
 

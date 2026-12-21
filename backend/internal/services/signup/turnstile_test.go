@@ -62,7 +62,7 @@ func TestLoginChallengeRequiresLoginAction(t *testing.T) {
 func TestChallengeFailureReasons(t *testing.T) {
 	cases := []struct {
 		response string
-		reason string
+		reason   string
 	}{
 		{`{"success":false}`, "invalid_token"},
 		{`{"success":true,"action":"web_login","hostname":"fenlow.example"}`, "action_mismatch"},

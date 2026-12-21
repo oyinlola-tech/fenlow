@@ -64,7 +64,10 @@ class _WorkspaceSignInState extends ConsumerState<WorkspaceSignIn> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Sign in', style: Theme.of(context).textTheme.headlineMedium),
+              Text(
+                'Sign in',
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
               const SizedBox(height: 16),
               if (widget.error != null) Text(widget.error!),
               TextField(
@@ -81,9 +84,14 @@ class _WorkspaceSignInState extends ConsumerState<WorkspaceSignIn> {
                 decoration: InputDecoration(
                   labelText: 'Password',
                   suffixIcon: IconButton(
-                    tooltip: passwordVisible ? 'Hide password' : 'Show password',
-                    onPressed: () => setState(() => passwordVisible = !passwordVisible),
-                    icon: Icon(passwordVisible ? Icons.visibility_off : Icons.visibility),
+                    tooltip: passwordVisible
+                        ? 'Hide password'
+                        : 'Show password',
+                    onPressed: () =>
+                        setState(() => passwordVisible = !passwordVisible),
+                    icon: Icon(
+                      passwordVisible ? Icons.visibility_off : Icons.visibility,
+                    ),
                   ),
                 ),
               ),
@@ -100,7 +108,12 @@ class _WorkspaceSignInState extends ConsumerState<WorkspaceSignIn> {
               if (message != null)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 16),
-                  child: Text(message!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                  child: Text(
+                    message!,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
                 ),
               FilledButton(
                 onPressed: busy ? null : submit,
