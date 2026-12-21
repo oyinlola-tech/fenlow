@@ -1,4 +1,6 @@
 export const staffPermissions = {
+  billingRead: "billing.read",
+  billingManage: "billing.manage",
   trialsRead: "trials.read",
   trialsManage: "trials.manage",
   usersRead: "users.read",

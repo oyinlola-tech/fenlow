@@ -9,9 +9,10 @@ import { AuditLog } from "./audit-log";
 import { SystemHealth } from "./system-health";
 import type { SupportView } from "@fenlow/admin-api-client";
 import { TrialCampaigns } from "./trial-campaigns";
+import { BillingPrices } from "./billing-prices";
 import { SupportBanner } from "./support-banner";
 
-type Page = "overview" | "customers" | "staff" | "audit" | "health" | "trials";
+type Page = "overview" | "customers" | "staff" | "audit" | "health" | "trials" | "pricing";
 
 export function OperationsWorkspace({ session }: { session: StaffSession }) {
   const [page, setPage] = useState<Page>("overview");
@@ -25,6 +26,7 @@ export function OperationsWorkspace({ session }: { session: StaffSession }) {
     { id: "audit", label: "Audit logs", permissions: [permission.auditRead] },
     { id: "health", label: "System health", permissions: [permission.operationsRead] },
     { id: "trials", label: "Trial campaigns", permissions: [permission.trialsRead] },
+    { id: "pricing", label: "Starter pricing", permissions: [permission.billingRead, permission.billingManage] },
   ];
   const visible = pages.filter((item) => item.permissions.some((permission) => permissions.includes(permission)));
   const current = visible.find((item) => item.id === page)?.id ?? visible[0]?.id;
@@ -45,6 +47,7 @@ export function OperationsWorkspace({ session }: { session: StaffSession }) {
         {current === "audit" && <AuditLog api={api} />}
         {current === "health" && <SystemHealth api={api} />}
         {current === "trials" && <TrialCampaigns token={session.token} manage={permissions.includes(permission.trialsManage)} />}
+        {current === "pricing" && <BillingPrices token={session.token} manage={permissions.includes(permission.billingManage)} />}
       </main>
     </div>
   );
