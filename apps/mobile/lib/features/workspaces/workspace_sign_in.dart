@@ -18,6 +18,7 @@ class _WorkspaceSignInState extends ConsumerState<WorkspaceSignIn> {
   final password = TextEditingController();
   final code = TextEditingController();
   bool busy = false;
+  bool passwordVisible = false;
   String? message;
 
   @override
@@ -54,37 +55,65 @@ class _WorkspaceSignInState extends ConsumerState<WorkspaceSignIn> {
   }
 
   @override
-  Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.all(24),
-    children: [
-      Text('Sign in', style: Theme.of(context).textTheme.headlineMedium),
-      if (widget.error != null) Text(widget.error!),
-      TextField(
-        controller: email,
-        keyboardType: TextInputType.emailAddress,
-        decoration: const InputDecoration(labelText: 'Email'),
-      ),
-      TextField(
-        controller: password,
-        obscureText: true,
-        decoration: const InputDecoration(labelText: 'Password'),
-      ),
-      TextField(
-        controller: code,
-        keyboardType: TextInputType.number,
-        decoration: const InputDecoration(
-          labelText: 'Authenticator code (if enabled)',
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, _) => SingleChildScrollView(
+      padding: const EdgeInsets.all(24),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('Sign in', style: Theme.of(context).textTheme.headlineMedium),
+              const SizedBox(height: 16),
+              if (widget.error != null) Text(widget.error!),
+              TextField(
+                controller: email,
+                keyboardType: TextInputType.emailAddress,
+                autofillHints: const [AutofillHints.email],
+                decoration: const InputDecoration(labelText: 'Email'),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: password,
+                obscureText: !passwordVisible,
+                autofillHints: const [AutofillHints.password],
+                decoration: InputDecoration(
+                  labelText: 'Password',
+                  suffixIcon: IconButton(
+                    tooltip: passwordVisible ? 'Hide password' : 'Show password',
+                    onPressed: () => setState(() => passwordVisible = !passwordVisible),
+                    icon: Icon(passwordVisible ? Icons.visibility_off : Icons.visibility),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: code,
+                keyboardType: TextInputType.number,
+                autofillHints: const [AutofillHints.oneTimeCode],
+                decoration: const InputDecoration(
+                  labelText: 'Authenticator code (if enabled)',
+                ),
+              ),
+              const SizedBox(height: 16),
+              if (message != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: Text(message!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                ),
+              FilledButton(
+                onPressed: busy ? null : submit,
+                child: Text(busy ? 'Signing in…' : 'Sign in'),
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'Create an account on the Fenlow website to complete signup verification.',
+              ),
+            ],
+          ),
         ),
       ),
-      const SizedBox(height: 16),
-      if (message != null) Text(message!),
-      FilledButton(
-        onPressed: busy ? null : submit,
-        child: const Text('Sign in'),
-      ),
-      const Text(
-        'Create an account on the Fenlow website to complete signup verification.',
-      ),
-    ],
+    ),
   );
 }

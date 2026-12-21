@@ -7,6 +7,7 @@ import { Logo } from "../logo";
 export function GuestUpload({ token }: { token: string }) {
   const [progress, setProgress] = useState<number | null>(null);
   const [message, setMessage] = useState("");
+  const [failed, setFailed] = useState(false);
   const controller = useRef<AbortController | null>(null);
   return (
     <div className="console-auth">
@@ -24,11 +25,13 @@ export function GuestUpload({ token }: { token: string }) {
             controller.current = abort;
             setProgress(0);
             setMessage("");
+            setFailed(false);
             try {
               await transferGuestFile(token, file, abort.signal, setProgress);
               setMessage("Upload submitted for verification.");
               form.reset();
             } catch {
+              setFailed(true);
               setMessage("Upload unavailable or interrupted. Select the same file to retry.");
             } finally {
               controller.current = null;
@@ -51,14 +54,18 @@ export function GuestUpload({ token }: { token: string }) {
           </button>
           {progress !== null && (
             <>
-              <progress max={100} value={progress} />
+              <progress aria-label="Upload progress" max={100} value={progress} />
               <button type="button" onClick={() => controller.current?.abort()}>
                 Pause
               </button>
             </>
           )}
         </form>
-        {message && <p role="status">{message}</p>}
+        {message && (
+          <p className={`console-message${failed ? " is-error" : ""}`} role={failed ? "alert" : "status"}>
+            {message}
+          </p>
+        )}
       </section>
     </div>
   );

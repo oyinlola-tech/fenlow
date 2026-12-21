@@ -47,6 +47,25 @@ async function main() {
         await page.getByRole("button", { name: "Register" }).click();
         await page.getByText("Check your email to verify your account.").waitFor();
         if (!submitted) throw new Error("Signup token missing");
+        if (theme !== "system") {
+          for (const [name, path] of [
+            ["home", "/"],
+            ["login", "/login"],
+            ["workspace", "/workspace"],
+            ["delivery", "/share/visual-review"],
+            ["upload", "/upload/visual-review"],
+          ]) {
+            await page.goto(`http://localhost:3000${path}`);
+            await page.getByRole("heading", { level: 1 }).first().waitFor();
+            await page.evaluate(() => document.fonts.ready);
+            await page.waitForFunction((value) => document.documentElement.dataset.theme === value, expected);
+            await page.screenshot({
+              path: `browser-artifacts/${name}-${theme}-${width}.png`,
+              fullPage: true,
+              animations: "disabled",
+            });
+          }
+        }
         await context.close();
       }
     }

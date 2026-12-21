@@ -4,7 +4,7 @@ The existing Afterimage visual foundation is retained in `apps/web/src/app/style
 
 ## Tokens and patterns
 
-The source of truth is `styles/tokens.css`. Surfaces use warm white and cream, text uses near black and muted variants, and the primary accent is coral. Newsreader supplies the serif hierarchy, Inter Tight the interface, and Geist Mono technical labels. The existing buttons, cards, borders, radii, icon library, responsive breakpoints and reduced-motion rules remain in use.
+The color source of truth is `packages/design-system/tokens.css`. Web typography and base styles live in `apps/web/src/app/styles/tokens.css`. Surfaces use warm white and cream, text uses near black and muted variants, and the primary accent is coral. Newsreader supplies the serif hierarchy, Inter Tight the interface, and Geist Mono technical labels. The existing buttons, cards, borders, radii, icon library, responsive breakpoints and reduced-motion rules remain in use.
 
 ## Page map
 
@@ -41,3 +41,6 @@ The web type scale and responsive rules live in `apps/web/src/app/styles/tokens.
 Admin consumes the shared tokens, logo, fonts and theme selector with its own operations navigation and staff boundary. Flutter maps the same semantic colors in `apps/mobile/lib/shared/fenlow_colors.dart` and applies typography, inputs, cards, dialogs and app bars in `fenlow_theme.dart`. Native navigation and controls remain appropriate to the platform. `fenlow_brand.dart` uses the shared mark geometry.
 
 GitHub CI checks the Flutter color mapping and font copies against the web sources. Changes to the palette or fonts must update both sides. Use the existing media assets and product illustrations for web artwork. Add context-specific artwork only when an existing asset cannot serve the screen. Browser screenshots and native device review remain necessary for visual acceptance.
+
+
+The mobile Flutter check captures the actual sign-in screen in light, dark and both system brightness settings at phone and tablet widths. The GitHub artifact is named `mobile-auth-visuals`. Web and admin browser screenshots are available in the `signup-browser-screenshots` artifact. Web captures include the landing page, login, workspace, guest delivery and upload at phone and desktop widths. Review the images for contrast, clipping and visual hierarchy before accepting a design change. These checks cover representative screens and do not replace review of every screen or physical devices.

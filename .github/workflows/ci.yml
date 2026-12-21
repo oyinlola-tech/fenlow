@@ -282,6 +282,13 @@ jobs:
         if: ${{ !cancelled() && steps.mobile-dependencies.outcome == 'success' }}
         working-directory: apps/mobile
         run: flutter test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-auth-visuals
+          path: apps/mobile/visual-artifacts
+          if-no-files-found: ignore
+          retention-days: 3
       - name: Build Android APK
         id: android-build
         if: ${{ !cancelled() && steps.mobile-dependencies.outcome == 'success' }}

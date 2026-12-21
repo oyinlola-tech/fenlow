@@ -52,6 +52,7 @@ export function SharedDelivery({ token }: { token: string }) {
           </form>
         ) : (
           <div className="console-record-list">
+            {!files.length && <p className="console-muted">No files are available in this delivery.</p>}
             {files.map((file) => (
               <div className="console-record" key={file.id}>
                 <strong>{file.filename}</strong>
@@ -81,7 +82,7 @@ export function SharedDelivery({ token }: { token: string }) {
             ))}
           </div>
         )}
-        {error && <p role="status">{error}</p>}
+        {error && <p className="console-message is-error" role="alert">{error}</p>}
       </section>
     </div>
   );
