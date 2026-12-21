@@ -10,7 +10,7 @@ Web signup, login, password recovery and verification use distinct Cloudflare Tu
 
 ## Native authentication
 
-Mobile and desktop authentication requires a short-lived, single-use Ed25519 assertion issued by a trusted attestation broker. The API does not accept a source header, installation ID or embedded app secret as proof. Without a configured broker and native integration, native authentication fails closed.
+Native authentication requires independently verified evidence. Android can use Google Play Integrity classic requests. Desktop and iOS can use a short-lived, single-use Ed25519 assertion issued by a trusted attestation broker. The API does not accept a source header, installation ID or embedded app secret as proof.
 
 The broker must independently verify the platform's attestation, including app identity, freshness and request binding. It must not issue assertions based solely on client claims. Its signed compact JWS contains:
 
@@ -25,7 +25,17 @@ The broker must independently verify the platform's attestation, including app i
 | `iat`, `exp` | Unix seconds, maximum lifetime 120 seconds |
 | `jti` | Unique assertion identifier |
 
-The client sends the assertion in `X-Fenlow-Attestation`. Redis prevents reuse. Broker enrollment, platform verification and native SDK integration are deployment work and are not implemented in this change. Do not enable native authentication by signing arbitrary client data. The Flutter client currently sends classification metadata only.
+The client sends the assertion in `X-Fenlow-Attestation`. Redis prevents reuse. Broker enrollment and iOS and desktop SDK integration remain deployment work. Do not enable native authentication by signing arbitrary client data.
+
+## Android Play Integrity
+
+Link the Android application to its Google Cloud project in Play Console and enable the Play Integrity API. Set `FENLOW_ANDROID_PACKAGE` to the published application ID and `FENLOW_ANDROID_CERTIFICATES` to a comma-separated list of allowed URL-safe base64 SHA-256 signing certificate digests. Configure Google Application Default Credentials with permission to decode integrity tokens. Keep credentials in the deployment secret manager.
+
+Flutter requests a Play Integrity token bound to the HTTP method, path and exact request body through a random nonce. The API decodes it through Google, checks package, signing certificate, recognition, device integrity and freshness, and rejects nonce reuse through Redis. Requests fail closed if verification is unavailable. Play-recognized release distribution and a real device are required for acceptance. Debug builds signed with a different certificate will not pass the production policy.
+
+Reference the [Play Integrity classic request guide](https://developer.android.com/google/play/integrity/classic) and [verdict documentation](https://developer.android.com/google/play/integrity/verdicts) for setup and policy details.
+
+Android release builds require `FENLOW_ANDROID_KEYSTORE`, `FENLOW_ANDROID_KEYSTORE_PASSWORD`, `FENLOW_ANDROID_KEY_ALIAS` and `FENLOW_ANDROID_KEY_PASSWORD`. Supply these through the release environment. The Play app signing certificate, rather than the upload certificate, belongs in the API allowlist.
 
 ## Configuration
 

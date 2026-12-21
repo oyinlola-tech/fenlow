@@ -96,6 +96,26 @@ func AuthChallenge(verifier ChallengeVerifier, config configs.RequestSecurity, c
 				meta.HostnameValidation = "passed"
 			case requestmeta.Mobile, requestmeta.Desktop:
 				meta.Action = "native_attestation"
+				if meta.Source == requestmeta.Mobile && r.Header.Get("X-Fenlow-Play-Integrity") != "" {
+					meta.Action = "android_integrity"
+					nonce := r.Header.Get("X-Fenlow-Integrity-Nonce")
+					if cache == nil || config.AndroidIntegrity == nil ||
+						config.AndroidIntegrity.Verify(r.Context(), r.Header.Get("X-Fenlow-Play-Integrity"), nonce, r.Method, r.URL.Path, body, time.Now()) != nil {
+						meta.Challenge, meta.Decision = "failed", "native_integrity_denied"
+						http.Error(w, "native integrity required", http.StatusForbidden)
+						return
+					}
+					hash := sha256.Sum256([]byte(nonce))
+					ok, err := cache.SetNX(r.Context(), "fenlow:android-integrity:"+hex.EncodeToString(hash[:]), "1", 3*time.Minute).Result()
+					if err != nil || !ok {
+						meta.Challenge, meta.Decision = "failed", "native_attestation_replay"
+						http.Error(w, "native integrity unavailable", http.StatusForbidden)
+						return
+					}
+					meta.Challenge, meta.Decision = "passed", "android_integrity"
+					next.ServeHTTP(w, r)
+					return
+				}
 				claims, verifyErr := requestmeta.VerifyAttestation(r.Header.Get("X-Fenlow-Attestation"),
 					config.AttestationKey, config.AttestationIssuer, meta.Source, r.Method, r.URL.Path, body, time.Now())
 				if verifyErr != nil || cache == nil {

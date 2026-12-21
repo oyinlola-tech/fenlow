@@ -1,15 +1,19 @@
 package configs
 
 import (
+	"context"
 	"crypto/ed25519"
 	"encoding/base64"
 	"fmt"
 	"os"
 	"strconv"
 	"strings"
+
+	"fenlow/backend/internal/integrity"
 )
 
 type RequestSecurity struct {
+	AndroidIntegrity  *integrity.Android
 	AttestationKey    ed25519.PublicKey
 	AttestationIssuer string
 	ServiceIdentity   string
@@ -19,6 +23,15 @@ type RequestSecurity struct {
 
 func LoadRequestSecurity() (RequestSecurity, error) {
 	c := RequestSecurity{AuthAttempts: 30, AttestationIssuer: os.Getenv("FENLOW_ATTESTATION_ISSUER"), ServiceIdentity: os.Getenv("FENLOW_SERVICE_IDENTITY")}
+	androidPackage := os.Getenv("FENLOW_ANDROID_PACKAGE")
+	androidCerts := os.Getenv("FENLOW_ANDROID_CERTIFICATES")
+	if androidPackage != "" || androidCerts != "" {
+		var err error
+		c.AndroidIntegrity, err = integrity.NewAndroid(context.Background(), androidPackage, strings.Split(androidCerts, ","))
+		if err != nil {
+			return c, fmt.Errorf("invalid Android integrity configuration: %w", err)
+		}
+	}
 	c.AcceptedVersions = make(map[string]struct{})
 	for _, version := range strings.Split(os.Getenv("FENLOW_ACCEPTED_CLIENT_VERSIONS"), ",") {
 		if version = strings.TrimSpace(version); version != "" {
