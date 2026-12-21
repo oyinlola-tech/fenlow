@@ -1,0 +1,24 @@
+name: Refresh signup domain policy
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 4 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch maintained domain policy
+        run: |
+          mkdir -p signup-policy
+          curl --fail --location --retry 3 -o signup-policy/disposable_email_blocklist.conf https://raw.githubusercontent.com/disposable-email-domains/disposable-email-domains/main/disposable_email_blocklist.conf
+          curl --fail --location --retry 3 -o signup-policy/LICENSE.txt https://raw.githubusercontent.com/disposable-email-domains/disposable-email-domains/main/LICENSE.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signup-domain-policy
+          path: signup-policy
+          retention-days: 90

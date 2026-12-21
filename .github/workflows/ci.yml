@@ -1,0 +1,361 @@
+name: Fenlow CI
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      build_ios:
+        description: Build the unsigned iOS app on macOS
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fenlow-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  prepare:
+    name: Generate contracts and resolve workspace lock
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/setup@v3
+        with:
+          runtime: node@24
+          install: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Resolve workspace lock
+        run: pnpm install --lockfile-only --no-frozen-lockfile
+      - name: Generate API client
+        run: |
+          curl --fail --location --retry 3 -o "$RUNNER_TEMP/openapi.jar" https://repo.maven.apache.org/maven2/org/openapitools/openapi-generator-cli/7.14.0/openapi-generator-cli-7.14.0.jar
+          java -jar "$RUNNER_TEMP/openapi.jar" validate -i packages/api-contracts/openapi.json
+          export OPENAPI_GENERATOR_JAR="$RUNNER_TEMP/openapi.jar"
+          bash scripts/ci/generate-admin-client.sh
+          java -jar "$RUNNER_TEMP/openapi.jar" generate -i packages/api-contracts/openapi.json -g typescript-fetch -o "$RUNNER_TEMP/web-client"
+          mkdir -p packages/api-client/generated
+          cp -R "$RUNNER_TEMP/web-client/." packages/api-client/generated/
+          java -jar "$RUNNER_TEMP/openapi.jar" generate -i packages/api-contracts/openapi.json -g dart-dio --additional-properties=pubName=fenlow_api_client,serializationLibrary=built_value -o "$RUNNER_TEMP/dart-client"
+          rm -rf packages/dart-api-client/lib
+          cp -R "$RUNNER_TEMP/dart-client/lib" packages/dart-api-client/lib
+      - name: Generate staff SQL code
+        run: |
+          curl --fail --location --retry 3 -o "$RUNNER_TEMP/sqlc.tar.gz" https://github.com/sqlc-dev/sqlc/releases/download/v1.31.1/sqlc_1.31.1_linux_amd64.tar.gz
+          echo "497ae4fcdfa64c5b0c311ffe4c2bd991e43991e82e5367792ed78bc2dca27354  $RUNNER_TEMP/sqlc.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/sqlc.tar.gz" -C "$RUNNER_TEMP" sqlc
+          export SQLC_BIN="$RUNNER_TEMP/sqlc"
+          bash scripts/ci/generate-sql.sh
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Resolve native lock
+        run: |
+          if [ ! -f apps/admin/src-tauri/Cargo.lock ]; then
+            cargo generate-lockfile --manifest-path apps/admin/src-tauri/Cargo.toml
+          fi
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - name: Resolve WebAuthn module checksums
+        working-directory: backend
+        run: go mod tidy
+      - name: Package generated dependencies
+        run: tar -czf "$RUNNER_TEMP/fenlow-generated.tar.gz" pnpm-lock.yaml apps/admin/src-tauri/Cargo.lock backend/go.mod backend/go.sum backend/internal/databases/admindbgen backend/internal/databases/librarydbgen backend/internal/databases/messagingdbgen backend/internal/databases/storagedbgen backend/internal/databases/sharingdbgen backend/internal/databases/billingdbgen backend/internal/databases/activitydbgen packages/admin-api-client/generated packages/api-client/generated packages/dart-api-client/lib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fenlow-generated
+          path: ${{ runner.temp }}/fenlow-generated.tar.gz
+          retention-days: 3
+
+  web:
+    name: Web checks and build
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: fenlow-generated
+          path: ${{ runner.temp }}
+      - run: tar -xzf "$RUNNER_TEMP/fenlow-generated.tar.gz"
+      - uses: pnpm/setup@v3
+        with:
+          runtime: node@24
+          install: false
+          cache: true
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter fenlow-web typecheck
+      - run: pnpm --filter fenlow-web lint
+      - run: pnpm --filter fenlow-web exec prettier --check src ../../packages/design-system/src ../../packages/design-system/tokens.css
+      - run: pnpm --filter fenlow-web build
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:8080
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
+      - name: Browser signup checks
+        env:
+          NODE_PATH: ${{ runner.temp }}/browser-tools/node_modules
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser-tools" playwright@1.55.0
+          "$RUNNER_TEMP/browser-tools/node_modules/.bin/playwright" install --with-deps chromium
+          mkdir -p browser-artifacts
+          pnpm --filter fenlow-web exec next start -p 3000 > "$RUNNER_TEMP/fenlow-web.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://localhost:3000/workspace > /dev/null; then break; fi
+            sleep 2
+          done
+          node scripts/ci/signup-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: signup-browser-screenshots
+          path: browser-artifacts
+          if-no-files-found: ignore
+
+  backend-quality:
+    name: Go formatting and lint
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: fenlow-generated
+          path: ${{ runner.temp }}
+      - run: tar -xzf "$RUNNER_TEMP/fenlow-generated.tar.gz" -C ..
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - name: Check Go formatting
+        run: |
+          files="$(gofmt -l .)"
+          if [ -n "$files" ]; then printf '%s\n' "$files"; exit 1; fi
+      - name: Check Go imports
+        run: |
+          go install golang.org/x/tools/cmd/goimports@latest
+          files="$(find . -name '*.go' ! -path '*/dbgen/*' ! -path '*/admindbgen/*' ! -path '*/librarydbgen/*' ! -path '*/messagingdbgen/*' ! -path '*/storagedbgen/*' ! -path '*/sharingdbgen/*' ! -path '*/billingdbgen/*' -print0 | xargs "$(go env GOPATH)/bin/goimports" -l -local fenlow/backend)"
+          if [ -n "$files" ]; then printf '%s\n' "$files"; exit 1; fi
+      - uses: golangci/golangci-lint-action@v9
+        with:
+          version: latest
+          working-directory: backend
+
+  backend:
+    name: Go and PostgreSQL integration
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: fenlow
+          POSTGRES_PASSWORD: fenlow_ci
+          POSTGRES_DB: fenlow
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fenlow -d fenlow"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+      redis:
+        image: redis:8
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgres://fenlow:fenlow_ci@localhost:5432/fenlow?sslmode=disable
+      FENLOW_TEST_DATABASE_URL: postgres://fenlow:fenlow_ci@localhost:5432/fenlow?sslmode=disable
+      REDIS_URL: redis://localhost:6379/0
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: fenlow-generated
+          path: ${{ runner.temp }}
+      - run: tar -xzf "$RUNNER_TEMP/fenlow-generated.tar.gz" -C ..
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - run: go test -race ./...
+      - name: Verify repeatable migrations
+        run: |
+          go run ./cmd/migrate
+          go run ./cmd/migrate
+      - run: go build ./cmd/...
+
+  contracts:
+    name: SQL generation and repository rules
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: fenlow-generated
+          path: ${{ runner.temp }}
+      - run: tar -xzf "$RUNNER_TEMP/fenlow-generated.tar.gz"
+      - name: Verify repository rules
+        run: |
+          python3 scripts/ci/check-repository.py
+          python3 scripts/ci/check-admin-contract.py
+      - name: Verify foundation SQL generation
+        run: |
+          curl --fail --location --retry 3 -o "$RUNNER_TEMP/sqlc.tar.gz" https://github.com/sqlc-dev/sqlc/releases/download/v1.31.1/sqlc_1.31.1_linux_amd64.tar.gz
+          tar -xzf "$RUNNER_TEMP/sqlc.tar.gz" -C "$RUNNER_TEMP" sqlc
+          cd backend
+          "$RUNNER_TEMP/sqlc" generate -f database/sqlc.yaml
+          git diff --exit-code -- internal/databases/dbgen
+
+  mobile:
+    name: Flutter checks and Android build
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: fenlow-generated
+          path: ${{ runner.temp }}
+      - run: tar -xzf "$RUNNER_TEMP/fenlow-generated.tar.gz"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          cache: true
+      - name: Generate Dart serializers
+        working-directory: packages/dart-api-client
+        run: |
+          dart pub get
+          dart run build_runner build --delete-conflicting-outputs
+      - name: Install Flutter dependencies
+        id: mobile-dependencies
+        working-directory: apps/mobile
+        run: flutter pub get
+      - name: Check Dart formatting
+        working-directory: apps/mobile
+        run: dart format --output=none --set-exit-if-changed lib test
+      - name: Analyze Flutter
+        if: ${{ !cancelled() && steps.mobile-dependencies.outcome == 'success' }}
+        working-directory: apps/mobile
+        run: flutter analyze
+      - name: Test Flutter
+        if: ${{ !cancelled() && steps.mobile-dependencies.outcome == 'success' }}
+        working-directory: apps/mobile
+        run: flutter test
+      - name: Build Android APK
+        id: android-build
+        if: ${{ !cancelled() && steps.mobile-dependencies.outcome == 'success' }}
+        working-directory: apps/mobile
+        run: flutter build apk --debug
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.android-build.outcome == 'success' }}
+        with:
+          name: fenlow-android-debug
+          path: apps/mobile/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  admin:
+    name: Tauri admin on ${{ matrix.os }}
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      VITE_FENLOW_API_URL: https://example.invalid
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: fenlow-generated
+          path: .
+      - run: tar -xzf fenlow-generated.tar.gz
+      - uses: pnpm/setup@v3
+        with:
+          runtime: node@24
+          install: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Install Linux native dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter fenlow-admin lint
+      - run: pnpm --filter fenlow-admin exec prettier --check src
+      - run: pnpm --filter fenlow-admin build
+      - name: Check native app
+        run: |
+          python scripts/ci/admin-icon.py
+          if [ ! -f apps/admin/src-tauri/Cargo.lock ]; then
+            cargo generate-lockfile --manifest-path apps/admin/src-tauri/Cargo.toml
+          fi
+          cargo fmt --manifest-path apps/admin/src-tauri/Cargo.toml -- --check
+          cargo clippy --manifest-path apps/admin/src-tauri/Cargo.toml --locked --features custom-protocol -- -D warnings
+          cargo build --manifest-path apps/admin/src-tauri/Cargo.toml --locked --features custom-protocol
+
+  ios:
+    name: Unsigned iOS build
+    needs: prepare
+    if: github.event_name == 'workflow_dispatch' && inputs.build_ios
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: fenlow-generated
+          path: ${{ runner.temp }}
+      - run: tar -xzf "$RUNNER_TEMP/fenlow-generated.tar.gz"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          cache: true
+      - name: Generate Dart serializers
+        working-directory: packages/dart-api-client
+        run: |
+          dart pub get
+          dart run build_runner build --delete-conflicting-outputs
+      - name: Build iOS without signing
+        working-directory: apps/mobile
+        run: |
+          flutter pub get
+          flutter build ios --release --no-codesign

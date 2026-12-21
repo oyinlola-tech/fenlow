@@ -1,0 +1,31 @@
+name: Generate Fenlow API clients
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Generate clients
+        run: |
+          curl --fail --location --retry 3 -o "$RUNNER_TEMP/openapi.jar" https://repo.maven.apache.org/maven2/org/openapitools/openapi-generator-cli/7.14.0/openapi-generator-cli-7.14.0.jar
+          export OPENAPI_GENERATOR_JAR="$RUNNER_TEMP/openapi.jar"
+          bash scripts/ci/generate-clients.sh
+      - name: Package generated source
+        run: |
+          tar -czf "$RUNNER_TEMP/fenlow-api-clients.tar.gz" packages/api-client/generated packages/dart-api-client/lib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fenlow-api-clients
+          path: ${{ runner.temp }}/fenlow-api-clients.tar.gz
+          retention-days: 7
