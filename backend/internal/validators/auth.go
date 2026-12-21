@@ -1,9 +1,10 @@
 package validators
 
 import (
-	appErrors "fenlow/backend/internal/errors"
 	"net/mail"
 	"strings"
+
+	appErrors "fenlow/backend/internal/errors"
 )
 
 func Email(value string) (string, error) {

@@ -3,6 +3,16 @@ package tests
 import (
 	"context"
 	"errors"
+	"net/url"
+	"os"
+	"strings"
+	"sync"
+	"testing"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+
 	"fenlow/backend/database"
 	"fenlow/backend/internal/enums"
 	appErrors "fenlow/backend/internal/errors"
@@ -12,14 +22,6 @@ import (
 	auth "fenlow/backend/internal/services/auth/commands"
 	workspace "fenlow/backend/internal/services/workspaces/commands"
 	workspaceQueries "fenlow/backend/internal/services/workspaces/queries"
-	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
-	"net/url"
-	"os"
-	"strings"
-	"sync"
-	"testing"
 )
 
 type emailRecorder struct {

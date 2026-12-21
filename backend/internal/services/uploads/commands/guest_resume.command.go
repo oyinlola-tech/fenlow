@@ -3,14 +3,16 @@ package commands
 import (
 	"context"
 	"errors"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
 	"fenlow/backend/internal/databases/dbgen"
 	"fenlow/backend/internal/databases/sharingdbgen"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/repositories"
 	"fenlow/backend/internal/services/workspaces"
 	"fenlow/backend/internal/storage/routing"
-	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
 )
 
 func requestReservation(ctx context.Context, q *sharingdbgen.Queries, token string, id uuid.UUID) (sharingdbgen.UploadRequest, error) {

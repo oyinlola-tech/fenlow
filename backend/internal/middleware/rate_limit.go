@@ -1,13 +1,15 @@
 package middleware
 
 import (
+	"context"
 	"encoding/hex"
- "context"
-	"fenlow/backend/internal/lib"
-	"github.com/redis/go-redis/v9"
 	"net"
 	"net/http"
 	"time"
+
+	"github.com/redis/go-redis/v9"
+
+	"fenlow/backend/internal/lib"
 )
 
 var increment = redis.NewScript(`
@@ -38,7 +40,9 @@ func rateLimit(client *redis.Client, max int64, period time.Duration, scope stri
 				return
 			}
 			if count > max {
-				if count == max+1 && onLimit != nil { _ = onLimit(r.Context()) }
+				if count == max+1 && onLimit != nil {
+					_ = onLimit(r.Context())
+				}
 				http.Error(w, "too many requests", http.StatusTooManyRequests)
 				return
 			}

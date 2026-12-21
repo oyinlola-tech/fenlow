@@ -14,12 +14,14 @@ import (
 
 type challengeStub struct {
 	action string
-	err error
+	err    error
 }
 
 func (s *challengeStub) VerifyAction(_ context.Context, token, action string) error {
 	s.action = action
-	if token == "" { return errors.New("missing") }
+	if token == "" {
+		return errors.New("missing")
+	}
 	return s.err
 }
 
@@ -28,9 +30,9 @@ func (s *challengeStub) Record(context.Context, string) error { return nil }
 func TestAuthChallengePolicy(t *testing.T) {
 	for _, tc := range []struct {
 		name, path, body string
-		source requestmeta.Source
-		status int
-		action string
+		source           requestmeta.Source
+		status           int
+		action           string
 	}{
 		{"web login", "/v1/auth/login", `{"turnstileToken":"token"}`, requestmeta.Web, 204, "web_login"},
 		{"web signup", "/v1/auth/register", `{"turnstileToken":"token"}`, requestmeta.Web, 204, "web_signup"},

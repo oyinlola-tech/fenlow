@@ -3,15 +3,17 @@ package commands
 import (
 	"context"
 	"errors"
+	"strings"
+	"unicode/utf8"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
 	"fenlow/backend/internal/databases/dbgen"
 	"fenlow/backend/internal/databases/messagingdbgen"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/repositories"
 	"fenlow/backend/internal/services/workspaces"
-	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
-	"strings"
-	"unicode/utf8"
 )
 
 func CreateConversation(ctx context.Context, store *repositories.Store, workspace, actor uuid.UUID, kind, name string, participants []uuid.UUID) (messagingdbgen.Conversation, error) {
@@ -21,28 +23,46 @@ func CreateConversation(ctx context.Context, store *repositories.Store, workspac
 		(kind == "group" && (utf8.RuneCountInString(name) < 1 || utf8.RuneCountInString(name) > 120)) {
 		return result, appErrors.Invalid
 	}
-	if kind == "direct" { name = "Direct conversation" }
+	if kind == "direct" {
+		name = "Direct conversation"
+	}
 	seen := map[uuid.UUID]bool{actor: true}
 	for _, id := range participants {
-		if id == uuid.Nil || seen[id] { return result, appErrors.Invalid }
+		if id == uuid.Nil || seen[id] {
+			return result, appErrors.Invalid
+		}
 		seen[id] = true
 	}
-	if kind == "direct" && len(participants) != 1 { return result, appErrors.Invalid }
+	if kind == "direct" && len(participants) != 1 {
+		return result, appErrors.Invalid
+	}
 	err := store.Transaction(ctx, func(q *dbgen.Queries, tx pgx.Tx) error {
-		if _, err := q.LockWorkspace(ctx, workspace); errors.Is(err, pgx.ErrNoRows) { return appErrors.Forbidden } else if err != nil { return err }
+		if _, err := q.LockWorkspace(ctx, workspace); errors.Is(err, pgx.ErrNoRows) {
+			return appErrors.Forbidden
+		} else if err != nil {
+			return err
+		}
 		for id := range seen {
-			if err := workspaces.RequireMembership(ctx, q, workspace, id, false); err != nil { return err }
+			if err := workspaces.RequireMembership(ctx, q, workspace, id, false); err != nil {
+				return err
+			}
 		}
 		b := messagingdbgen.New(tx)
 		var err error
 		result, err = b.CreateConversation(ctx, messagingdbgen.CreateConversationParams{WorkspaceID: workspace, Kind: kind, Name: name})
-		if err != nil { return err }
+		if err != nil {
+			return err
+		}
 		for id := range seen {
 			role := "member"
-			if id == actor { role = "owner" }
+			if id == actor {
+				role = "owner"
+			}
 			if err := b.AddConversationMember(ctx, messagingdbgen.AddConversationMemberParams{
 				ConversationID: result.ID, UserID: id, Role: role,
-			}); err != nil { return err }
+			}); err != nil {
+				return err
+			}
 		}
 		return q.AddAuditLog(ctx, dbgen.AddAuditLogParams{WorkspaceID: workspace, ActorID: actor, Action: "conversation.created"})
 	})

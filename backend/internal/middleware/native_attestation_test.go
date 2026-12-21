@@ -15,21 +15,28 @@ import (
 	"testing"
 	"time"
 
-	"fenlow/backend/internal/configs"
-	"fenlow/backend/internal/requestmeta"
 	"github.com/google/uuid"
 	"github.com/redis/go-redis/v9"
+
+	"fenlow/backend/internal/configs"
+	"fenlow/backend/internal/requestmeta"
 )
 
 func TestNativeAttestationReplay(t *testing.T) {
 	address := os.Getenv("REDIS_URL")
-	if address == "" { t.Skip("REDIS_URL is required") }
+	if address == "" {
+		t.Skip("REDIS_URL is required")
+	}
 	options, err := redis.ParseURL(address)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	cache := redis.NewClient(options)
 	defer cache.Close()
 	public, private, err := ed25519.GenerateKey(rand.Reader)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	body := `{"email":"person@example.com"}`
 	hash := sha256.Sum256([]byte(body))
 	id := uuid.NewString()
@@ -38,7 +45,9 @@ func TestNativeAttestationReplay(t *testing.T) {
 		Method: "POST", Path: "/v1/auth/login", BodyHash: hex.EncodeToString(hash[:]),
 		Issued: now.Unix(), Expires: now.Add(time.Minute).Unix(), ID: id}
 	payload, err := json.Marshal(claims)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	encode := base64.RawURLEncoding.EncodeToString
 	unsigned := encode([]byte(`{"alg":"EdDSA"}`)) + "." + encode(payload)
 	token := unsigned + "." + encode(ed25519.Sign(private, []byte(unsigned)))
@@ -50,6 +59,8 @@ func TestNativeAttestationReplay(t *testing.T) {
 		req = req.WithContext(requestmeta.With(context.Background(), &requestmeta.Request{Source: requestmeta.Mobile}))
 		res := httptest.NewRecorder()
 		handler.ServeHTTP(res, req)
-		if res.Code != status { t.Fatalf("got %d want %d", res.Code, status) }
+		if res.Code != status {
+			t.Fatalf("got %d want %d", res.Code, status)
+		}
 	}
 }

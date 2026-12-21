@@ -46,8 +46,7 @@
   border-radius: 12px;
   background:
     radial-gradient(ellipse 90% 80% at 50% -10%, var(--stage-glow), transparent 70%),
-    radial-gradient(circle at 15% 100%, var(--stage-warm), transparent 45%),
-    var(--surface-tertiary);
+    radial-gradient(circle at 15% 100%, var(--stage-warm), transparent 45%), var(--surface-tertiary);
 }
 
 .device-stage-inner {

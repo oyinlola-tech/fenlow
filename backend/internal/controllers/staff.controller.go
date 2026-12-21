@@ -1,17 +1,19 @@
 package controllers
 
 import (
-	"fenlow/backend/internal/requestmeta"
+	"net/http"
+	"strings"
+
+	"github.com/go-chi/chi/v5"
+	"github.com/google/uuid"
+
 	"fenlow/backend/internal/dtos"
 	"fenlow/backend/internal/enums"
 	appErrors "fenlow/backend/internal/errors"
+	"fenlow/backend/internal/requestmeta"
 	"fenlow/backend/internal/services/administration"
 	"fenlow/backend/internal/services/administration/commands"
 	"fenlow/backend/internal/services/administration/queries"
-	"github.com/go-chi/chi/v5"
-	"github.com/google/uuid"
-	"net/http"
-	"strings"
 )
 
 type StaffController struct {
@@ -186,5 +188,3 @@ func (c *StaffController) Audit(w http.ResponseWriter, r *http.Request) {
 	}
 	respond(w, http.StatusOK, result)
 }
-
-

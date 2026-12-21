@@ -6,17 +6,19 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
+	"io"
+	"net/http"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
 	"fenlow/backend/internal/databases/dbgen"
 	"fenlow/backend/internal/databases/storagedbgen"
 	"fenlow/backend/internal/enums"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/repositories"
-	"fenlow/backend/internal/storage/routing"
 	"fenlow/backend/internal/services/billing"
-	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
-	"io"
-	"net/http"
+	"fenlow/backend/internal/storage/routing"
 )
 
 type MalwareScanner interface {
@@ -75,7 +77,9 @@ func VerifyUpload(ctx context.Context, store *repositories.Store, router *routin
 		detected == session.ContentType && hex.EncodeToString(hash.Sum(nil)) == reservation.Checksum
 	err = store.Transaction(ctx, func(q *dbgen.Queries, tx pgx.Tx) error {
 		workspace, err := q.LockWorkspace(ctx, workspaceID)
-		if err != nil { return err }
+		if err != nil {
+			return err
+		}
 		queries := storagedbgen.New(tx)
 		current, err := queries.GetStorageReservation(ctx, storagedbgen.GetStorageReservationParams{WorkspaceID: workspaceID, ID: id})
 		if err != nil {
@@ -87,9 +91,15 @@ func VerifyUpload(ctx context.Context, store *repositories.Store, router *routin
 		params := storagedbgen.MarkStorageCompletedParams{WorkspaceID: workspaceID, ID: id}
 		if valid {
 			used, err := queries.CompletedStorageBytes(ctx, workspaceID)
-			if err != nil { return err }
+			if err != nil {
+				return err
+			}
 			err = billing.RecordUsage(ctx, tx, workspaceID, workspace.TrialEndsAt, used+reservation.SizeBytes)
-			if errors.Is(err, appErrors.LimitReached) { valid = false } else if err != nil { return err }
+			if errors.Is(err, appErrors.LimitReached) {
+				valid = false
+			} else if err != nil {
+				return err
+			}
 		}
 		if !valid {
 			if _, err := queries.MarkStorageFailed(ctx, storagedbgen.MarkStorageFailedParams{WorkspaceID: workspaceID, ID: id}); err != nil {

@@ -11,7 +11,7 @@ func TestStaffOriginsDoNotAuthorizeCustomerRequests(t *testing.T) {
 		w.WriteHeader(http.StatusNoContent)
 	}))
 	cases := []struct {
-		path string
+		path   string
 		origin string
 		status int
 	}{

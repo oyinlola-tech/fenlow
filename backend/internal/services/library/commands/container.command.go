@@ -3,6 +3,11 @@ package commands
 import (
 	"context"
 	"errors"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
+
 	"fenlow/backend/internal/databases/dbgen"
 	"fenlow/backend/internal/databases/librarydbgen"
 	"fenlow/backend/internal/enums"
@@ -10,9 +15,6 @@ import (
 	"fenlow/backend/internal/repositories"
 	"fenlow/backend/internal/services/workspaces"
 	"fenlow/backend/internal/validators"
-	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
 )
 
 func CreateContainer(ctx context.Context, store *repositories.Store, workspaceID, actorID uuid.UUID, kind enums.LibraryKind, name string) (librarydbgen.LibraryContainer, error) {

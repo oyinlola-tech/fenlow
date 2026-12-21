@@ -3,13 +3,15 @@ package tests
 import (
 	"context"
 	"errors"
+	"testing"
+	"time"
+
+	"github.com/google/uuid"
+
 	"fenlow/backend/internal/databases/dbgen"
 	appErrors "fenlow/backend/internal/errors"
 	sharing "fenlow/backend/internal/services/sharing/commands"
 	"fenlow/backend/internal/services/sharing/queries"
-	"github.com/google/uuid"
-	"testing"
-	"time"
 )
 
 func TestSharesRejectUnrelatedFiles(t *testing.T) {

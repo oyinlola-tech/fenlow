@@ -3,13 +3,16 @@ package queries
 import (
 	"context"
 	"encoding/json"
+
+	"fenlow/backend/internal/constants"
 	appErrors "fenlow/backend/internal/errors"
- "fenlow/backend/internal/constants"
 	"fenlow/backend/internal/services/administration"
 )
 
 func TrialCampaigns(ctx context.Context, service *administration.Service, principal administration.Principal) (json.RawMessage, error) {
-	if !principal.Has(constants.TrialsRead) { return nil, appErrors.Forbidden }
+	if !principal.Has(constants.TrialsRead) {
+		return nil, appErrors.Forbidden
+	}
 	var data []byte
 	err := service.Store.Pool.QueryRow(ctx, `SELECT COALESCE(json_agg(item ORDER BY item.starts_at DESC), '[]') FROM (
 		SELECT c.*, (SELECT count(*) FROM users u WHERE u.created_at >= c.starts_at AND u.created_at < c.closes_at) AS registered_count,

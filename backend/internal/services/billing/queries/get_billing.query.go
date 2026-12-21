@@ -3,66 +3,84 @@ package queries
 import (
 	"context"
 	"errors"
+	"time"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
 	"fenlow/backend/internal/databases/billingdbgen"
 	"fenlow/backend/internal/databases/dbgen"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/services/billing"
-	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
-	"time"
 )
 
 type Overview struct {
-	Enabled bool `json:"enabled"`
-	Currency string `json:"currency"`
-	BillingCountry string `json:"billingCountry"`
-	Mode string `json:"mode"`
-	MaxBytes int64 `json:"maxBytes"`
-	BalanceMinor int64 `json:"balanceMinor"`
-	MonthlyCapMinor int64 `json:"monthlyCapMinor"`
-	RateMinorPerGB int64 `json:"rateMinorPerGb"`
-	FixedBytes int64 `json:"fixedBytes"`
-	FixedPriceMinor int64 `json:"fixedPriceMinor"`
-	PaidUntil *time.Time `json:"paidUntil"`
- TrialUntil *time.Time `json:"trialUntil"`
-	Invoices []Invoice `json:"invoices"`
+	Enabled         bool       `json:"enabled"`
+	Currency        string     `json:"currency"`
+	BillingCountry  string     `json:"billingCountry"`
+	Mode            string     `json:"mode"`
+	MaxBytes        int64      `json:"maxBytes"`
+	BalanceMinor    int64      `json:"balanceMinor"`
+	MonthlyCapMinor int64      `json:"monthlyCapMinor"`
+	RateMinorPerGB  int64      `json:"rateMinorPerGb"`
+	FixedBytes      int64      `json:"fixedBytes"`
+	FixedPriceMinor int64      `json:"fixedPriceMinor"`
+	PaidUntil       *time.Time `json:"paidUntil"`
+	TrialUntil      *time.Time `json:"trialUntil"`
+	Invoices        []Invoice  `json:"invoices"`
 }
 
 type Invoice struct {
 	PeriodStart time.Time `json:"periodStart"`
-	AmountMinor int64 `json:"amountMinor"`
-	Currency string `json:"currency"`
+	AmountMinor int64     `json:"amountMinor"`
+	Currency    string    `json:"currency"`
 }
 
 func GetBilling(ctx context.Context, service *billing.Service, workspaceID, actorID uuid.UUID, country string) (Overview, error) {
 	result := Overview{Invoices: []Invoice{}}
 	err := service.Store.Transaction(ctx, func(q *dbgen.Queries, tx pgx.Tx) error {
 		member, err := q.GetMembership(ctx, dbgen.GetMembershipParams{WorkspaceID: workspaceID, UserID: actorID})
-		if errors.Is(err, pgx.ErrNoRows) || (err == nil && member.Role != "owner") { return appErrors.Forbidden }
-		if err != nil { return err }
+		if errors.Is(err, pgx.ErrNoRows) || (err == nil && member.Role != "owner") {
+			return appErrors.Forbidden
+		}
+		if err != nil {
+			return err
+		}
 		s := service.Settings
 		currency := "USD"
 		var savedCountry, savedCurrency string
 		countryErr := tx.QueryRow(ctx, "SELECT country,currency FROM workspace_billing_countries WHERE workspace_id=$1", workspaceID).Scan(&savedCountry, &savedCurrency)
-		if countryErr != nil && !errors.Is(countryErr, pgx.ErrNoRows) { return countryErr }
+		if countryErr != nil && !errors.Is(countryErr, pgx.ErrNoRows) {
+			return countryErr
+		}
 		if countryErr == nil {
 			result.BillingCountry, currency = savedCountry, savedCurrency
 		}
 		if country != "" {
 			selected, err := billing.CurrencyForCountry(country)
-			if err != nil { return err }
-			if countryErr == nil && selected != savedCurrency { return appErrors.Conflict }
+			if err != nil {
+				return err
+			}
+			if countryErr == nil && selected != savedCurrency {
+				return appErrors.Conflict
+			}
 			currency = selected
 		}
 		b := billingdbgen.New(tx)
 		account, accountErr := b.GetBillingAccount(ctx, workspaceID)
-		if accountErr != nil && !errors.Is(accountErr, pgx.ErrNoRows) { return accountErr }
+		if accountErr != nil && !errors.Is(accountErr, pgx.ErrNoRows) {
+			return accountErr
+		}
 		if accountErr == nil {
-			if country != "" && currency != account.Currency { return appErrors.Conflict }
+			if country != "" && currency != account.Currency {
+				return appErrors.Conflict
+			}
 			currency = account.Currency
 		}
 		priced, priceErr := billing.Price(ctx, tx, s, currency)
-		if priceErr != nil && !errors.Is(priceErr, appErrors.Unavailable) { return priceErr }
+		if priceErr != nil && !errors.Is(priceErr, appErrors.Unavailable) {
+			return priceErr
+		}
 		result.Enabled = service.Provider != nil && priceErr == nil
 		result.Currency = currency
 		result.FixedBytes, result.MaxBytes = s.FixedBytes, s.PaygMaxBytes
@@ -72,12 +90,18 @@ func GetBilling(ctx context.Context, service *billing.Service, workspaceID, acto
 		if accountErr == nil {
 			result.Mode, result.MaxBytes = account.Mode, account.MaxBytes
 			result.RateMinorPerGB, result.MonthlyCapMinor = account.RateMinorPerGb, account.MonthlyCapMinor
-			if account.Mode == "fixed" { result.PaidUntil = &account.PaidUntil }
+			if account.Mode == "fixed" {
+				result.PaidUntil = &account.PaidUntil
+			}
 			result.BalanceMinor, err = b.WalletBalance(ctx, billingdbgen.WalletBalanceParams{WorkspaceID: workspaceID, Currency: currency})
-			if err != nil { return err }
+			if err != nil {
+				return err
+			}
 		} else {
 			workspace, err := q.LockWorkspace(ctx, workspaceID)
-			if err != nil { return err }
+			if err != nil {
+				return err
+			}
 			result.Mode = "none"
 			if workspace.TrialEndsAt.After(time.Now()) {
 				result.Mode = "trial"
@@ -85,7 +109,9 @@ func GetBilling(ctx context.Context, service *billing.Service, workspaceID, acto
 			}
 		}
 		rows, err := b.ListBillingInvoices(ctx, workspaceID)
-		if err != nil { return err }
+		if err != nil {
+			return err
+		}
 		for _, row := range rows {
 			result.Invoices = append(result.Invoices, Invoice{PeriodStart: row.PeriodStart, AmountMinor: row.AmountMinor, Currency: row.Currency})
 		}

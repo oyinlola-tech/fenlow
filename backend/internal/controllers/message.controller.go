@@ -1,14 +1,16 @@
 package controllers
 
 import (
+	"net/http"
+
+	"github.com/go-chi/chi/v5"
+	"github.com/google/uuid"
+
 	"fenlow/backend/internal/dtos"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/middleware"
 	"fenlow/backend/internal/services/messaging/commands"
 	"fenlow/backend/internal/services/messaging/queries"
-	"github.com/go-chi/chi/v5"
-	"github.com/google/uuid"
-	"net/http"
 )
 
 func (c *WorkspaceController) ListMessages(w http.ResponseWriter, r *http.Request) {
@@ -50,4 +52,3 @@ func (c *WorkspaceController) SendMessage(w http.ResponseWriter, r *http.Request
 	}
 	respond(w, http.StatusCreated, dtos.MessageFrom(row))
 }
-

@@ -11,8 +11,8 @@ import (
 
 func TestSourceBoundaries(t *testing.T) {
 	for _, tc := range []struct {
-		source requestmeta.Source
-		path string
+		source  requestmeta.Source
+		path    string
 		allowed bool
 	}{
 		{requestmeta.Web, "/v1/auth/login", true},
@@ -26,6 +26,8 @@ func TestSourceBoundaries(t *testing.T) {
 	} {
 		req := httptest.NewRequest(http.MethodGet, tc.path, nil)
 		allowed := tc.source.Valid() && sourceAllowed(tc.source, tc.path, req, configs.RequestSecurity{})
-		if allowed != tc.allowed { t.Errorf("%s %s allowed=%v", tc.source, tc.path, allowed) }
+		if allowed != tc.allowed {
+			t.Errorf("%s %s allowed=%v", tc.source, tc.path, allowed)
+		}
 	}
 }

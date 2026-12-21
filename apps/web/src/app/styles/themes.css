@@ -22,8 +22,7 @@
 [data-theme="dark"] .hero-mobile-stage {
   border: 1px solid var(--stroke-primary);
   background:
-    radial-gradient(ellipse at 50% 0%, var(--stage-glow), transparent 65%),
-    var(--surface-secondary);
+    radial-gradient(ellipse at 50% 0%, var(--stage-glow), transparent 65%), var(--surface-secondary);
 }
 
 [data-theme="dark"] .hero-particles {
@@ -44,15 +43,11 @@
   background: var(--surface-primary);
 }
 
-
 [data-theme="dark"] .collage-glow {
   background:
     radial-gradient(ellipse at 50% 0%, var(--stage-glow), transparent 65%),
-    radial-gradient(circle at 15% 95%, var(--stage-warm), transparent 45%),
-    var(--surface-secondary);
+    radial-gradient(circle at 15% 95%, var(--stage-warm), transparent 45%), var(--surface-secondary);
 }
-
-
 
 .logo {
   gap: 7px;

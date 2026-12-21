@@ -252,14 +252,22 @@
 }
 
 .console-receipt-integrity,
-.console-receipt-details { display: grid; gap: 14px; }
+.console-receipt-details {
+  display: grid;
+  gap: 14px;
+}
 .console-receipt-integrity {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
   margin: 0;
 }
 .console-receipt-integrity dt,
-.console-receipt-details h4 { color: var(--content-secondary); font-size: 12px; }
-.console-receipt-integrity dd { margin: 4px 0 0; }
+.console-receipt-details h4 {
+  color: var(--content-secondary);
+  font-size: 12px;
+}
+.console-receipt-integrity dd {
+  margin: 4px 0 0;
+}
 .console-receipt-integrity dd,
 .console-receipt-details p,
 .console-receipt-details li,
@@ -268,10 +276,20 @@
   color: var(--content-primary);
   font-size: 13px;
 }
-.console-receipt-details section { min-width: 0; }
-.console-receipt-details ul { padding-left: 20px; }
-.console-receipt-run { display: grid; gap: 6px; margin-top: 10px; }
-.console-receipt-summary .console-section-heading { align-items: center; }
+.console-receipt-details section {
+  min-width: 0;
+}
+.console-receipt-details ul {
+  padding-left: 20px;
+}
+.console-receipt-run {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+.console-receipt-summary .console-section-heading {
+  align-items: center;
+}
 
 .console-receipt-summary {
   display: grid;
@@ -309,11 +327,23 @@
   font-size: 13px;
 }
 
-.console-receipt-integrity dd { margin: 4px 0 0; }
-.console-receipt-details section { min-width: 0; }
-.console-receipt-details ul { padding-left: 20px; }
-.console-receipt-run { display: grid; gap: 6px; margin-top: 10px; }
-.console-receipt-summary .console-section-heading { align-items: center; }
+.console-receipt-integrity dd {
+  margin: 4px 0 0;
+}
+.console-receipt-details section {
+  min-width: 0;
+}
+.console-receipt-details ul {
+  padding-left: 20px;
+}
+.console-receipt-run {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+.console-receipt-summary .console-section-heading {
+  align-items: center;
+}
 
 .console-lifecycle-record {
   align-items: flex-start;

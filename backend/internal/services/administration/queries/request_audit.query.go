@@ -3,7 +3,7 @@ package queries
 import (
 	"context"
 	"encoding/json"
- "net"
+	"net"
 	"time"
 
 	"fenlow/backend/internal/constants"
@@ -13,26 +13,38 @@ import (
 )
 
 type RequestAuditFilter struct {
-	From, Until *time.Time
+	From, Until                                                                      *time.Time
 	Source, Actor, Workspace, Route, Status, Decision, Version, ID, IP, Installation string
 }
 
 func RequestAudit(ctx context.Context, service *administration.Service, principal administration.Principal, filter RequestAuditFilter) ([]json.RawMessage, error) {
-	if !principal.Has(constants.RequestsRead) { return nil, appErrors.Forbidden }
-	if filter.Source != "" && !requestmeta.Source(filter.Source).Valid() { return nil, appErrors.Invalid }
+	if !principal.Has(constants.RequestsRead) {
+		return nil, appErrors.Forbidden
+	}
+	if filter.Source != "" && !requestmeta.Source(filter.Source).Valid() {
+		return nil, appErrors.Invalid
+	}
 	var ipHash, installationHash string
 	if filter.IP != "" || filter.Installation != "" {
-		if !principal.Has(constants.RequestsIdentifiers) { return nil, appErrors.Forbidden }
+		if !principal.Has(constants.RequestsIdentifiers) {
+			return nil, appErrors.Forbidden
+		}
 		if filter.IP != "" {
 			ip := net.ParseIP(filter.IP)
-			if ip == nil { return nil, appErrors.Invalid }
+			if ip == nil {
+				return nil, appErrors.Invalid
+			}
 			ipHash = requestmeta.Fingerprint(service.Store.MessageKey, "ip", ip.String())
 		}
 		if filter.Installation != "" {
-			if len(filter.Installation) > 80 { return nil, appErrors.Invalid }
+			if len(filter.Installation) > 80 {
+				return nil, appErrors.Invalid
+			}
 			installationHash = requestmeta.Fingerprint(service.Store.MessageKey, "installation", filter.Installation)
 		}
-		if (filter.IP != "" && ipHash == "") || (filter.Installation != "" && installationHash == "") { return nil, appErrors.Unavailable }
+		if (filter.IP != "" && ipHash == "") || (filter.Installation != "" && installationHash == "") {
+			return nil, appErrors.Unavailable
+		}
 	}
 	rows, err := service.Store.Pool.Query(ctx, `
 		SELECT row_to_json(a) FROM (
@@ -54,12 +66,16 @@ func RequestAudit(ctx context.Context, service *administration.Service, principa
 			ORDER BY started_at DESC LIMIT 100
 		) a`, filter.From, filter.Until, filter.Source, filter.Actor, filter.Workspace, filter.Route,
 		filter.Status, filter.Decision, filter.Version, filter.ID, ipHash, installationHash)
-	if err != nil { return nil, err }
+	if err != nil {
+		return nil, err
+	}
 	defer rows.Close()
 	result := []json.RawMessage{}
 	for rows.Next() {
 		var raw []byte
-		if err := rows.Scan(&raw); err != nil { return nil, err }
+		if err := rows.Scan(&raw); err != nil {
+			return nil, err
+		}
 		result = append(result, json.RawMessage(raw))
 	}
 	return result, rows.Err()

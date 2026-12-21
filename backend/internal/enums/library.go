@@ -3,7 +3,7 @@ package enums
 type LibraryKind string
 
 const (
-	Folder LibraryKind = "folder"
+	Folder     LibraryKind = "folder"
 	Collection LibraryKind = "collection"
 )
 

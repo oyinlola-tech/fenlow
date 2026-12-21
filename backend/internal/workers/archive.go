@@ -16,7 +16,7 @@ import (
 
 type CreateArchive struct {
 	river.WorkerDefaults[jobs.ArchiveArgs]
-	Store *repositories.Store
+	Store   *repositories.Store
 	Storage *routing.Router
 }
 

@@ -2,10 +2,11 @@ package workers
 
 import (
 	"context"
-	"fenlow/backend/internal/repositories"
-	"fenlow/backend/internal/services/trials"
 	"log/slog"
 	"time"
+
+	"fenlow/backend/internal/repositories"
+	"fenlow/backend/internal/services/trials"
 )
 
 func RunTrialCampaigns(ctx context.Context, store *repositories.Store) {
@@ -24,7 +25,8 @@ func RunTrialCampaigns(ctx context.Context, store *repositories.Store) {
 			slog.Error("trial entitlement assignment failed")
 		}
 		select {
-		case <-ctx.Done(): return
+		case <-ctx.Done():
+			return
 		case <-ticker.C:
 		}
 	}

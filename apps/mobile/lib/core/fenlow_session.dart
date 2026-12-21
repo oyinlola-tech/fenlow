@@ -1,4 +1,5 @@
 import 'client_metadata.dart';
+
 import 'package:dio/dio.dart';
 import 'package:fenlow_api_client/fenlow_api_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,22 +10,29 @@ final sessionProvider = Provider<FenlowSession>((ref) => FenlowSession());
 class FenlowSession {
   static const _storage = FlutterSecureStorage();
   static const _tokenKey = 'fenlow-session';
-  static const apiUrl = String.fromEnvironment('FENLOW_API_URL', defaultValue: 'http://localhost:8080');
+  static const apiUrl = String.fromEnvironment(
+    'FENLOW_API_URL',
+    defaultValue: 'http://localhost:8080',
+  );
   Future<String?> sessionToken() => _storage.read(key: _tokenKey);
 
   late final FenlowApiClient client = _createClient();
 
   FenlowApiClient _createClient() {
     final client = FenlowApiClient(
-    basePathOverride: const String.fromEnvironment(
-      'FENLOW_API_URL',
-      defaultValue: 'http://localhost:8080',
-    ),
+      basePathOverride: const String.fromEnvironment(
+        'FENLOW_API_URL',
+        defaultValue: 'http://localhost:8080',
+      ),
     );
-    client.dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
-      options.headers.addAll(fenlowClientMetadata());
-      handler.next(options);
-    }));
+    client.dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          options.headers.addAll(fenlowClientMetadata());
+          handler.next(options);
+        },
+      ),
+    );
     return client;
   }
 
@@ -46,10 +54,12 @@ class FenlowSession {
   Future<void> signIn(String email, String password, [String? code]) async {
     final response = await client.getDefaultApi().login(
       xFenlowClient: 'mobile',
-      loginRequest: LoginRequest((builder) => builder
-        ..email = email
-        ..password = password
-        ..code = code),
+      loginRequest: LoginRequest(
+        (builder) => builder
+          ..email = email
+          ..password = password
+          ..code = code,
+      ),
     );
     final token = response.data!.token;
     await _storage.write(key: _tokenKey, value: token);
@@ -64,5 +74,4 @@ class FenlowSession {
       await _storage.delete(key: _tokenKey);
     }
   }
-
 }

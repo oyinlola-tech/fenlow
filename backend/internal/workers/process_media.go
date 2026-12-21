@@ -15,7 +15,7 @@ import (
 
 type ProcessMedia struct {
 	river.WorkerDefaults[jobs.ProcessMediaArgs]
-	Store *repositories.Store
+	Store   *repositories.Store
 	Storage *routing.Router
 }
 

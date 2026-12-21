@@ -3,6 +3,11 @@ package tests
 import (
 	"context"
 	"errors"
+	"testing"
+	"time"
+
+	"github.com/google/uuid"
+
 	"fenlow/backend/internal/configs"
 	"fenlow/backend/internal/databases/admindbgen"
 	"fenlow/backend/internal/databases/dbgen"
@@ -11,9 +16,6 @@ import (
 	"fenlow/backend/internal/repositories"
 	"fenlow/backend/internal/services/administration"
 	"fenlow/backend/internal/services/administration/commands"
-	"github.com/google/uuid"
-	"testing"
-	"time"
 )
 
 func TestSupportAccessExpiresAndIsRevoked(t *testing.T) {

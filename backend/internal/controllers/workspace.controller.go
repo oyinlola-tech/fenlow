@@ -1,32 +1,34 @@
 package controllers
 
 import (
+	"net/http"
+
+	"github.com/go-chi/chi/v5"
+	"github.com/google/uuid"
+	"github.com/redis/go-redis/v9"
+
 	"fenlow/backend/internal/dtos"
 	"fenlow/backend/internal/enums"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/jobs"
 	"fenlow/backend/internal/middleware"
+	"fenlow/backend/internal/realtime"
 	"fenlow/backend/internal/repositories"
- "fenlow/backend/internal/realtime"
 	uploads "fenlow/backend/internal/services/uploads/commands"
-	"fenlow/backend/internal/storage/routing"
 	"fenlow/backend/internal/services/workspaces/commands"
 	"fenlow/backend/internal/services/workspaces/queries"
-	"github.com/go-chi/chi/v5"
-	"github.com/google/uuid"
-	"net/http"
-	"github.com/redis/go-redis/v9"
+	"fenlow/backend/internal/storage/routing"
 )
 
 type WorkspaceController struct {
- Archives *jobs.ArchiveQueue
+	Archives      *jobs.ArchiveQueue
 	SecureCookies bool
- Gateway *realtime.Gateway
- Store  *repositories.Store
-	Emails jobs.EmailSender
-	WebURL string
-	Realtime *redis.Client
-	Storage *routing.Router
+	Gateway       *realtime.Gateway
+	Store         *repositories.Store
+	Emails        jobs.EmailSender
+	WebURL        string
+	Realtime      *redis.Client
+	Storage       *routing.Router
 	Verifications uploads.VerificationQueue
 }
 

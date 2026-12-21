@@ -3,11 +3,13 @@ package queries
 import (
 	"context"
 	"errors"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/lib"
 	"fenlow/backend/internal/repositories"
-	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
 )
 
 func SessionUser(ctx context.Context, store *repositories.Store, token string) (uuid.UUID, error) {

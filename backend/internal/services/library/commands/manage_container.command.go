@@ -2,6 +2,10 @@ package commands
 
 import (
 	"context"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
 	"fenlow/backend/internal/databases/dbgen"
 	"fenlow/backend/internal/databases/librarydbgen"
 	"fenlow/backend/internal/enums"
@@ -9,8 +13,6 @@ import (
 	"fenlow/backend/internal/repositories"
 	"fenlow/backend/internal/services/workspaces"
 	"fenlow/backend/internal/validators"
-	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
 )
 
 func RenameContainer(ctx context.Context, store *repositories.Store, workspaceID, actorID, id uuid.UUID, kind enums.LibraryKind, name string) (librarydbgen.LibraryContainer, error) {

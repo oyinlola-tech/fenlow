@@ -3,12 +3,14 @@ package tests
 import (
 	"context"
 	"errors"
+	"testing"
+
+	"github.com/google/uuid"
+
 	"fenlow/backend/internal/databases/dbgen"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/services/messaging/commands"
 	"fenlow/backend/internal/services/messaging/queries"
-	"github.com/google/uuid"
-	"testing"
 )
 
 func TestWorkspaceMessagesAreScopedAndIdempotent(t *testing.T) {

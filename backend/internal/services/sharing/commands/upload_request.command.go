@@ -2,6 +2,11 @@ package commands
 
 import (
 	"context"
+	"time"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
 	"fenlow/backend/internal/constants"
 	"fenlow/backend/internal/databases/dbgen"
 	"fenlow/backend/internal/databases/sharingdbgen"
@@ -9,15 +14,12 @@ import (
 	"fenlow/backend/internal/lib"
 	"fenlow/backend/internal/repositories"
 	"fenlow/backend/internal/services/workspaces"
-	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
-	"time"
 )
 
 type UploadRequestInput struct {
 	ExpiresAt time.Time `json:"expiresAt"`
-	MaxFiles int32 `json:"maxFiles"`
-	MaxBytes int64 `json:"maxBytes"`
+	MaxFiles  int32     `json:"maxFiles"`
+	MaxBytes  int64     `json:"maxBytes"`
 }
 
 func CreateUploadRequest(ctx context.Context, store *repositories.Store, workspaceID, actorID uuid.UUID, input UploadRequestInput) (CreatedShare, error) {

@@ -2,15 +2,17 @@ package repositories
 
 import (
 	"context"
-	"fenlow/backend/internal/databases/dbgen"
+
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"fenlow/backend/internal/databases/dbgen"
 )
 
 type Store struct {
 	MessageKey []byte
-	Pool    *pgxpool.Pool
-	Queries *dbgen.Queries
+	Pool       *pgxpool.Pool
+	Queries    *dbgen.Queries
 }
 
 func New(pool *pgxpool.Pool) *Store {

@@ -3,10 +3,11 @@ package controllers
 import (
 	"encoding/json"
 	"errors"
-	appErrors "fenlow/backend/internal/errors"
 	"io"
 	"log/slog"
 	"net/http"
+
+	appErrors "fenlow/backend/internal/errors"
 )
 
 func decode(w http.ResponseWriter, r *http.Request, value any) bool {

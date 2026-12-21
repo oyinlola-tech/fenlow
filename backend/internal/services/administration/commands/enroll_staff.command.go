@@ -3,14 +3,16 @@ package commands
 import (
 	"context"
 	"errors"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+
 	"fenlow/backend/internal/databases/admindbgen"
 	"fenlow/backend/internal/databases/dbgen"
+	"fenlow/backend/internal/enums"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/lib"
- "fenlow/backend/internal/enums"
 	"fenlow/backend/internal/services/administration"
-	"github.com/jackc/pgx/v5"
-	"time"
 )
 
 func BeginEnrollment(ctx context.Context, service *administration.Service, token, password string) (string, error) {

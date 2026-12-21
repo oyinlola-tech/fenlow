@@ -1,15 +1,17 @@
 package controllers
 
 import (
+	"net/http"
+
+	"github.com/go-chi/chi/v5"
+	"github.com/google/uuid"
+
 	"fenlow/backend/internal/dtos"
 	"fenlow/backend/internal/enums"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/middleware"
 	"fenlow/backend/internal/services/library/commands"
 	"fenlow/backend/internal/services/library/queries"
-	"github.com/go-chi/chi/v5"
-	"github.com/google/uuid"
-	"net/http"
 )
 
 func libraryScope(w http.ResponseWriter, r *http.Request) (uuid.UUID, enums.LibraryKind, bool) {
@@ -89,18 +91,29 @@ func (c *WorkspaceController) ManageContainer(w http.ResponseWriter, r *http.Req
 
 func (c *WorkspaceController) ContainerFiles(w http.ResponseWriter, r *http.Request) {
 	workspace, kind, ok := libraryScope(w, r)
-	if !ok { return }
+	if !ok {
+		return
+	}
 	container, err := uuid.Parse(chi.URLParam(r, "container"))
-	if err != nil { fail(w, appErrors.Invalid); return }
+	if err != nil {
+		fail(w, appErrors.Invalid)
+		return
+	}
 	actor := middleware.UserID(r.Context())
 	if r.Method == http.MethodGet {
 		files, err := queries.ContainerFiles(r.Context(), c.Store, workspace, actor, container, kind)
-		if err != nil { fail(w, err); return }
+		if err != nil {
+			fail(w, err)
+			return
+		}
 		respond(w, http.StatusOK, files)
 		return
 	}
 	file, err := uuid.Parse(chi.URLParam(r, "file"))
-	if err != nil { fail(w, appErrors.Invalid); return }
+	if err != nil {
+		fail(w, appErrors.Invalid)
+		return
+	}
 	if err := commands.SetContainerFile(r.Context(), c.Store, workspace, actor, container, file, kind, r.Method == http.MethodPut); err != nil {
 		fail(w, err)
 		return

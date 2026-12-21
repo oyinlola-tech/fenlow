@@ -3,14 +3,16 @@ package commands
 import (
 	"context"
 	"errors"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
 	"fenlow/backend/internal/constants"
- "fenlow/backend/internal/services/billing"
 	"fenlow/backend/internal/databases/dbgen"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/lib"
 	"fenlow/backend/internal/repositories"
-	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
+	"fenlow/backend/internal/services/billing"
 )
 
 func AcceptInvitation(ctx context.Context, store *repositories.Store, userID uuid.UUID, token string) error {

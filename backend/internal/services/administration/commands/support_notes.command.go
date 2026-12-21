@@ -3,23 +3,25 @@ package commands
 import (
 	"context"
 	"errors"
+	"strings"
+	"time"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
 	"fenlow/backend/internal/constants"
 	"fenlow/backend/internal/databases/admindbgen"
 	"fenlow/backend/internal/databases/dbgen"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/services/administration"
 	"fenlow/backend/internal/services/administration/queries"
-	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
-	"strings"
-	"time"
 )
 
 type SupportNote struct {
-	ID string `json:"id"`
-	OperatorID string `json:"operatorId"`
-	Body string `json:"body"`
-	CreatedAt time.Time `json:"createdAt"`
+	ID         string    `json:"id"`
+	OperatorID string    `json:"operatorId"`
+	Body       string    `json:"body"`
+	CreatedAt  time.Time `json:"createdAt"`
 }
 
 func supportWorkspace(ctx context.Context, q *admindbgen.Queries, actor, sessionID uuid.UUID, permission string) (admindbgen.StaffSupportSession, error) {

@@ -3,6 +3,11 @@ package queries
 import (
 	"context"
 	"errors"
+	"time"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
 	"fenlow/backend/internal/constants"
 	"fenlow/backend/internal/databases/sharingdbgen"
 	"fenlow/backend/internal/databases/storagedbgen"
@@ -11,9 +16,6 @@ import (
 	"fenlow/backend/internal/lib"
 	"fenlow/backend/internal/repositories"
 	"fenlow/backend/internal/storage/routing"
-	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
-	"time"
 )
 
 func activeShare(ctx context.Context, store *repositories.Store, token, password string) (sharingdbgen.ShareLink, error) {

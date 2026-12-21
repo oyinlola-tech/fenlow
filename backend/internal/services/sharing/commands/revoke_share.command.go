@@ -2,13 +2,15 @@ package commands
 
 import (
 	"context"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
 	"fenlow/backend/internal/databases/dbgen"
 	"fenlow/backend/internal/databases/sharingdbgen"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/repositories"
 	"fenlow/backend/internal/services/workspaces"
-	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
 )
 
 func RevokeShare(ctx context.Context, store *repositories.Store, workspaceID, actorID, id uuid.UUID) error {

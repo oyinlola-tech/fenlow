@@ -22,31 +22,64 @@ type Transfer = {
   complete: (id: string) => Promise<void>;
 };
 
-export function transferFile(workspaceId: string, file: File, signal: AbortSignal, progress: (value: number) => void) {
-  return transfer({
-    key: workspaceId,
-    start: (uploadRequest) => api.startUpload({ id: workspaceId, uploadRequest }),
-    resume: (file) => api.resumeUpload({ id: workspaceId, file }),
-    complete: async (file) => { await api.completeUpload({ id: workspaceId, file }); },
-  }, file, signal, progress);
+export function transferFile(
+  workspaceId: string,
+  file: File,
+  signal: AbortSignal,
+  progress: (value: number) => void,
+) {
+  return transfer(
+    {
+      key: workspaceId,
+      start: (uploadRequest) => api.startUpload({ id: workspaceId, uploadRequest }),
+      resume: (file) => api.resumeUpload({ id: workspaceId, file }),
+      complete: async (file) => {
+        await api.completeUpload({ id: workspaceId, file });
+      },
+    },
+    file,
+    signal,
+    progress,
+  );
 }
 
-export async function transferGuestFile(token: string, file: File, signal: AbortSignal, progress: (value: number) => void) {
+export async function transferGuestFile(
+  token: string,
+  file: File,
+  signal: AbortSignal,
+  progress: (value: number) => void,
+) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
-  const key = Array.from(new Uint8Array(digest), (value) => value.toString(16).padStart(2, "0")).join("");
-  return transfer({
-    key,
-    start: (uploadRequest) => api.startGuestUpload({ token, uploadRequest }),
-    resume: (file) => api.resumeGuestUpload({ token, file }),
-    complete: async (file) => { await api.completeGuestUpload({ token, file }); },
-  }, file, signal, progress);
+  const key = Array.from(new Uint8Array(digest), (value) =>
+    value.toString(16).padStart(2, "0"),
+  ).join("");
+  return transfer(
+    {
+      key,
+      start: (uploadRequest) => api.startGuestUpload({ token, uploadRequest }),
+      resume: (file) => api.resumeGuestUpload({ token, file }),
+      complete: async (file) => {
+        await api.completeGuestUpload({ token, file });
+      },
+    },
+    file,
+    signal,
+    progress,
+  );
 }
 
-async function transfer(target: Transfer, file: File, signal: AbortSignal, progress: (value: number) => void) {
+async function transfer(
+  target: Transfer,
+  file: File,
+  signal: AbortSignal,
+  progress: (value: number) => void,
+) {
   const checksum = await hashFile(file, signal);
   const key = `fenlow-upload:${target.key}:${checksum}`;
   let pending: PendingUpload | null = null;
-  try { pending = JSON.parse(localStorage.getItem(key) ?? "null") as PendingUpload | null; } catch {}
+  try {
+    pending = JSON.parse(localStorage.getItem(key) ?? "null") as PendingUpload | null;
+  } catch {}
   if (pending?.completing) {
     await target.complete(pending.id);
     localStorage.removeItem(key);
@@ -55,11 +88,17 @@ async function transfer(target: Transfer, file: File, signal: AbortSignal, progr
   }
   let plan: UploadPlan;
   try {
-    plan = pending ? await target.resume(pending.id) : await target.start({
-      filename: file.name, contentType: file.type, sizeBytes: file.size, checksum,
-    });
+    plan = pending
+      ? await target.resume(pending.id)
+      : await target.start({
+          filename: file.name,
+          contentType: file.type,
+          sizeBytes: file.size,
+          checksum,
+        });
   } catch (error) {
-    if (pending && error instanceof ResponseError && [404, 409].includes(error.response.status)) localStorage.removeItem(key);
+    if (pending && error instanceof ResponseError && [404, 409].includes(error.response.status))
+      localStorage.removeItem(key);
     throw error;
   }
   pending = { id: plan.id, checksum, completing: false };
@@ -70,13 +109,15 @@ async function transfer(target: Transfer, file: File, signal: AbortSignal, progr
     if (!part.uploaded) {
       const start = (part.number - 1) * plan.partBytes;
       const response = await fetch(part.url, {
-        method: "PUT", body: file.slice(start, start + part.sizeBytes),
-        credentials: "omit", signal,
+        method: "PUT",
+        body: file.slice(start, start + part.sizeBytes),
+        credentials: "omit",
+        signal,
       });
       if (!response.ok) throw new Error("Storage rejected a part.");
     }
     sent += part.sizeBytes;
-    progress(Math.round(sent / file.size * 100));
+    progress(Math.round((sent / file.size) * 100));
   }
   pending.completing = true;
   localStorage.setItem(key, JSON.stringify(pending));

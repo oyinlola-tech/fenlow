@@ -2,21 +2,22 @@ package queries
 
 import (
 	"context"
+	"strings"
+	"time"
+
 	"fenlow/backend/internal/constants"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/services/administration"
-	"strings"
- "time"
 )
 
 type CustomerResult struct {
-	ID string `json:"id"`
-	Name string `json:"name"`
+	ID    string `json:"id"`
+	Name  string `json:"name"`
 	Email string `json:"email,omitempty"`
 }
 
 type SearchResults struct {
-	Users []CustomerResult `json:"users"`
+	Users      []CustomerResult `json:"users"`
 	Workspaces []CustomerResult `json:"workspaces"`
 }
 
@@ -51,11 +52,11 @@ func SearchCustomers(ctx context.Context, service *administration.Service, princ
 }
 
 type AuditEvent struct {
-	ID string `json:"id"`
-	ActorID string `json:"actorId"`
-	Action string `json:"action"`
-	Target string `json:"target"`
-	Reason string `json:"reason"`
+	ID        string `json:"id"`
+	ActorID   string `json:"actorId"`
+	Action    string `json:"action"`
+	Target    string `json:"target"`
+	Reason    string `json:"reason"`
 	CreatedAt string `json:"createdAt"`
 }
 

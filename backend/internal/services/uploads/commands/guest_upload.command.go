@@ -4,6 +4,12 @@ import (
 	"context"
 	"encoding/hex"
 	"errors"
+	"strings"
+	"time"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
 	"fenlow/backend/internal/constants"
 	"fenlow/backend/internal/databases/dbgen"
 	"fenlow/backend/internal/databases/sharingdbgen"
@@ -11,14 +17,10 @@ import (
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/lib"
 	"fenlow/backend/internal/repositories"
+	"fenlow/backend/internal/services/billing"
 	storageQueries "fenlow/backend/internal/services/storage/queries"
 	"fenlow/backend/internal/services/workspaces"
-	"fenlow/backend/internal/services/billing"
 	"fenlow/backend/internal/storage/routing"
-	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
-	"strings"
-	"time"
 )
 
 func activeRequest(ctx context.Context, q *sharingdbgen.Queries, token string) (sharingdbgen.UploadRequest, error) {
@@ -87,7 +89,7 @@ func StartGuestUpload(ctx context.Context, store *repositories.Store, router *ro
 		}
 		reservation, err = storage.CreateStorageReservation(ctx, storagedbgen.CreateStorageReservationParams{
 			ID: id, WorkspaceID: current.WorkspaceID, ActorID: current.CreatedBy, Provider: string(provider),
-			Bucket: client.Bucket(), ObjectKey: current.WorkspaceID.String()+"/staging/"+id.String(),
+			Bucket: client.Bucket(), ObjectKey: current.WorkspaceID.String() + "/staging/" + id.String(),
 			SizeBytes: input.SizeBytes, Checksum: input.Checksum, ExpiresAt: expires,
 		})
 		if err != nil {

@@ -8,11 +8,11 @@ import (
 )
 
 type emailPresentation struct {
-	Subject string
-	Paragraphs []string
-	ActionURL string
+	Subject     string
+	Paragraphs  []string
+	ActionURL   string
 	ActionLabel string
-	HomeURL string
+	HomeURL     string
 }
 
 var emailTemplate = template.Must(template.New("fenlow").Parse(`<!doctype html>
@@ -45,19 +45,26 @@ func renderEmail(message EmailMessage, webURL string) (string, error) {
 	body := message.Body
 	for _, word := range strings.Fields(body) {
 		link, err := url.Parse(word)
-		if err != nil || view.HomeURL == "" || link.Scheme != base.Scheme || link.Host != base.Host || link.User != nil { continue }
+		if err != nil || view.HomeURL == "" || link.Scheme != base.Scheme || link.Host != base.Host || link.User != nil {
+			continue
+		}
 		view.ActionURL = word
 		view.ActionLabel = "Open Fenlow"
 		switch {
-		case strings.Contains(link.Path, "verify-email"): view.ActionLabel = "Verify email"
-		case strings.Contains(link.Path, "reset-password"): view.ActionLabel = "Reset password"
-		case strings.Contains(link.Path, "accept-invitation"): view.ActionLabel = "Accept invitation"
+		case strings.Contains(link.Path, "verify-email"):
+			view.ActionLabel = "Verify email"
+		case strings.Contains(link.Path, "reset-password"):
+			view.ActionLabel = "Reset password"
+		case strings.Contains(link.Path, "accept-invitation"):
+			view.ActionLabel = "Accept invitation"
 		}
 		body = strings.Replace(body, word, "", 1)
 		break
 	}
 	for _, line := range strings.Split(body, "\n") {
-		if line = strings.TrimSpace(line); line != "" { view.Paragraphs = append(view.Paragraphs, line) }
+		if line = strings.TrimSpace(line); line != "" {
+			view.Paragraphs = append(view.Paragraphs, line)
+		}
 	}
 	var result bytes.Buffer
 	err = emailTemplate.Execute(&result, view)

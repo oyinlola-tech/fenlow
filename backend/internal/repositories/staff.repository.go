@@ -2,14 +2,16 @@ package repositories
 
 import (
 	"context"
-	"fenlow/backend/internal/databases/admindbgen"
-	"fenlow/backend/internal/databases/dbgen"
+
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"fenlow/backend/internal/databases/admindbgen"
+	"fenlow/backend/internal/databases/dbgen"
 )
 
 type StaffStore struct {
-	Pool *pgxpool.Pool
+	Pool    *pgxpool.Pool
 	Queries *admindbgen.Queries
 }
 

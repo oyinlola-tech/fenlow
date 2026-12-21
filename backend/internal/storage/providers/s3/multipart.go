@@ -12,9 +12,9 @@ import (
 )
 
 type Part struct {
-	Number int `xml:"PartNumber"`
-	ETag string `xml:"ETag"`
-	Size int64 `xml:"Size"`
+	Number int    `xml:"PartNumber"`
+	ETag   string `xml:"ETag"`
+	Size   int64  `xml:"Size"`
 }
 
 func decodeXML(response *http.Response, value any) error {
@@ -55,9 +55,9 @@ func (c *Client) ListParts(ctx context.Context, key, uploadID string) ([]Part, e
 			return nil, err
 		}
 		var page struct {
-			Parts []Part `xml:"Part"`
-			Truncated bool `xml:"IsTruncated"`
-			Next int `xml:"NextPartNumberMarker"`
+			Parts     []Part `xml:"Part"`
+			Truncated bool   `xml:"IsTruncated"`
+			Next      int    `xml:"NextPartNumberMarker"`
 		}
 		if err := decodeXML(response, &page); err != nil {
 			return nil, err
@@ -81,12 +81,12 @@ func (c *Client) CompleteMultipart(ctx context.Context, key, uploadID string, pa
 		return ErrInvalid
 	}
 	type completedPart struct {
-		Number int `xml:"PartNumber"`
-		ETag string `xml:"ETag"`
+		Number int    `xml:"PartNumber"`
+		ETag   string `xml:"ETag"`
 	}
 	payload := struct {
-		XMLName xml.Name `xml:"CompleteMultipartUpload"`
-		Parts []completedPart `xml:"Part"`
+		XMLName xml.Name        `xml:"CompleteMultipartUpload"`
+		Parts   []completedPart `xml:"Part"`
 	}{}
 	for i, part := range parts {
 		if part.Number != i+1 || part.ETag == "" {

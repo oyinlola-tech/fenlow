@@ -29,15 +29,25 @@ class _WorkspaceSignInState extends ConsumerState<WorkspaceSignIn> {
   }
 
   Future<void> submit() async {
-    setState(() { busy = true; message = null; });
+    setState(() {
+      busy = true;
+      message = null;
+    });
     try {
       final session = ref.read(sessionProvider);
-      await session.signIn(email.text.trim(), password.text, code.text.trim().isEmpty ? null : code.text.trim());
+      await session.signIn(
+        email.text.trim(),
+        password.text,
+        code.text.trim().isEmpty ? null : code.text.trim(),
+      );
       await widget.onSignedIn();
     } on DioException catch (error) {
-      if (mounted) setState(() => message = error.response?.statusCode == 403
-          ? 'Sign in on the Fenlow website to complete verification, or try again later.'
-          : 'Request failed. Check your details and try again.');
+      if (mounted)
+        setState(
+          () => message = error.response?.statusCode == 403
+              ? 'Sign in on the Fenlow website to complete verification, or try again later.'
+              : 'Request failed. Check your details and try again.',
+        );
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -49,13 +59,32 @@ class _WorkspaceSignInState extends ConsumerState<WorkspaceSignIn> {
     children: [
       Text('Sign in', style: Theme.of(context).textTheme.headlineMedium),
       if (widget.error != null) Text(widget.error!),
-      TextField(controller: email, keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(labelText: 'Email')),
-      TextField(controller: password, obscureText: true, decoration: const InputDecoration(labelText: 'Password')),
-      TextField(controller: code, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Authenticator code (if enabled)')),
+      TextField(
+        controller: email,
+        keyboardType: TextInputType.emailAddress,
+        decoration: const InputDecoration(labelText: 'Email'),
+      ),
+      TextField(
+        controller: password,
+        obscureText: true,
+        decoration: const InputDecoration(labelText: 'Password'),
+      ),
+      TextField(
+        controller: code,
+        keyboardType: TextInputType.number,
+        decoration: const InputDecoration(
+          labelText: 'Authenticator code (if enabled)',
+        ),
+      ),
       const SizedBox(height: 16),
       if (message != null) Text(message!),
-      FilledButton(onPressed: busy ? null : submit, child: const Text('Sign in')),
-      const Text('Create an account on the Fenlow website to complete signup verification.'),
+      FilledButton(
+        onPressed: busy ? null : submit,
+        child: const Text('Sign in'),
+      ),
+      const Text(
+        'Create an account on the Fenlow website to complete signup verification.',
+      ),
     ],
   );
 }

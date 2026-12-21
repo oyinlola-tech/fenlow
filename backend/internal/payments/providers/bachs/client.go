@@ -5,23 +5,24 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fenlow/backend/internal/payments"
 	"fmt"
 	"io"
 	"net/http"
- "net/url"
+	"net/url"
 	"strings"
 	"time"
+
+	"fenlow/backend/internal/payments"
 )
 
 var ErrInvalid = errors.New("invalid payment request or response")
 
 type Client struct {
-	key string
+	key           string
 	webhookSecret string
-	base string
-	sandbox bool
-	http *http.Client
+	base          string
+	sandbox       bool
+	http          *http.Client
 }
 
 func New(key, webhookSecret string) (*Client, error) {
@@ -40,7 +41,7 @@ func New(key, webhookSecret string) (*Client, error) {
 		return nil, ErrInvalid
 	}
 	return &Client{key: key, webhookSecret: webhookSecret, base: base, sandbox: sandbox,
-		http: &http.Client{Timeout: 20*time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }},
+		http: &http.Client{Timeout: 20 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }},
 	}, nil
 }
 
@@ -56,21 +57,27 @@ func (c *Client) CreateCheckout(ctx context.Context, input payments.CheckoutRequ
 		"customer": map[string]string{"email": input.Email},
 	}
 	raw, err := json.Marshal(payload)
-	if err != nil { return payments.Checkout{}, err }
+	if err != nil {
+		return payments.Checkout{}, err
+	}
 	request, err := http.NewRequestWithContext(ctx, http.MethodPost, c.base+"/v1/checkout-sessions", bytes.NewReader(raw))
-	if err != nil { return payments.Checkout{}, err }
+	if err != nil {
+		return payments.Checkout{}, err
+	}
 	request.Header.Set("Authorization", "Bearer "+c.key)
 	request.Header.Set("Content-Type", "application/json")
 	request.Header.Set("Idempotency-Key", input.Reference)
 	response, err := c.http.Do(request)
-	if err != nil { return payments.Checkout{}, err }
+	if err != nil {
+		return payments.Checkout{}, err
+	}
 	defer func() { _ = response.Body.Close() }()
 	if response.StatusCode < 200 || response.StatusCode >= 300 {
 		return payments.Checkout{}, fmt.Errorf("bachs checkout returned status %d", response.StatusCode)
 	}
 	var result struct {
-		ID string `json:"checkout_id"`
-		URL string `json:"checkout_url"`
+		ID        string `json:"checkout_id"`
+		URL       string `json:"checkout_url"`
 		Reference string `json:"reference"`
 	}
 	if err := json.NewDecoder(io.LimitReader(response.Body, 1<<20)).Decode(&result); err != nil {

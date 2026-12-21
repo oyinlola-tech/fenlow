@@ -3,27 +3,29 @@ package main
 import (
 	"context"
 	"errors"
-	"fenlow/backend/internal/configs"
- "fenlow/backend/internal/services/signup"
-	"fenlow/backend/internal/controllers"
-	"fenlow/backend/internal/jobs"
-	"fenlow/backend/internal/lib"
-	"fenlow/backend/internal/loaders"
-	"fenlow/backend/internal/repositories"
- "fenlow/backend/internal/realtime"
-	"fenlow/backend/internal/routes"
- "fenlow/backend/internal/services/administration"
- "fenlow/backend/internal/services/billing"
- "strings"
-	"fenlow/backend/internal/services/auth/commands"
-	"github.com/riverqueue/river"
-	"github.com/riverqueue/river/riverdriver/riverpgxv5"
 	"log"
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
+
+	"github.com/riverqueue/river"
+	"github.com/riverqueue/river/riverdriver/riverpgxv5"
+
+	"fenlow/backend/internal/configs"
+	"fenlow/backend/internal/controllers"
+	"fenlow/backend/internal/jobs"
+	"fenlow/backend/internal/lib"
+	"fenlow/backend/internal/loaders"
+	"fenlow/backend/internal/realtime"
+	"fenlow/backend/internal/repositories"
+	"fenlow/backend/internal/routes"
+	"fenlow/backend/internal/services/administration"
+	"fenlow/backend/internal/services/auth/commands"
+	"fenlow/backend/internal/services/billing"
+	"fenlow/backend/internal/services/signup"
 )
 
 func main() {
@@ -60,20 +62,28 @@ func run() error {
 		return err
 	}
 	turnstile, err := configs.LoadTurnstile()
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	signupPolicy, err := configs.LoadSignupPolicy()
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	notifications, err := configs.LoadNotifications()
-	if err != nil { return err }
-	auth := &controllers.AuthController{Notifications: notifications, Signup: &signup.Verifier{Config: turnstile, Policy: signupPolicy, Store: store, Cache: cache},Auth: &commands.Auth{Store: store, Emails: emails, WebURL: config.WebURL, DummyHash: dummy}, SecureCookies: config.SecureCookies}
+	if err != nil {
+		return err
+	}
+	auth := &controllers.AuthController{Notifications: notifications, Signup: &signup.Verifier{Config: turnstile, Policy: signupPolicy, Store: store, Cache: cache}, Auth: &commands.Auth{Store: store, Emails: emails, WebURL: config.WebURL, DummyHash: dummy}, SecureCookies: config.SecureCookies}
 	storage, err := configs.LoadStorage()
 	if err != nil {
 		return err
 	}
 	billingSettings, paymentProvider, err := configs.LoadBilling()
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	billingController := &controllers.BillingController{Service: &billing.Service{
-		Store: store, Provider: paymentProvider, Settings: billingSettings, SuccessURL: strings.TrimRight(config.WebURL, "/")+"/console",
+		Store: store, Provider: paymentProvider, Settings: billingSettings, SuccessURL: strings.TrimRight(config.WebURL, "/") + "/console",
 	}}
 	workspace := &controllers.WorkspaceController{Archives: &jobs.ArchiveQueue{Client: queue}, SecureCookies: config.SecureCookies, Gateway: realtime.New(store, cache, config.WebURL), Store: store, Emails: emails, WebURL: config.WebURL, Storage: storage, Realtime: cache, Verifications: &jobs.UploadQueue{Client: queue}}
 	staffConfig, err := configs.LoadStaff()
@@ -87,9 +97,13 @@ func run() error {
 		}}
 	}
 	proxies, err := configs.LoadTrustedProxies()
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	security, err := configs.LoadRequestSecurity()
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	server := &http.Server{Addr: config.Address, Handler: routes.New(auth, workspace, store, cache, config.WebURL, staff, staffConfig.Origins, billingController, proxies, security), ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 60 * time.Second}
 	done := make(chan error, 1)
 	go func() { done <- server.ListenAndServe() }()

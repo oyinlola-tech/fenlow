@@ -2,13 +2,14 @@ package jobs
 
 import (
 	"context"
+
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/riverqueue/river"
 )
 
 type VerifyUploadArgs struct {
-	WorkspaceID uuid.UUID `json:"workspaceId"`
+	WorkspaceID   uuid.UUID `json:"workspaceId"`
 	ReservationID uuid.UUID `json:"reservationId"`
 }
 

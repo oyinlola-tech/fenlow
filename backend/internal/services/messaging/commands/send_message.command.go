@@ -5,16 +5,18 @@ import (
 	"crypto/subtle"
 	"encoding/base64"
 	"errors"
+	"strings"
+	"unicode/utf8"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
 	"fenlow/backend/internal/databases/dbgen"
 	"fenlow/backend/internal/databases/messagingdbgen"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/lib"
 	"fenlow/backend/internal/repositories"
 	"fenlow/backend/internal/services/workspaces"
-	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
-	"strings"
-	"unicode/utf8"
 )
 
 func SendMessage(ctx context.Context, store *repositories.Store, workspaceID, senderID, clientID uuid.UUID, body string) (messagingdbgen.WorkspaceMessage, error) {
@@ -28,10 +30,14 @@ func SendConversationMessage(ctx context.Context, store *repositories.Store, wor
 func SendMessageWithAttachments(ctx context.Context, store *repositories.Store, workspaceID, conversationID, senderID, clientID uuid.UUID, body string, replyTo, files []uuid.UUID) (messagingdbgen.WorkspaceMessage, error) {
 	var result messagingdbgen.WorkspaceMessage
 	body = strings.TrimSpace(body)
-	if len(files) > 10 { return result, appErrors.Invalid }
+	if len(files) > 10 {
+		return result, appErrors.Invalid
+	}
 	seen := make(map[uuid.UUID]bool, len(files))
 	for _, file := range files {
-		if file == uuid.Nil || seen[file] { return result, appErrors.Invalid }
+		if file == uuid.Nil || seen[file] {
+			return result, appErrors.Invalid
+		}
 		seen[file] = true
 	}
 	if clientID == uuid.Nil || !utf8.ValidString(body) || (len(files) == 0 && utf8.RuneCountInString(body) < 1) ||
@@ -39,55 +45,95 @@ func SendMessageWithAttachments(ctx context.Context, store *repositories.Store, 
 		return result, appErrors.Invalid
 	}
 	sealed, err := lib.Seal(store.MessageKey, []byte(body))
-	if err != nil { return result, err }
+	if err != nil {
+		return result, err
+	}
 	err = store.Transaction(ctx, func(q *dbgen.Queries, tx pgx.Tx) error {
 		if _, err := q.LockWorkspace(ctx, workspaceID); errors.Is(err, pgx.ErrNoRows) {
 			return appErrors.Forbidden
-		} else if err != nil { return err }
-		if err := workspaces.RequireMembership(ctx, q, workspaceID, senderID, false); err != nil { return err }
+		} else if err != nil {
+			return err
+		}
+		if err := workspaces.RequireMembership(ctx, q, workspaceID, senderID, false); err != nil {
+			return err
+		}
 		b := messagingdbgen.New(tx)
 		if _, err := b.GetConversationMembership(ctx, messagingdbgen.GetConversationMembershipParams{
 			WorkspaceID: workspaceID, ConversationID: conversationID, UserID: senderID,
-		}); errors.Is(err, pgx.ErrNoRows) { return appErrors.Forbidden } else if err != nil { return err }
+		}); errors.Is(err, pgx.ErrNoRows) {
+			return appErrors.Forbidden
+		} else if err != nil {
+			return err
+		}
 		existing, err := b.GetWorkspaceMessageByClientID(ctx, messagingdbgen.GetWorkspaceMessageByClientIDParams{
 			WorkspaceID: workspaceID, SenderID: senderID, ClientID: clientID,
 		})
 		if err == nil {
-			if existing.ConversationID != conversationID { return appErrors.Conflict }
+			if existing.ConversationID != conversationID {
+				return appErrors.Conflict
+			}
 			matchesFiles, err := repositories.MessageAttachmentsMatch(ctx, tx, existing.ID, files)
-			if err != nil { return err }
-			if !matchesFiles { return appErrors.Conflict }
+			if err != nil {
+				return err
+			}
+			if !matchesFiles {
+				return appErrors.Conflict
+			}
 			if len(replyTo) > 0 && replyTo[0] != uuid.Nil {
 				matches, err := repositories.MessageReplyMatches(ctx, tx, existing.ID, replyTo[0])
-				if err != nil { return err }
-				if !matches { return appErrors.Conflict }
+				if err != nil {
+					return err
+				}
+				if !matches {
+					return appErrors.Conflict
+				}
 			} else {
 				matches, err := repositories.MessageHasReply(ctx, tx, existing.ID)
-				if err != nil { return err }
-				if matches { return appErrors.Conflict }
+				if err != nil {
+					return err
+				}
+				if matches {
+					return appErrors.Conflict
+				}
 			}
 			plain, err := OpenMessage(store.MessageKey, existing.Body, existing.Encrypted)
-			if err != nil { return err }
-			if subtle.ConstantTimeCompare([]byte(plain), []byte(body)) != 1 { return appErrors.Conflict }
+			if err != nil {
+				return err
+			}
+			if subtle.ConstantTimeCompare([]byte(plain), []byte(body)) != 1 {
+				return appErrors.Conflict
+			}
 			result = existing
 			return nil
 		}
-		if !errors.Is(err, pgx.ErrNoRows) { return err }
+		if !errors.Is(err, pgx.ErrNoRows) {
+			return err
+		}
 		sequence, err := b.AllocateMessageSequence(ctx, messagingdbgen.AllocateMessageSequenceParams{WorkspaceID: workspaceID, ConversationID: conversationID})
-		if err != nil { return err }
+		if err != nil {
+			return err
+		}
 		result, err = b.CreateWorkspaceMessage(ctx, messagingdbgen.CreateWorkspaceMessageParams{
 			WorkspaceID: workspaceID, SenderID: senderID, ClientID: clientID,
 			Body: base64.RawStdEncoding.EncodeToString(sealed), ConversationID: conversationID, Sequence: sequence,
 		})
-		if err != nil { return err }
+		if err != nil {
+			return err
+		}
 		if len(replyTo) > 0 && replyTo[0] != uuid.Nil {
 			ok, err := repositories.SetMessageReply(ctx, tx, workspaceID, conversationID, result.ID, replyTo[0])
-			if err != nil { return err }
-			if !ok { return appErrors.Invalid }
+			if err != nil {
+				return err
+			}
+			if !ok {
+				return appErrors.Invalid
+			}
 			result, err = b.GetConversationMessage(ctx, messagingdbgen.GetConversationMessageParams{
 				WorkspaceID: workspaceID, ConversationID: conversationID, MessageID: result.ID,
 			})
-			if err != nil { return err }
+			if err != nil {
+				return err
+			}
 		}
 		if ok, err := repositories.SetMessageAttachments(ctx, tx, workspaceID, result.ID, files); err != nil {
 			return err
@@ -101,6 +147,8 @@ func SendMessageWithAttachments(ctx context.Context, store *repositories.Store, 
 			WorkspaceID: workspaceID, ConversationID: conversationID, MessageID: result.ID, EventType: "message.created",
 		})
 	})
-	if err == nil { result.Body = body }
+	if err == nil {
+		result.Body = body
+	}
 	return result, err
 }

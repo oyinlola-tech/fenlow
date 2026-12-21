@@ -2,23 +2,32 @@ package signup
 
 import (
 	"context"
-	"fenlow/backend/internal/configs"
 	"errors"
 	"io"
 	"net/http"
 	"strings"
 	"testing"
+
+	"fenlow/backend/internal/configs"
 )
 
-type challengeTransport struct { body string; err error }
+type challengeTransport struct {
+	body string
+	err  error
+}
 
 func (t challengeTransport) RoundTrip(r *http.Request) (*http.Response, error) {
-	if t.err != nil { return nil, t.err }
+	if t.err != nil {
+		return nil, t.err
+	}
 	return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(t.body)), Header: make(http.Header)}, nil
 }
 
 func TestChallengeValidation(t *testing.T) {
-	cases := []struct { name, response string; networkError, valid bool }{
+	cases := []struct {
+		name, response      string
+		networkError, valid bool
+	}{
 		{"valid", `{"success":true,"action":"web_signup","hostname":"fenlow.example"}`, false, true},
 		{"expired", `{"success":false,"error-codes":["timeout-or-duplicate"]}`, false, false},
 		{"wrong action", `{"success":true,"action":"web_login","hostname":"fenlow.example"}`, false, false},
@@ -28,10 +37,14 @@ func TestChallengeValidation(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			transport := challengeTransport{body: tc.response}
-			if tc.networkError { transport.err = errors.New("unavailable") }
-			v := Verifier{Config: configs.Turnstile{Secret:"test",Hostname:"fenlow.example"}, Client:&http.Client{Transport:transport}}
+			if tc.networkError {
+				transport.err = errors.New("unavailable")
+			}
+			v := Verifier{Config: configs.Turnstile{Secret: "test", Hostname: "fenlow.example"}, Client: &http.Client{Transport: transport}}
 			err := v.verifyAction(context.Background(), "token", "web_signup")
-			if (err == nil) != tc.valid { t.Fatalf("valid=%v error=%v", tc.valid,err) }
+			if (err == nil) != tc.valid {
+				t.Fatalf("valid=%v error=%v", tc.valid, err)
+			}
 		})
 	}
 }

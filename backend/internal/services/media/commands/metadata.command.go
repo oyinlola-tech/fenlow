@@ -10,8 +10,8 @@ import (
 )
 
 type mediaMetadata struct {
-	Width int32
-	Height int32
+	Width      int32
+	Height     int32
 	DurationMS *int64
 }
 
@@ -38,8 +38,8 @@ func inspectMedia(ctx context.Context, source, contentType string) (mediaMetadat
 	}
 	var result struct {
 		Streams []struct {
-			Width int32 `json:"width"`
-			Height int32 `json:"height"`
+			Width    int32  `json:"width"`
+			Height   int32  `json:"height"`
 			Duration string `json:"duration"`
 		} `json:"streams"`
 	}

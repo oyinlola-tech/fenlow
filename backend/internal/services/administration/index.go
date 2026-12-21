@@ -1,23 +1,24 @@
 package administration
 
 import (
+	"github.com/redis/go-redis/v9"
+
 	"fenlow/backend/internal/configs"
 	"fenlow/backend/internal/jobs"
 	"fenlow/backend/internal/repositories"
- "github.com/redis/go-redis/v9"
 )
 
 type Service struct {
 	DummyHash string
-	Store *repositories.StaffStore
-	Config configs.StaffConfig
-	Emails jobs.EmailSender
- Cache *redis.Client
+	Store     *repositories.StaffStore
+	Config    configs.StaffConfig
+	Emails    jobs.EmailSender
+	Cache     *redis.Client
 }
 
 type Principal struct {
-	ID string `json:"id"`
-	Role string `json:"role"`
+	ID          string   `json:"id"`
+	Role        string   `json:"role"`
 	Permissions []string `json:"permissions"`
 }
 

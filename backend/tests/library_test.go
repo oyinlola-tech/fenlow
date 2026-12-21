@@ -2,14 +2,16 @@ package tests
 
 import (
 	"context"
-	"fenlow/backend/internal/databases/dbgen"
 	"errors"
+	"testing"
+
+	"github.com/google/uuid"
+
+	"fenlow/backend/internal/databases/dbgen"
 	"fenlow/backend/internal/enums"
 	appErrors "fenlow/backend/internal/errors"
 	library "fenlow/backend/internal/services/library/commands"
 	libraryQueries "fenlow/backend/internal/services/library/queries"
-	"github.com/google/uuid"
-	"testing"
 )
 
 func TestLibraryAuthorizationAndLifecycle(t *testing.T) {

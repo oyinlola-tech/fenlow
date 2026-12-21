@@ -3,6 +3,11 @@ package commands
 import (
 	"context"
 	"errors"
+	"time"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
 	"fenlow/backend/internal/constants"
 	"fenlow/backend/internal/databases/storagedbgen"
 	"fenlow/backend/internal/enums"
@@ -11,22 +16,19 @@ import (
 	"fenlow/backend/internal/services/workspaces"
 	"fenlow/backend/internal/storage/providers/s3"
 	"fenlow/backend/internal/storage/routing"
-	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
-	"time"
 )
 
 type UploadPart struct {
-	Number int `json:"number"`
-	SizeBytes int64 `json:"sizeBytes"`
-	URL string `json:"url"`
-	Uploaded bool `json:"uploaded"`
+	Number    int    `json:"number"`
+	SizeBytes int64  `json:"sizeBytes"`
+	URL       string `json:"url"`
+	Uploaded  bool   `json:"uploaded"`
 }
 
 type UploadPlan struct {
-	ID uuid.UUID `json:"id"`
-	PartBytes int64 `json:"partBytes"`
-	Parts []UploadPart `json:"parts"`
+	ID        uuid.UUID    `json:"id"`
+	PartBytes int64        `json:"partBytes"`
+	Parts     []UploadPart `json:"parts"`
 }
 
 func partSize(total int64, number int) int64 {

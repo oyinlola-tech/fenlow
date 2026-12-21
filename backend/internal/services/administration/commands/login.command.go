@@ -3,6 +3,10 @@ package commands
 import (
 	"context"
 	"errors"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+
 	"fenlow/backend/internal/constants"
 	"fenlow/backend/internal/databases/admindbgen"
 	"fenlow/backend/internal/databases/dbgen"
@@ -11,8 +15,6 @@ import (
 	"fenlow/backend/internal/services/administration"
 	"fenlow/backend/internal/services/administration/queries"
 	"fenlow/backend/internal/validators"
-	"github.com/jackc/pgx/v5"
-	"time"
 )
 
 func Login(ctx context.Context, service *administration.Service, email, password, code string) (string, administration.Principal, error) {

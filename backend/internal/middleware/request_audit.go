@@ -10,31 +10,44 @@ import (
 	"strings"
 	"time"
 
-	"fenlow/backend/internal/configs"
-	"fenlow/backend/internal/repositories"
-	"fenlow/backend/internal/requestmeta"
 	"github.com/go-chi/chi/v5"
 	chimiddleware "github.com/go-chi/chi/v5/middleware"
 	"github.com/google/uuid"
+
+	"fenlow/backend/internal/configs"
+	"fenlow/backend/internal/repositories"
+	"fenlow/backend/internal/requestmeta"
 )
 
 var metadataPattern = regexp.MustCompile(`^[a-zA-Z0-9._+ /-]{0,80}$`)
 
 func safeMetadata(value string) string {
-	if !metadataPattern.MatchString(value) { return "" }
+	if !metadataPattern.MatchString(value) {
+		return ""
+	}
 	return value
 }
 
 func sourceAllowed(source requestmeta.Source, path string, r *http.Request, config configs.RequestSecurity) bool {
 	admin := strings.HasPrefix(path, "/v1/admin/")
 	public := strings.HasPrefix(path, "/v1/shares/") || strings.HasPrefix(path, "/v1/upload-requests/")
-	if source == requestmeta.AdminDesktop { return admin }
-	if admin { return false }
-	if source == requestmeta.PublicClient { return public }
+	if source == requestmeta.AdminDesktop {
+		return admin
+	}
+	if admin {
+		return false
+	}
+	if source == requestmeta.PublicClient {
+		return public
+	}
 	if source == requestmeta.InternalService {
-		if config.ServiceIdentity == "" || r.TLS == nil || len(r.TLS.VerifiedChains) == 0 { return false }
+		if config.ServiceIdentity == "" || r.TLS == nil || len(r.TLS.VerifiedChains) == 0 {
+			return false
+		}
 		for _, uri := range r.TLS.VerifiedChains[0][0].URIs {
-			if uri.String() == config.ServiceIdentity { return true }
+			if uri.String() == config.ServiceIdentity {
+				return true
+			}
 		}
 		return false
 	}
@@ -65,7 +78,9 @@ func RequestAudit(store *repositories.Store, config configs.RequestSecurity) fun
 				_, err := store.Pool.Exec(r.Context(), `INSERT INTO request_audit
 					(id,source,method,route,started_at,status,duration_ms,decision)
 					VALUES ($1,NULL,$2,'unclassified',now(),403,0,'source_denied')`, id, r.Method)
-				if err != nil { slog.Error("request rejection audit failed", "request_id", id) }
+				if err != nil {
+					slog.Error("request rejection audit failed", "request_id", id)
+				}
 				http.Error(w, "invalid request source", http.StatusForbidden)
 				return
 			}
@@ -75,50 +90,75 @@ func RequestAudit(store *repositories.Store, config configs.RequestSecurity) fun
 				Version: version, Platform: platform}
 			if origin, err := url.Parse(r.Header.Get("Origin")); err == nil && origin.Host != "" && origin.User == nil && len(r.Header.Get("Origin")) <= 255 {
 				meta.Origin = origin.Scheme + "://" + origin.Host
-				
+
 			}
 			meta.Hostname = r.Host
-            if host, _, err := net.SplitHostPort(r.Host); err == nil { meta.Hostname = host }
-            if len(meta.Hostname) > 255 { meta.Hostname = "" }
-            ip, _, err := net.SplitHostPort(r.RemoteAddr)
-			if err != nil { ip = r.RemoteAddr }
+			if host, _, err := net.SplitHostPort(r.Host); err == nil {
+				meta.Hostname = host
+			}
+			if len(meta.Hostname) > 255 {
+				meta.Hostname = ""
+			}
+			ip, _, err := net.SplitHostPort(r.RemoteAddr)
+			if err != nil {
+				ip = r.RemoteAddr
+			}
 			ipHash := requestmeta.Fingerprint(store.MessageKey, "ip", ip)
 			meta.Installation = requestmeta.Fingerprint(store.MessageKey, "installation", safeMetadata(r.Header.Get("X-Fenlow-Device-ID")))
 			_, err = store.Pool.Exec(r.Context(), `INSERT INTO request_audit
 				(id,source,method,app_version,platform,installation_hash,ip_hash,origin,hostname,started_at)
 				VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`, id, source, r.Method, meta.Version, meta.Platform,
 				meta.Installation, ipHash, meta.Origin, meta.Hostname, meta.Started)
-			if err != nil { http.Error(w, "audit unavailable", http.StatusServiceUnavailable); return }
+			if err != nil {
+				http.Error(w, "audit unavailable", http.StatusServiceUnavailable)
+				return
+			}
 			w.Header().Set("X-Fenlow-Request-ID", id)
 			wrapped := chimiddleware.NewWrapResponseWriter(w, r.ProtoMajor)
 			next.ServeHTTP(wrapped, r.WithContext(requestmeta.With(r.Context(), meta)))
 			if meta.Actor != uuid.Nil && strings.HasPrefix(r.URL.Path, "/v1/workspaces/") {
-				if id, err := uuid.Parse(chi.URLParam(r, "id")); err == nil { meta.Workspace = id }
+				if id, err := uuid.Parse(chi.URLParam(r, "id")); err == nil {
+					meta.Workspace = id
+				}
 			}
 			status := wrapped.Status()
 			if status == 0 {
 				status = http.StatusOK
-				if strings.EqualFold(r.Header.Get("Upgrade"), "websocket") { status = http.StatusSwitchingProtocols }
+				if strings.EqualFold(r.Header.Get("Upgrade"), "websocket") {
+					status = http.StatusSwitchingProtocols
+				}
 			}
 			route := "unmatched"
-			if ctx := chi.RouteContext(r.Context()); ctx != nil && ctx.RoutePattern() != "" { route = ctx.RoutePattern() }
+			if ctx := chi.RouteContext(r.Context()); ctx != nil && ctx.RoutePattern() != "" {
+				route = ctx.RoutePattern()
+			}
 			var actor, workspace any
-			if meta.Actor != uuid.Nil { actor = meta.Actor }
-			if meta.Workspace != uuid.Nil { workspace = meta.Workspace }
+			if meta.Actor != uuid.Nil {
+				actor = meta.Actor
+			}
+			if meta.Workspace != uuid.Nil {
+				workspace = meta.Workspace
+			}
 			decision := meta.Decision
 			if decision == "" {
 				switch status {
-				case http.StatusTooManyRequests: decision = "rate_limited"
-				case http.StatusUnauthorized, http.StatusForbidden: decision = "access_denied"
-				default: decision = "observed"
+				case http.StatusTooManyRequests:
+					decision = "rate_limited"
+				case http.StatusUnauthorized, http.StatusForbidden:
+					decision = "access_denied"
+				default:
+					decision = "observed"
 				}
 			}
 			authOutcome := ""
 			if _, protected := authActions[r.URL.Path]; protected && r.Method == http.MethodPost {
 				switch {
-				case status >= 400: authOutcome = "failed"
-				case status >= 200 && status < 300: authOutcome = "completed"
-				default: authOutcome = "other"
+				case status >= 400:
+					authOutcome = "failed"
+				case status >= 200 && status < 300:
+					authOutcome = "completed"
+				default:
+					authOutcome = "other"
 				}
 			}
 			ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), 3*time.Second)
@@ -126,7 +166,9 @@ func RequestAudit(store *repositories.Store, config configs.RequestSecurity) fun
 			_, err = store.Pool.Exec(ctx, `UPDATE request_audit SET route=$2,actor_id=$3,workspace_id=$4,
 				status=$5,duration_ms=$6,decision=$7,challenge_action=$8,challenge_outcome=$9,auth_outcome=$10 WHERE id=$1`,
 				id, route, actor, workspace, status, time.Since(meta.Started).Milliseconds(), decision, meta.Action, meta.Challenge, authOutcome)
-			if err != nil { slog.Error("request audit completion failed", "request_id", id) }
+			if err != nil {
+				slog.Error("request audit completion failed", "request_id", id)
+			}
 		})
 	}
 }

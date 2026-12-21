@@ -5,10 +5,11 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
-	"fenlow/backend/internal/payments"
 	"strconv"
 	"strings"
 	"time"
+
+	"fenlow/backend/internal/payments"
 )
 
 func minorUnits(value string) (int64, error) {
@@ -18,12 +19,16 @@ func minorUnits(value string) (int64, error) {
 	}
 	fraction := "00"
 	if len(parts) == 2 {
-		if len(parts[1]) == 0 || len(parts[1]) > 2 { return 0, ErrInvalid }
-		fraction = (parts[1]+"00")[:2]
+		if len(parts[1]) == 0 || len(parts[1]) > 2 {
+			return 0, ErrInvalid
+		}
+		fraction = (parts[1] + "00")[:2]
 	}
-	digits := parts[0]+fraction
+	digits := parts[0] + fraction
 	for _, ch := range digits {
-		if ch < '0' || ch > '9' { return 0, ErrInvalid }
+		if ch < '0' || ch > '9' {
+			return 0, ErrInvalid
+		}
 	}
 	return strconv.ParseInt(digits, 10, 64)
 }
@@ -33,10 +38,14 @@ func (c *Client) VerifyEvent(signature string, body []byte, now time.Time) (paym
 	var timestamp, value string
 	for _, field := range strings.Split(signature, ",") {
 		key, val, ok := strings.Cut(strings.TrimSpace(field), "=")
-		if !ok { return empty, false, ErrInvalid }
+		if !ok {
+			return empty, false, ErrInvalid
+		}
 		switch key {
-		case "t": timestamp = val
-		case "v1": value = val
+		case "t":
+			timestamp = val
+		case "v1":
+			value = val
 		}
 	}
 	seconds, err := strconv.ParseInt(timestamp, 10, 64)
@@ -44,23 +53,29 @@ func (c *Client) VerifyEvent(signature string, body []byte, now time.Time) (paym
 		return empty, false, ErrInvalid
 	}
 	provided, err := hex.DecodeString(value)
-	if err != nil { return empty, false, ErrInvalid }
+	if err != nil {
+		return empty, false, ErrInvalid
+	}
 	mac := hmac.New(sha256.New, []byte(c.webhookSecret))
-	_, _ = mac.Write([]byte(timestamp+"."))
+	_, _ = mac.Write([]byte(timestamp + "."))
 	_, _ = mac.Write(body)
-	if !hmac.Equal(provided, mac.Sum(nil)) { return empty, false, ErrInvalid }
+	if !hmac.Equal(provided, mac.Sum(nil)) {
+		return empty, false, ErrInvalid
+	}
 	var event struct {
-		ID string `json:"id"`
+		ID   string `json:"id"`
 		Type string `json:"type"`
 		Data struct {
-			CheckoutID string `json:"checkout_id"`
+			CheckoutID    string `json:"checkout_id"`
 			PaymentStatus string `json:"payment_status"`
-			Amount string `json:"amount"`
-			Currency string `json:"currency"`
-			Reference string `json:"reference"`
+			Amount        string `json:"amount"`
+			Currency      string `json:"currency"`
+			Reference     string `json:"reference"`
 		} `json:"data"`
 	}
-	if err := json.Unmarshal(body, &event); err != nil { return empty, false, ErrInvalid }
+	if err := json.Unmarshal(body, &event); err != nil {
+		return empty, false, ErrInvalid
+	}
 	if event.Type != "checkout.completed" || event.Data.PaymentStatus != "paid" {
 		return empty, false, nil
 	}

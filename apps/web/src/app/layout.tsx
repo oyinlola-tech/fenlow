@@ -29,8 +29,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       data-scroll-behavior="smooth"
       className={`${sans.variable} ${serif.variable} ${mono.variable}`}
     >
-      <head><script dangerouslySetInnerHTML={{ __html: themeInitializer }} /></head>
-      <body><ThemeProvider>{children}</ThemeProvider></body>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitializer }} />
+      </head>
+      <body>
+        <ThemeProvider>{children}</ThemeProvider>
+      </body>
     </html>
   );
 }

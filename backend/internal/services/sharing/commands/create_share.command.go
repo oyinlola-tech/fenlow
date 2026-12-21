@@ -2,6 +2,11 @@ package commands
 
 import (
 	"context"
+	"time"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
 	"fenlow/backend/internal/constants"
 	"fenlow/backend/internal/databases/dbgen"
 	"fenlow/backend/internal/databases/sharingdbgen"
@@ -10,20 +15,17 @@ import (
 	"fenlow/backend/internal/repositories"
 	"fenlow/backend/internal/services/workspaces"
 	"fenlow/backend/internal/validators"
-	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
-	"time"
 )
 
 type ShareInput struct {
-	FileIDs []uuid.UUID `json:"fileIds"`
-	Password string `json:"password"`
-	ExpiresAt time.Time `json:"expiresAt"`
+	FileIDs   []uuid.UUID `json:"fileIds"`
+	Password  string      `json:"password"`
+	ExpiresAt time.Time   `json:"expiresAt"`
 }
 
 type CreatedShare struct {
-	ID uuid.UUID `json:"id"`
-	Token string `json:"token"`
+	ID        uuid.UUID `json:"id"`
+	Token     string    `json:"token"`
 	ExpiresAt time.Time `json:"expiresAt"`
 }
 

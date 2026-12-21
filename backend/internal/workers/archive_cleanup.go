@@ -22,7 +22,9 @@ func RunArchiveCleanup(ctx context.Context, store *repositories.Store, router *r
 		}
 		for _, archive := range archives {
 			client, err := router.For(enums.StorageProvider(archive.Provider), archive.Bucket)
-			if err != nil { continue }
+			if err != nil {
+				continue
+			}
 			request, cancel := context.WithTimeout(ctx, 30*time.Second)
 			err = client.DeleteObject(request, archive.ObjectKey)
 			if err == nil {
@@ -34,7 +36,8 @@ func RunArchiveCleanup(ctx context.Context, store *repositories.Store, router *r
 			}
 		}
 		select {
-		case <-ctx.Done(): return
+		case <-ctx.Done():
+			return
 		case <-ticker.C:
 		}
 	}

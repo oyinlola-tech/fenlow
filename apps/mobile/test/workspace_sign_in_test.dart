@@ -8,9 +8,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
-          home: Scaffold(
-            body: WorkspaceSignIn(onSignedIn: () async {}),
-          ),
+          home: Scaffold(body: WorkspaceSignIn(onSignedIn: () async {})),
         ),
       ),
     );

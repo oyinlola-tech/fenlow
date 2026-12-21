@@ -3,24 +3,26 @@ package commands
 import (
 	"context"
 	"errors"
+	"time"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
 	"fenlow/backend/internal/constants"
 	"fenlow/backend/internal/databases/admindbgen"
 	"fenlow/backend/internal/databases/dbgen"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/services/administration"
- "fenlow/backend/internal/services/administration/queries"
-	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
-	"time"
+	"fenlow/backend/internal/services/administration/queries"
 )
 
 type SupportView struct {
-	ID string `json:"id"`
-	WorkspaceID string `json:"workspaceId"`
-	WorkspaceName string `json:"workspaceName"`
-	Members int64 `json:"members"`
-	TrialEndsAt time.Time `json:"trialEndsAt"`
-	ExpiresAt time.Time `json:"expiresAt"`
+	ID            string    `json:"id"`
+	WorkspaceID   string    `json:"workspaceId"`
+	WorkspaceName string    `json:"workspaceName"`
+	Members       int64     `json:"members"`
+	TrialEndsAt   time.Time `json:"trialEndsAt"`
+	ExpiresAt     time.Time `json:"expiresAt"`
 }
 
 func StartSupport(ctx context.Context, service *administration.Service, actor, workspace uuid.UUID, proof Proof) (SupportView, error) {

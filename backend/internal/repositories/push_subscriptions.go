@@ -8,37 +8,54 @@ import (
 	"net/url"
 	"strings"
 
-	"fenlow/backend/internal/lib"
-	appErrors "fenlow/backend/internal/errors"
 	webpush "github.com/SherClockHolmes/webpush-go"
 	"github.com/google/uuid"
+
+	appErrors "fenlow/backend/internal/errors"
+	"fenlow/backend/internal/lib"
 )
 
 func AllowedPushEndpoint(value string) bool {
 	u, err := url.Parse(value)
-	if err != nil || u.Scheme != "https" || u.User != nil || u.Port() != "" || u.Fragment != "" { return false }
+	if err != nil || u.Scheme != "https" || u.User != nil || u.Port() != "" || u.Fragment != "" {
+		return false
+	}
 	host := strings.ToLower(u.Hostname())
 	for _, domain := range []string{"fcm.googleapis.com", "push.services.mozilla.com", "web.push.apple.com", "notify.windows.com"} {
-		if host == domain || strings.HasSuffix(host, "."+domain) { return true }
+		if host == domain || strings.HasSuffix(host, "."+domain) {
+			return true
+		}
 	}
 	return false
 }
 
 func SavePushSubscription(ctx context.Context, store *Store, user uuid.UUID, sub webpush.Subscription) error {
-	if !AllowedPushEndpoint(sub.Endpoint) || len(store.MessageKey) != 32 { return appErrors.Invalid }
+	if !AllowedPushEndpoint(sub.Endpoint) || len(store.MessageKey) != 32 {
+		return appErrors.Invalid
+	}
 	auth, e1 := base64.RawURLEncoding.DecodeString(strings.TrimRight(sub.Keys.Auth, "="))
 	key, e2 := base64.RawURLEncoding.DecodeString(strings.TrimRight(sub.Keys.P256dh, "="))
-	if e1 != nil || e2 != nil || len(auth) != 16 || len(key) != 65 { return appErrors.Invalid }
+	if e1 != nil || e2 != nil || len(auth) != 16 || len(key) != 65 {
+		return appErrors.Invalid
+	}
 	raw, err := json.Marshal(sub)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	sealed, err := lib.Seal(lib.CustomerAuthenticatorKey(store.MessageKey), raw)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	hash := sha256.Sum256([]byte(sub.Endpoint))
 	tag, err := store.Pool.Exec(ctx, `INSERT INTO push_subscriptions(user_id,endpoint_hash,subscription_ciphertext)
 		VALUES ($1,$2,$3) ON CONFLICT(endpoint_hash) DO UPDATE SET subscription_ciphertext=EXCLUDED.subscription_ciphertext
 		WHERE push_subscriptions.user_id=EXCLUDED.user_id`, user, hash[:], sealed)
-	if err != nil { return err }
-	if tag.RowsAffected() != 1 { return appErrors.Conflict }
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() != 1 {
+		return appErrors.Conflict
+	}
 	return nil
 }
 

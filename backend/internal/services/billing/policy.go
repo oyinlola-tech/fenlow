@@ -3,14 +3,16 @@ package billing
 import (
 	"context"
 	"errors"
+	"fmt"
+	"math/big"
+	"time"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
 	"fenlow/backend/internal/constants"
 	"fenlow/backend/internal/databases/billingdbgen"
 	appErrors "fenlow/backend/internal/errors"
-	"fmt"
-	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
-	"math/big"
-	"time"
 )
 
 func PeriodStart(now time.Time) time.Time {
@@ -108,7 +110,7 @@ func RecordUsage(ctx context.Context, tx pgx.Tx, workspaceID uuid.UUID, trialEnd
 	if cost > period.ChargedMinor {
 		reference := fmt.Sprintf("usage:%s:%s:%d", workspaceID, start.Format("2006-01"), completedBytes)
 		if err := q.AddWalletEntry(ctx, billingdbgen.AddWalletEntryParams{
-			WorkspaceID: workspaceID, Currency: account.Currency, DeltaMinor: -(cost-period.ChargedMinor), Reference: reference,
+			WorkspaceID: workspaceID, Currency: account.Currency, DeltaMinor: -(cost - period.ChargedMinor), Reference: reference,
 		}); err != nil {
 			return err
 		}

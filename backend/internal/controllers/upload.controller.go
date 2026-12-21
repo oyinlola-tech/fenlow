@@ -1,14 +1,16 @@
 package controllers
 
 import (
+	"net/http"
+
+	"github.com/go-chi/chi/v5"
+	"github.com/google/uuid"
+
 	"fenlow/backend/internal/dtos"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/middleware"
 	"fenlow/backend/internal/services/uploads/commands"
 	"fenlow/backend/internal/services/uploads/queries"
-	"github.com/go-chi/chi/v5"
-	"github.com/google/uuid"
-	"net/http"
 )
 
 func uploadScope(w http.ResponseWriter, r *http.Request, includeFile bool) (uuid.UUID, uuid.UUID, bool) {
@@ -30,44 +32,73 @@ func uploadScope(w http.ResponseWriter, r *http.Request, includeFile bool) (uuid
 
 func (c *WorkspaceController) StartUpload(w http.ResponseWriter, r *http.Request) {
 	workspace, _, ok := uploadScope(w, r, false)
-	if !ok { return }
+	if !ok {
+		return
+	}
 	var input commands.UploadInput
-	if !decode(w, r, &input) { return }
+	if !decode(w, r, &input) {
+		return
+	}
 	plan, err := commands.StartUpload(r.Context(), c.Store, c.Storage, workspace, middleware.UserID(r.Context()), input)
-	if err != nil { fail(w, err); return }
+	if err != nil {
+		fail(w, err)
+		return
+	}
 	respond(w, http.StatusCreated, plan)
 }
 
 func (c *WorkspaceController) ResumeUpload(w http.ResponseWriter, r *http.Request) {
 	workspace, id, ok := uploadScope(w, r, true)
-	if !ok { return }
+	if !ok {
+		return
+	}
 	plan, err := commands.ResumeUpload(r.Context(), c.Store, c.Storage, workspace, middleware.UserID(r.Context()), id)
-	if err != nil { fail(w, err); return }
+	if err != nil {
+		fail(w, err)
+		return
+	}
 	respond(w, http.StatusOK, plan)
 }
 
 func (c *WorkspaceController) CompleteUpload(w http.ResponseWriter, r *http.Request) {
 	workspace, id, ok := uploadScope(w, r, true)
-	if !ok { return }
+	if !ok {
+		return
+	}
 	err := commands.CompleteUpload(r.Context(), c.Store, c.Storage, c.Verifications, workspace, middleware.UserID(r.Context()), id)
-	if err != nil { fail(w, err); return }
+	if err != nil {
+		fail(w, err)
+		return
+	}
 	respond(w, http.StatusAccepted, nil)
 }
 
 func (c *WorkspaceController) ListMedia(w http.ResponseWriter, r *http.Request) {
 	workspace, _, ok := uploadScope(w, r, false)
-	if !ok { return }
+	if !ok {
+		return
+	}
 	rows, err := queries.ListMedia(r.Context(), c.Store, workspace, middleware.UserID(r.Context()))
-	if err != nil { fail(w, err); return }
+	if err != nil {
+		fail(w, err)
+		return
+	}
 	result := make([]dtos.MediaFile, 0, len(rows))
-	for _, row := range rows { result = append(result, dtos.MediaFrom(row)) }
+	for _, row := range rows {
+		result = append(result, dtos.MediaFrom(row))
+	}
 	respond(w, http.StatusOK, result)
 }
 
 func (c *WorkspaceController) DownloadMedia(w http.ResponseWriter, r *http.Request) {
 	workspace, id, ok := uploadScope(w, r, true)
-	if !ok { return }
+	if !ok {
+		return
+	}
 	url, err := queries.DownloadURL(r.Context(), c.Store, c.Storage, workspace, middleware.UserID(r.Context()), id)
-	if err != nil { fail(w, err); return }
+	if err != nil {
+		fail(w, err)
+		return
+	}
 	respond(w, http.StatusOK, dtos.DownloadURL{URL: url})
 }

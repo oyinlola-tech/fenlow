@@ -9,14 +9,15 @@ import (
 	"net/http"
 	"time"
 
+	webpush "github.com/SherClockHolmes/webpush-go"
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
 	"fenlow/backend/internal/configs"
 	"fenlow/backend/internal/databases/dbgen"
 	"fenlow/backend/internal/jobs"
 	"fenlow/backend/internal/lib"
 	"fenlow/backend/internal/repositories"
-	webpush "github.com/SherClockHolmes/webpush-go"
-	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
 )
 
 func RunNotificationDelivery(ctx context.Context, store *repositories.Store, queue *jobs.EmailQueue, config configs.NotificationConfig, webURL string) {
@@ -24,18 +25,25 @@ func RunNotificationDelivery(ctx context.Context, store *repositories.Store, que
 	defer ticker.Stop()
 	for {
 		for _, channel := range []string{"email", "push"} {
-			if channel == "push" && config.PrivateKey == "" { continue }
+			if channel == "push" && config.PrivateKey == "" {
+				continue
+			}
 			for count := 0; count < 100; count++ {
 				found, err := deliverNotification(ctx, store, queue, config, webURL, channel)
 				if err != nil {
-					if ctx.Err() == nil { slog.Error("notification delivery failed", "channel", channel) }
+					if ctx.Err() == nil {
+						slog.Error("notification delivery failed", "channel", channel)
+					}
 					break
 				}
-				if !found { break }
+				if !found {
+					break
+				}
 			}
 		}
 		select {
-		case <-ctx.Done(): return
+		case <-ctx.Done():
+			return
 		case <-ticker.C:
 		}
 	}
@@ -71,13 +79,19 @@ func deliverNotification(ctx context.Context, store *repositories.Store, queue *
 					AND d.destination_id=s.id AND (d.delivered OR d.retry_after>now()))
 				ORDER BY n.created_at LIMIT 1 FOR UPDATE OF n SKIP LOCKED`).Scan(&notification, &destination, &ciphertext)
 		}
-		if errors.Is(err, pgx.ErrNoRows) { return nil }
-		if err != nil { return err }
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
 		found = true
 		delivered := true
 		if channel == "email" {
 			if err := queue.Enqueue(ctx, tx, jobs.EmailMessage{To: email, Subject: "You have unread Fenlow messages",
-				Body: "A workspace message is still unread. Open Fenlow to review your notifications.\n"+webURL+"/workspace"}); err != nil { return err }
+				Body: "A workspace message is still unread. Open Fenlow to review your notifications.\n" + webURL + "/workspace"}); err != nil {
+				return err
+			}
 		} else {
 			delivered = sendBrowserPush(ctx, store, config, ciphertext)
 		}
@@ -90,16 +104,24 @@ func deliverNotification(ctx context.Context, store *repositories.Store, queue *
 }
 
 func sendBrowserPush(ctx context.Context, store *repositories.Store, config configs.NotificationConfig, ciphertext []byte) bool {
-	if len(store.MessageKey) != 32 { return false }
+	if len(store.MessageKey) != 32 {
+		return false
+	}
 	raw, err := lib.Open(lib.CustomerAuthenticatorKey(store.MessageKey), ciphertext)
-	if err != nil { return false }
+	if err != nil {
+		return false
+	}
 	var sub webpush.Subscription
-	if err := json.Unmarshal(raw, &sub); err != nil || !repositories.AllowedPushEndpoint(sub.Endpoint) { return false }
-	client := &http.Client{Timeout: 8*time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return fmt.Errorf("push redirect denied") }}
+	if err := json.Unmarshal(raw, &sub); err != nil || !repositories.AllowedPushEndpoint(sub.Endpoint) {
+		return false
+	}
+	client := &http.Client{Timeout: 8 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return fmt.Errorf("push redirect denied") }}
 	response, err := webpush.SendNotificationWithContext(ctx, []byte(`{"title":"Fenlow","body":"You have an unread workspace message."}`), &sub, &webpush.Options{
 		HTTPClient: client, Subscriber: config.Subscriber, VAPIDPublicKey: config.PublicKey, VAPIDPrivateKey: config.PrivateKey, TTL: 300,
 	})
-	if err != nil { return false }
+	if err != nil {
+		return false
+	}
 	defer response.Body.Close()
 	return response.StatusCode >= 200 && response.StatusCode < 300
 }

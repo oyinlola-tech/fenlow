@@ -3,11 +3,13 @@ package signup
 import (
 	"context"
 	"encoding/hex"
-	appErrors "fenlow/backend/internal/errors"
-	"fenlow/backend/internal/lib"
-	"github.com/redis/go-redis/v9"
 	"net"
 	"time"
+
+	"github.com/redis/go-redis/v9"
+
+	appErrors "fenlow/backend/internal/errors"
+	"fenlow/backend/internal/lib"
 )
 
 var failureScript = redis.NewScript(`
@@ -23,24 +25,34 @@ return 0
 
 func signupKeys(remote string) (string, string) {
 	host, _, err := net.SplitHostPort(remote)
-	if err != nil { host = remote }
+	if err != nil {
+		host = remote
+	}
 	key := hex.EncodeToString(lib.TokenHash(host))
 	return "fenlow:signup:failures:" + key, "fenlow:signup:cooldown:" + key
 }
 
 func (v *Verifier) CheckCooldown(ctx context.Context, remote string) error {
-	if v.Cache == nil { return appErrors.Unavailable }
+	if v.Cache == nil {
+		return appErrors.Unavailable
+	}
 	_, cooldown := signupKeys(remote)
 	count, err := v.Cache.Exists(ctx, cooldown).Result()
-	if err != nil { return appErrors.Unavailable }
-	if count > 0 { return appErrors.LimitReached }
+	if err != nil {
+		return appErrors.Unavailable
+	}
+	if count > 0 {
+		return appErrors.LimitReached
+	}
 	return nil
 }
 
 func (v *Verifier) ChallengeFailure(ctx context.Context, remote string) error {
-	if v.Cache == nil { return appErrors.Unavailable }
+	if v.Cache == nil {
+		return appErrors.Unavailable
+	}
 	failures, cooldown := signupKeys(remote)
-	_, err := failureScript.Run(ctx, v.Cache, []string{failures,cooldown},
+	_, err := failureScript.Run(ctx, v.Cache, []string{failures, cooldown},
 		int64(v.Policy.FailureWindow/time.Second), v.Policy.FailureLimit, int64(v.Policy.Cooldown/time.Second)).Result()
 	return err
 }

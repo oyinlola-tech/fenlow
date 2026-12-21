@@ -8,7 +8,11 @@ import '../../core/fenlow_session.dart';
 import 'workspace_sign_in.dart';
 
 class WorkspaceScreen extends ConsumerStatefulWidget {
-  const WorkspaceScreen({super.key, required this.themeMode, required this.onThemeChanged});
+  const WorkspaceScreen({
+    super.key,
+    required this.themeMode,
+    required this.onThemeChanged,
+  });
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeChanged;
 
@@ -28,15 +32,23 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
   }
 
   Future<void> load() async {
-    setState(() { loading = true; error = null; });
+    setState(() {
+      loading = true;
+      error = null;
+    });
     try {
-      final response = await ref.read(sessionProvider).client.getDefaultApi().listWorkspaces();
+      final response = await ref
+          .read(sessionProvider)
+          .client
+          .getDefaultApi()
+          .listWorkspaces();
       if (mounted) setState(() => workspaces = response.data!.toList());
     } on DioException catch (exception) {
       if (!mounted) return;
       setState(() {
         workspaces = null;
-        if (exception.response?.statusCode != 401) error = 'Unable to connect. Please retry.';
+        if (exception.response?.statusCode != 401)
+          error = 'Unable to connect. Please retry.';
       });
     } finally {
       if (mounted) setState(() => loading = false);
@@ -49,19 +61,34 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Create workspace'),
-        content: TextField(controller: name, decoration: const InputDecoration(labelText: 'Workspace name')),
+        content: TextField(
+          controller: name,
+          decoration: const InputDecoration(labelText: 'Workspace name'),
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(context, name.text.trim()), child: const Text('Create')),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, name.text.trim()),
+            child: const Text('Create'),
+          ),
         ],
       ),
     );
     name.dispose();
     if (result == null || result.length < 2 || !mounted) return;
     try {
-      await ref.read(sessionProvider).client.getDefaultApi().createWorkspace(
-        workspaceRequest: WorkspaceRequest((builder) => builder..name = result),
-      );
+      await ref
+          .read(sessionProvider)
+          .client
+          .getDefaultApi()
+          .createWorkspace(
+            workspaceRequest: WorkspaceRequest(
+              (builder) => builder..name = result,
+            ),
+          );
       await load();
     } on DioException {
       if (mounted) setState(() => error = 'Could not create workspace.');
@@ -77,45 +104,69 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
           tooltip: 'Theme',
           initialValue: widget.themeMode,
           onSelected: widget.onThemeChanged,
-          itemBuilder: (context) => ThemeMode.values.map((mode) =>
-            PopupMenuItem(value: mode, child: Text(mode.name))).toList(),
+          itemBuilder: (context) => ThemeMode.values
+              .map((mode) => PopupMenuItem(value: mode, child: Text(mode.name)))
+              .toList(),
         ),
         if (workspaces != null)
           IconButton(
             tooltip: 'Sign out',
             icon: const Icon(Icons.logout),
             onPressed: () async {
-              try { await ref.read(sessionProvider).signOut(); } on DioException { }
+              try {
+                await ref.read(sessionProvider).signOut();
+              } on DioException {}
               if (mounted) await load();
             },
           ),
       ],
     ),
-    body: loading ? const Center(child: CircularProgressIndicator())
-      : workspaces == null ? WorkspaceSignIn(onSignedIn: load, error: error)
-      : ListView(
-          padding: const EdgeInsets.all(24),
-          children: [
-            Text('Your workspaces', style: Theme.of(context).textTheme.headlineMedium),
-            const SizedBox(height: 16),
-            if (error != null) Text(error!),
-            if (workspaces!.isEmpty) const Text('Create a workspace to get started.'),
-            for (final workspace in workspaces!)
-              Card(child: ListTile(
-                title: Text(workspace.name),
-                subtitle: Text(workspace.role),
-                trailing: PopupMenuButton<String>(
-                  onSelected: (section) => context.push('/workspaces/${workspace.id}/$section?role=${workspace.role}'),
-                  itemBuilder: (context) => const [
-                    PopupMenuItem(value: 'media', child: Text('Media library')),
-                    PopupMenuItem(value: 'messages', child: Text('Messages')),
-                  ],
+    body: loading
+        ? const Center(child: CircularProgressIndicator())
+        : workspaces == null
+        ? WorkspaceSignIn(onSignedIn: load, error: error)
+        : ListView(
+            padding: const EdgeInsets.all(24),
+            children: [
+              Text(
+                'Your workspaces',
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
+              const SizedBox(height: 16),
+              if (error != null) Text(error!),
+              if (workspaces!.isEmpty)
+                const Text('Create a workspace to get started.'),
+              for (final workspace in workspaces!)
+                Card(
+                  child: ListTile(
+                    title: Text(workspace.name),
+                    subtitle: Text(workspace.role),
+                    trailing: PopupMenuButton<String>(
+                      onSelected: (section) => context.push(
+                        '/workspaces/${workspace.id}/$section?role=${workspace.role}',
+                      ),
+                      itemBuilder: (context) => const [
+                        PopupMenuItem(
+                          value: 'media',
+                          child: Text('Media library'),
+                        ),
+                        PopupMenuItem(
+                          value: 'messages',
+                          child: Text('Messages'),
+                        ),
+                      ],
+                    ),
+                    onTap: () => context.push(
+                      '/workspaces/${workspace.id}/media?role=${workspace.role}',
+                    ),
+                  ),
                 ),
-                onTap: () => context.push('/workspaces/${workspace.id}/media?role=${workspace.role}'),
-              )),
-            const SizedBox(height: 16),
-            FilledButton(onPressed: createWorkspace, child: const Text('Create workspace')),
-          ],
-        ),
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: createWorkspace,
+                child: const Text('Create workspace'),
+              ),
+            ],
+          ),
   );
 }

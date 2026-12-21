@@ -7,17 +7,18 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"testing"
+	"time"
+
 	"fenlow/backend/internal/configs"
- "fenlow/backend/internal/databases/admindbgen"
- "fenlow/backend/internal/databases/dbgen"
+	"fenlow/backend/internal/databases/admindbgen"
+	"fenlow/backend/internal/databases/dbgen"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/lib"
 	"fenlow/backend/internal/repositories"
 	"fenlow/backend/internal/services/administration"
 	"fenlow/backend/internal/services/administration/commands"
 	"fenlow/backend/internal/services/administration/queries"
-	"testing"
-	"time"
 )
 
 func TestStaffSessionAndMFAIsolation(t *testing.T) {

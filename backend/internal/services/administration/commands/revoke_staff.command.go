@@ -3,14 +3,16 @@ package commands
 import (
 	"context"
 	"errors"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
 	"fenlow/backend/internal/constants"
 	"fenlow/backend/internal/databases/admindbgen"
 	"fenlow/backend/internal/databases/dbgen"
 	"fenlow/backend/internal/enums"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/services/administration"
-	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
 )
 
 func RevokeStaff(ctx context.Context, service *administration.Service, actor, target uuid.UUID, proof Proof) error {

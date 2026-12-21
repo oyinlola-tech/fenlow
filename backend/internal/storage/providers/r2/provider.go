@@ -1,8 +1,9 @@
 package r2
 
 import (
-	"fenlow/backend/internal/storage/providers/s3"
 	"regexp"
+
+	"fenlow/backend/internal/storage/providers/s3"
 )
 
 var accountPattern = regexp.MustCompile(`^[a-f0-9]{32}$`)

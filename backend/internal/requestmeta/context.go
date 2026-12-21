@@ -10,11 +10,11 @@ import (
 type Source string
 
 const (
-	Web Source = "web"
-	Mobile Source = "mobile"
-	Desktop Source = "desktop"
-	AdminDesktop Source = "admin_desktop"
-	PublicClient Source = "public_client"
+	Web             Source = "web"
+	Mobile          Source = "mobile"
+	Desktop         Source = "desktop"
+	AdminDesktop    Source = "admin_desktop"
+	PublicClient    Source = "public_client"
 	InternalService Source = "internal_service"
 )
 
@@ -27,19 +27,19 @@ func (s Source) Valid() bool {
 }
 
 type Request struct {
-	ID string
-	Source Source
-	Version string
-	Platform string
+	ID           string
+	Source       Source
+	Version      string
+	Platform     string
 	Installation string
-	Origin string
-	Hostname string
-	Started time.Time
-	Actor uuid.UUID
-	Workspace uuid.UUID
-	Decision string
-	Action string
-	Challenge string
+	Origin       string
+	Hostname     string
+	Started      time.Time
+	Actor        uuid.UUID
+	Workspace    uuid.UUID
+	Decision     string
+	Action       string
+	Challenge    string
 }
 
 type key struct{}

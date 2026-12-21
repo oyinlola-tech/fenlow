@@ -2,14 +2,16 @@ package commands
 
 import (
 	"context"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
 	"fenlow/backend/internal/databases/dbgen"
 	"fenlow/backend/internal/databases/librarydbgen"
 	"fenlow/backend/internal/enums"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/repositories"
 	"fenlow/backend/internal/services/workspaces"
-	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
 )
 
 func SetContainerFile(ctx context.Context, store *repositories.Store, workspaceID, actorID, containerID, fileID uuid.UUID, kind enums.LibraryKind, attach bool) error {

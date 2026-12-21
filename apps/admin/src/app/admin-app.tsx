@@ -26,7 +26,9 @@ export function AdminApp() {
 
   async function signOut() {
     if (session) {
-      try { await createStaffApi(session.token).staffLogout(); } catch { }
+      try {
+        await createStaffApi(session.token).staffLogout();
+      } catch {}
     }
     setSession(null);
   }
@@ -36,11 +38,25 @@ export function AdminApp() {
       <header className="admin-header">
         <strong>Fenlow Admin</strong>
         <div className="header-actions">
-          <ThemeSelect value={theme} onChange={(value) => { setTheme(value); saveTheme(value); }} />
-          {session && <button className="secondary" onClick={signOut}>Sign out</button>}
+          <ThemeSelect
+            value={theme}
+            onChange={(value) => {
+              setTheme(value);
+              saveTheme(value);
+            }}
+          />
+          {session && (
+            <button className="secondary" onClick={signOut}>
+              Sign out
+            </button>
+          )}
         </div>
       </header>
-      {session ? <OperationsWorkspace session={session} /> : <StaffAuth onSession={setSession} />}
+      {session ? (
+        <OperationsWorkspace session={session} />
+      ) : (
+        <StaffAuth onSession={setSession} />
+      )}
     </div>
   );
 }

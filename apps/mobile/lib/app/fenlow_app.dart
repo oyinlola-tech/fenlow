@@ -23,10 +23,8 @@ class _FenlowAppState extends ConsumerState<FenlowApp> {
     routes: [
       GoRoute(
         path: '/',
-        builder: (context, state) => WorkspaceScreen(
-          themeMode: themeMode,
-          onThemeChanged: changeTheme,
-        ),
+        builder: (context, state) =>
+            WorkspaceScreen(themeMode: themeMode, onThemeChanged: changeTheme),
       ),
       GoRoute(
         path: '/workspaces/:id/media',
@@ -37,7 +35,8 @@ class _FenlowAppState extends ConsumerState<FenlowApp> {
       ),
       GoRoute(
         path: '/workspaces/:id/messages',
-        builder: (context, state) => WorkspaceMessages(workspaceId: state.pathParameters['id']!),
+        builder: (context, state) =>
+            WorkspaceMessages(workspaceId: state.pathParameters['id']!),
       ),
     ],
   );
@@ -69,7 +68,9 @@ class _FenlowAppState extends ConsumerState<FenlowApp> {
     future: restored,
     builder: (context, snapshot) {
       if (snapshot.connectionState != ConnectionState.done) {
-        return const MaterialApp(home: Scaffold(body: Center(child: CircularProgressIndicator())));
+        return const MaterialApp(
+          home: Scaffold(body: Center(child: CircularProgressIndicator())),
+        );
       }
       return MaterialApp.router(
         title: 'Fenlow',

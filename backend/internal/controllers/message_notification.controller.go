@@ -56,7 +56,9 @@ func (c *WorkspaceController) SetConversationMuted(w http.ResponseWriter, r *htt
 		fail(w, appErrors.Invalid)
 		return
 	}
-	var input struct { Muted *bool `json:"muted"` }
+	var input struct {
+		Muted *bool `json:"muted"`
+	}
 	if !decode(w, r, &input) {
 		return
 	}
@@ -83,5 +85,7 @@ func (c *WorkspaceController) ConversationMuted(w http.ResponseWriter, r *http.R
 		fail(w, err)
 		return
 	}
-	respond(w, http.StatusOK, struct { Muted bool `json:"muted"` }{Muted: muted})
+	respond(w, http.StatusOK, struct {
+		Muted bool `json:"muted"`
+	}{Muted: muted})
 }

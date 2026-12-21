@@ -4,37 +4,48 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
-	appErrors "fenlow/backend/internal/errors"
 	"net"
 	"time"
+
+	appErrors "fenlow/backend/internal/errors"
 )
 
 func loginRiskKeys(remote string) (string, string) {
 	host, _, err := net.SplitHostPort(remote)
-	if err != nil { host = remote }
+	if err != nil {
+		host = remote
+	}
 	sum := sha256.Sum256([]byte(host))
 	key := hex.EncodeToString(sum[:])
 	return "fenlow:login:failures:" + key, "fenlow:login:challenge:" + key
 }
 
 func (v *Verifier) LoginChallengeRequired(ctx context.Context, remote string) (bool, error) {
-	if v.Cache == nil { return false, appErrors.Unavailable }
+	if v.Cache == nil {
+		return false, appErrors.Unavailable
+	}
 	_, challenge := loginRiskKeys(remote)
 	count, err := v.Cache.Exists(ctx, challenge).Result()
-	if err != nil { return false, appErrors.Unavailable }
+	if err != nil {
+		return false, appErrors.Unavailable
+	}
 	return count > 0, nil
 }
 
 func (v *Verifier) LoginFailure(ctx context.Context, remote string) error {
-	if v.Cache == nil { return appErrors.Unavailable }
+	if v.Cache == nil {
+		return appErrors.Unavailable
+	}
 	failures, challenge := loginRiskKeys(remote)
-	_, err := failureScript.Run(ctx, v.Cache, []string{failures,challenge},
+	_, err := failureScript.Run(ctx, v.Cache, []string{failures, challenge},
 		int64(v.Policy.FailureWindow/time.Second), v.Policy.LoginFailureLimit, int64(v.Policy.Cooldown/time.Second)).Result()
 	return err
 }
 
 func (v *Verifier) LoginSuccess(ctx context.Context, remote string) {
-	if v.Cache == nil { return }
+	if v.Cache == nil {
+		return
+	}
 	failures, challenge := loginRiskKeys(remote)
 	_ = v.Cache.Del(ctx, failures, challenge).Err()
 }

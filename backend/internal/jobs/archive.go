@@ -10,7 +10,7 @@ import (
 
 type ArchiveArgs struct {
 	WorkspaceID uuid.UUID `json:"workspaceId"`
-	ArchiveID uuid.UUID `json:"archiveId"`
+	ArchiveID   uuid.UUID `json:"archiveId"`
 }
 
 func (ArchiveArgs) Kind() string { return "create_media_archive" }

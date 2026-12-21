@@ -4,7 +4,9 @@ import { useEffect, useRef } from "react";
 
 export function useNotificationSocket(workspace: string, onChange: () => void) {
   const callback = useRef(onChange);
-  useEffect(() => { callback.current = onChange; }, [onChange]);
+  useEffect(() => {
+    callback.current = onChange;
+  }, [onChange]);
 
   useEffect(() => {
     let stopped = false;
@@ -22,11 +24,18 @@ export function useNotificationSocket(workspace: string, onChange: () => void) {
       socket = new WebSocket(url);
       socket.onmessage = (event) => {
         let frame: { type?: string; event?: { workspaceId?: string } };
-        try { frame = JSON.parse(String(event.data)); } catch { return; }
+        try {
+          frame = JSON.parse(String(event.data));
+        } catch {
+          return;
+        }
         if (frame.type === "connected") {
           attempts = 0;
           callback.current();
-        } else if (frame.type === "notification.created" && frame.event?.workspaceId === workspace) {
+        } else if (
+          frame.type === "notification.created" &&
+          frame.event?.workspaceId === workspace
+        ) {
           callback.current();
         }
       };

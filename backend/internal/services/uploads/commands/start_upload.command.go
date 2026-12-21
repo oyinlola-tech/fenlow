@@ -2,27 +2,28 @@ package commands
 
 import (
 	"context"
+	"strings"
+	"unicode"
+	"unicode/utf8"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
 	"fenlow/backend/internal/constants"
 	"fenlow/backend/internal/databases/dbgen"
 	"fenlow/backend/internal/databases/storagedbgen"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/repositories"
 	storage "fenlow/backend/internal/services/storage/commands"
-	"fenlow/backend/internal/storage/routing"
 	"fenlow/backend/internal/storage/providers/s3"
-	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
-	"strings"
-	"time"
-	"unicode"
-	"unicode/utf8"
+	"fenlow/backend/internal/storage/routing"
 )
 
 type UploadInput struct {
-	Filename string `json:"filename"`
+	Filename    string `json:"filename"`
 	ContentType string `json:"contentType"`
-	SizeBytes int64 `json:"sizeBytes"`
-	Checksum string `json:"checksum"`
+	SizeBytes   int64  `json:"sizeBytes"`
+	Checksum    string `json:"checksum"`
 }
 
 func validUpload(input UploadInput) bool {

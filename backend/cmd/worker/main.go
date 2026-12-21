@@ -2,20 +2,22 @@ package main
 
 import (
 	"context"
-	"fenlow/backend/internal/configs"
-	"fenlow/backend/internal/jobs"
-	"fenlow/backend/internal/loaders"
-	"fenlow/backend/internal/lib"
-	"fenlow/backend/internal/repositories"
-	"fenlow/backend/internal/scanning"
-	"fenlow/backend/internal/workers"
 	"fmt"
-	"github.com/riverqueue/river"
-	"github.com/riverqueue/river/riverdriver/riverpgxv5"
 	"log"
 	"os"
 	"os/signal"
 	"syscall"
+
+	"github.com/riverqueue/river"
+	"github.com/riverqueue/river/riverdriver/riverpgxv5"
+
+	"fenlow/backend/internal/configs"
+	"fenlow/backend/internal/jobs"
+	"fenlow/backend/internal/lib"
+	"fenlow/backend/internal/loaders"
+	"fenlow/backend/internal/repositories"
+	"fenlow/backend/internal/scanning"
+	"fenlow/backend/internal/workers"
 )
 
 func main() {
@@ -31,7 +33,9 @@ func run() error {
 		return err
 	}
 	notifications, err := configs.LoadNotifications()
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	if config.SMTPAddress == "" || config.MailFrom == "" {
 		return fmt.Errorf("SMTP_ADDRESS and MAIL_FROM are required")
 	}
@@ -41,12 +45,16 @@ func run() error {
 	}
 	defer pool.Close()
 	cache, err := loaders.Redis(ctx, config.RedisURL)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	defer func() { _ = cache.Close() }()
 	retention, err := configs.RequestAuditRetention()
- if err != nil { return err }
- go workers.RunRequestAuditRetention(ctx, repositories.New(pool), retention)
- go workers.RunTrialCampaigns(ctx, repositories.New(pool))
+	if err != nil {
+		return err
+	}
+	go workers.RunRequestAuditRetention(ctx, repositories.New(pool), retention)
+	go workers.RunTrialCampaigns(ctx, repositories.New(pool))
 	go workers.RunMessageOutbox(ctx, repositories.New(pool), cache)
 	storage, err := configs.LoadStorage()
 	if err != nil {

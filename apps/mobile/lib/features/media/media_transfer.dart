@@ -38,7 +38,8 @@ class MediaTransfer {
     );
     if (picked == null) return;
     final path = picked.path;
-    if (path == null) throw const FileSystemException('Selected file is unavailable');
+    if (path == null)
+      throw const FileSystemException('Selected file is unavailable');
     final file = File(path);
     final size = await file.length();
     final checksum = (await sha256.bind(file.openRead()).first).toString();
@@ -52,12 +53,17 @@ class MediaTransfer {
       return;
     }
     final response = saved == null
-      ? await api.startUpload(id: workspace, uploadRequest: UploadRequest((b) => b
-          ..filename = picked.name
-          ..contentType = contentType(picked.name)
-          ..sizeBytes = size
-          ..checksum = checksum))
-      : await api.resumeUpload(id: workspace, file: saved);
+        ? await api.startUpload(
+            id: workspace,
+            uploadRequest: UploadRequest(
+              (b) => b
+                ..filename = picked.name
+                ..contentType = contentType(picked.name)
+                ..sizeBytes = size
+                ..checksum = checksum,
+            ),
+          )
+        : await api.resumeUpload(id: workspace, file: saved);
     final plan = response.data!;
     await storage.write(key: key, value: plan.id);
     final location = await Task.split(filePath: path);
@@ -76,9 +82,12 @@ class MediaTransfer {
           headers: {'Range': 'bytes=$start-$end'},
           retries: 2,
         );
-        final result = await FileDownloader().upload(task, onProgress: (value) {
-          if (value >= 0) progress((sent + value * part.sizeBytes) / size);
-        });
+        final result = await FileDownloader().upload(
+          task,
+          onProgress: (value) {
+            if (value >= 0) progress((sent + value * part.sizeBytes) / size);
+          },
+        );
         if (result.status != TaskStatus.complete) {
           throw const FileSystemException('Upload interrupted');
         }
@@ -91,8 +100,15 @@ class MediaTransfer {
     await storage.delete(key: key);
   }
 
-  Future<void> download(String workspace, MediaFile media, void Function(double) progress) async {
-    final response = await session.client.getDefaultApi().downloadMedia(id: workspace, file: media.id);
+  Future<void> download(
+    String workspace,
+    MediaFile media,
+    void Function(double) progress,
+  ) async {
+    final response = await session.client.getDefaultApi().downloadMedia(
+      id: workspace,
+      file: media.id,
+    );
     final task = DownloadTask(
       url: response.data!.url,
       filename: media.id,

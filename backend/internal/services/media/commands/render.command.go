@@ -13,8 +13,8 @@ import (
 )
 
 type mediaOutput struct {
-	kind string
-	path string
+	kind        string
+	path        string
 	contentType string
 }
 

@@ -13,7 +13,6 @@ import (
 	"time"
 
 	appErrors "fenlow/backend/internal/errors"
-	"fenlow/backend/internal/lib"
 	auth "fenlow/backend/internal/services/auth/commands"
 )
 
@@ -33,19 +32,39 @@ func TestCustomerAuthenticatorRequiresFreshCode(t *testing.T) {
 	store := testStore(t)
 	store.MessageKey = make([]byte, 32)
 	service := &auth.Auth{Store: store, Emails: &emailRecorder{}, WebURL: "https://example.test"}
-	if err := service.Register(ctx, "security@example.test", "Security User", "long-password-123"); err != nil { t.Fatal(err) }
+	if err := service.Register(ctx, "security@example.test", "Security User", "long-password-123"); err != nil {
+		t.Fatal(err)
+	}
 	user, err := store.Queries.GetUserByEmail(ctx, "security@example.test")
-	if err != nil { t.Fatal(err) }
-	if _, err := store.Pool.Exec(ctx, "UPDATE users SET verified_at=now() WHERE id=$1", user.ID); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.Pool.Exec(ctx, "UPDATE users SET verified_at=now() WHERE id=$1", user.ID); err != nil {
+		t.Fatal(err)
+	}
 	uri, err := service.BeginCustomerMFA(ctx, user.ID, "long-password-123")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	parsed, err := url.Parse(uri)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	secret, err := base32.StdEncoding.WithPadding(base32.NoPadding).DecodeString(parsed.Query().Get("secret"))
-	if err != nil { t.Fatal(err) }
-	if err := service.ConfirmCustomerMFA(ctx, user.ID, customerCode(secret, time.Now().Add(-30*time.Second))); err != nil { t.Fatal(err) }
-	if _, err := service.Login(ctx, user.Email, "long-password-123"); !errors.Is(err, appErrors.MFARequired) { t.Fatalf("expected MFA challenge, got %v", err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := service.ConfirmCustomerMFA(ctx, user.ID, customerCode(secret, time.Now().Add(-30*time.Second))); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := service.Login(ctx, user.Email, "long-password-123"); !errors.Is(err, appErrors.MFARequired) {
+		t.Fatalf("expected MFA challenge, got %v", err)
+	}
 	code := customerCode(secret, time.Now())
-	if _, err := service.Login(ctx, user.Email, "long-password-123", code); err != nil { t.Fatal(err) }
-	if _, err := service.Login(ctx, user.Email, "long-password-123", code); err == nil { t.Fatal("replayed code accepted") }
+	if _, err := service.Login(ctx, user.Email, "long-password-123", code); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := service.Login(ctx, user.Email, "long-password-123", code); err == nil {
+		t.Fatal("replayed code accepted")
+	}
 }

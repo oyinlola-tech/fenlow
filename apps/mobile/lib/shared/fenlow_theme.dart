@@ -12,15 +12,16 @@ class FenlowTheme {
 
   static ThemeData build(Brightness brightness) {
     final dark = brightness == Brightness.dark;
-    final scheme = ColorScheme.fromSeed(
-      seedColor: accent,
-      brightness: brightness,
-    ).copyWith(
-      primary: dark ? darkAccent : accent,
-      onPrimary: dark ? darkSurface : Colors.white,
-      surface: dark ? darkSurface : lightSurface,
-      onSurface: dark ? darkContent : lightContent,
-    );
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: accent,
+          brightness: brightness,
+        ).copyWith(
+          primary: dark ? darkAccent : accent,
+          onPrimary: dark ? darkSurface : Colors.white,
+          surface: dark ? darkSurface : lightSurface,
+          onSurface: dark ? darkContent : lightContent,
+        );
     return ThemeData(
       brightness: brightness,
       colorScheme: scheme,
