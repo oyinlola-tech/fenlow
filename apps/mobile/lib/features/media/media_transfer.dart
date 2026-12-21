@@ -70,15 +70,15 @@ class MediaTransfer {
       }
     }
     plan ??= (await api.startUpload(
-            id: workspace,
-            uploadRequest: UploadRequest(
-              (b) => b
-                ..filename = picked.name
-                ..contentType = contentType(picked.name)
-                ..sizeBytes = size
-                ..checksum = checksum,
-            ),
-          )).data!;
+      id: workspace,
+      uploadRequest: UploadRequest(
+        (b) => b
+          ..filename = picked.name
+          ..contentType = contentType(picked.name)
+          ..sizeBytes = size
+          ..checksum = checksum,
+      ),
+    )).data!;
     await storage.write(key: key, value: plan.id);
     final location = await Task.split(filePath: path);
     var sent = 0;
