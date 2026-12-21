@@ -1,5 +1,8 @@
 "use client";
 
+import { fenlowFetch } from "../../lib/fenlow-fetch";
+
+
 import { useEffect, useState } from "react";
 import { workspaceRequest } from "../../lib/workspace-http";
 
@@ -44,7 +47,7 @@ export function ArchiveDownload({ workspaceId, fileIds }: { workspaceId: string;
     setMessage("");
     try {
       const base = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-      const response = await fetch(`${base}/v1/workspaces/${encodeURIComponent(workspaceId)}/media/archives`, {
+      const response = await fenlowFetch(`${base}/v1/workspaces/${encodeURIComponent(workspaceId)}/media/archives`, {
         method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ fileIds }),
       });

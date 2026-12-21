@@ -1,3 +1,4 @@
+import { fenlowFetch } from "./fenlow-fetch";
 type Descriptor = Omit<PublicKeyCredentialDescriptor, "id"> & { id: string };
 type CreationJSON = Omit<PublicKeyCredentialCreationOptions, "challenge" | "user" | "excludeCredentials"> & {
   challenge: string;
@@ -8,6 +9,7 @@ type RequestJSON = Omit<PublicKeyCredentialRequestOptions, "challenge" | "allowC
   challenge: string;
   allowCredentials?: Descriptor[];
 };
+export type PasskeyLoginChallenge = { options: { publicKey: RequestJSON }; challenge: string };
 
 function decode(value: string): ArrayBuffer {
   const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
@@ -47,7 +49,7 @@ function serialize(credential: PublicKeyCredential) {
 }
 
 async function post(path: string, body: unknown) {
-  const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080"}/v1${path}`, {
+  const response = await fenlowFetch(`${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080"}/v1${path}`, {
     method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
@@ -55,10 +57,19 @@ async function post(path: string, body: unknown) {
   return response.status === 204 ? {} : response.json();
 }
 
-export async function usePasskey(mode: "register" | "login" | "remove" | "stepup", input: Record<string, string>) {
+export async function completePasskeyLogin({ options, challenge }: PasskeyLoginChallenge) {
   if (!window.PublicKeyCredential) throw new Error("Passkeys are unavailable in this browser.");
-  const base = mode === "login" ? "/auth/passkey/login" :
-    mode === "register" ? "/auth/security/passkey" : `/auth/security/passkey/${mode}`;
+  const json = options.publicKey;
+  const credential = await navigator.credentials.get({ publicKey: {
+    ...json, challenge: decode(json.challenge), allowCredentials: descriptors(json.allowCredentials),
+  } });
+  if (!(credential instanceof PublicKeyCredential)) throw new Error("Passkey request cancelled.");
+  return post("/auth/passkey/login/finish", { challenge, credential: serialize(credential) });
+}
+
+export async function usePasskey(mode: "register" | "remove" | "stepup", input: Record<string, string>) {
+  if (!window.PublicKeyCredential) throw new Error("Passkeys are unavailable in this browser.");
+  const base = mode === "register" ? "/auth/security/passkey" : `/auth/security/passkey/${mode}`;
   const { options, challenge } = await post(base + "/begin", input);
   let credential: Credential | null;
   if (mode === "register") {

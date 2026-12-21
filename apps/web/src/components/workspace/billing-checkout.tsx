@@ -1,5 +1,8 @@
 "use client";
 
+import { fenlowFetch } from "../../lib/fenlow-fetch";
+
+
 import { useState } from "react";
 import { SensitiveVerification } from "./sensitive-verification";
 
@@ -13,7 +16,7 @@ export function BillingCheckout({ workspaceId, purpose, country }: { workspaceId
     setError("");
     try {
       const base = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-      const response = await fetch(`${base}/v1/workspaces/${encodeURIComponent(workspaceId)}/billing/checkout`, {
+      const response = await fenlowFetch(`${base}/v1/workspaces/${encodeURIComponent(workspaceId)}/billing/checkout`, {
         method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ purpose, country }),
       });

@@ -1,13 +1,19 @@
 "use client";
 
+import { fenlowFetch } from "../../lib/fenlow-fetch";
+
+
 import Link from "next/link";
 import { useState } from "react";
 import { AuthBrand } from "./auth-brand";
+import { SignupChallenge } from "./turnstile";
 import { PasswordFields } from "./password-fields";
 
 export function PasswordRecovery({ reset = false, verification = false }: { reset?: boolean; verification?: boolean }) {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [challenge, setChallenge] = useState("");
+  const [resetChallenge, setResetChallenge] = useState(0);
 
   return <div className="console-auth">
     <AuthBrand />
@@ -21,19 +27,20 @@ export function PasswordRecovery({ reset = false, verification = false }: { rese
         const token = new URLSearchParams(window.location.search).get("token") ?? "";
         setBusy(true); setMessage("");
         try {
-          const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080"}/v1/auth/${verification ? "verification/resend" : reset ? "password/reset" : "password/forgot"}`, {
+          const response = await fenlowFetch(`${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080"}/v1/auth/${verification ? "verification/resend" : reset ? "password/reset" : "password/forgot"}`, {
             method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(reset ? { token, password: data.get("password") } : { email: data.get("email") }),
+            body: JSON.stringify(reset ? { token, password: data.get("password"), turnstileToken: challenge } : { email: data.get("email"), turnstileToken: challenge }),
           });
           if (!response.ok) throw new Error();
           setMessage(verification ? "If verification is needed, an email has been sent." : reset ? "Password updated. You can sign in now." : "If an eligible account exists, a reset link has been sent.");
           if (reset) window.history.replaceState(null, "", window.location.pathname);
         } catch { setMessage("Could not complete the request. Check your details or request a new link."); }
-        finally { setBusy(false); }
+        finally { setBusy(false); setChallenge(""); setResetChallenge((value) => value + 1); }
       }}>
         {reset && !verification ? <PasswordFields reset />
           : <label>Email address<input name="email" type="email" autoComplete="email" required /></label>}
-        <button className="console-button is-primary" disabled={busy}>{verification ? "Send verification email" : reset ? "Update password" : "Send reset link"}</button>
+        <SignupChallenge onToken={setChallenge} reset={resetChallenge} action={verification ? "web_resend_verification" : "web_password_recovery"} />
+        <button className="console-button is-primary" disabled={busy || !challenge}>{verification ? "Send verification email" : reset ? "Update password" : "Send reset link"}</button>
         {message && <p role="status">{message}</p>}
         <Link className="console-text-button" href="/login">Back to sign in</Link>
       </form>

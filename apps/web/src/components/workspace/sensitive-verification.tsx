@@ -1,5 +1,8 @@
 "use client";
 
+import { fenlowFetch } from "../../lib/fenlow-fetch";
+
+
 import { useState } from "react";
 import { usePasskey } from "../../lib/passkeys";
 
@@ -12,13 +15,13 @@ export function SensitiveVerification({ onVerified, onCancel }: { onVerified: ()
   async function verify(data: FormData) {
     setBusy(true); setError("");
     try {
-      const status = await fetch(base, { credentials: "include", cache: "no-store" });
+      const status = await fenlowFetch(base, { credentials: "include", cache: "no-store" });
       if (!status.ok) throw new Error();
       const security = await status.json() as { passkeyEnabled: boolean };
       if (security.passkeyEnabled) {
         await usePasskey("stepup", {});
       } else {
-        const response = await fetch(base + "/verify-sensitive", {
+        const response = await fenlowFetch(base + "/verify-sensitive", {
           method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ password: data.get("password"), code: data.get("code") }),
         });

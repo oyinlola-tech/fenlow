@@ -21,8 +21,9 @@ declare global {
   interface Window { turnstile?: TurnstileAPI }
 }
 
-export function SignupChallenge({ onToken, reset, action = "signup" }: {
-  onToken: (token: string) => void; reset: number; action?: "signup" | "login";
+export function SignupChallenge({ onToken, reset, action }: {
+  onToken: (token: string) => void; reset: number;
+  action: "web_signup" | "web_login" | "web_password_recovery" | "web_email_verification" | "web_resend_verification";
 }) {
   const theme = useThemePreference();
   const element = useRef<HTMLDivElement>(null);
@@ -43,7 +44,7 @@ export function SignupChallenge({ onToken, reset, action = "signup" }: {
     return () => { api.remove(id); };
   }, [ready, sitekey, onToken, reset, action, theme]);
 
-  if (!sitekey) return <p role="alert">Signup verification is not configured.</p>;
+  if (!sitekey) return <p role="alert">Security verification is not configured.</p>;
   return <>
     <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive"
       onReady={() => setReady(true)} onError={() => setFailed(true)} />

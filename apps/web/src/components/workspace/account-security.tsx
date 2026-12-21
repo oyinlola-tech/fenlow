@@ -1,5 +1,8 @@
 "use client";
 
+import { fenlowFetch } from "../../lib/fenlow-fetch";
+
+
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePasskey } from "../../lib/passkeys";
@@ -8,7 +11,7 @@ import { PasswordFields } from "./password-fields";
 const endpoint = `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080"}/v1/auth/security`;
 
 async function request(path: string, body?: Record<string, string>) {
-  const response = await fetch(endpoint + path, {
+  const response = await fenlowFetch(endpoint + path, {
     method: body ? "POST" : "GET", credentials: "include",
     headers: body ? { "Content-Type": "application/json" } : undefined,
     body: body ? JSON.stringify(body) : undefined,

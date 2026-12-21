@@ -9,7 +9,7 @@ import { AuthBrand } from "./auth-brand";
 import { SignupChallenge } from "./turnstile";
 import { registerAccount } from "../../lib/signup";
 import { LoginChallengeRequired, LoginMFARequired, LoginPasskeyRequired, signIn } from "../../lib/login";
-import { usePasskey } from "../../lib/passkeys";
+import { completePasskeyLogin } from "../../lib/passkeys";
 import { removeBrowserPush } from "../../lib/notification-settings";
 import { AuthHeader } from "./auth-page";
 import { PasswordFields } from "./password-fields";
@@ -34,7 +34,6 @@ export function WorkspaceApp({ initialMode = "login", authOnly = false }: { init
   const [mode, setMode] = useState<Mode>(initialMode);
   const [challenge, setChallenge] = useState("");
   const [challengeReset, setChallengeReset] = useState(0);
-  const [loginChallenge, setLoginChallenge] = useState(false);
   const [members, setMembers] = useState<Member[]>([]);
   const [message, setMessage] = useState("");
   const [mfaRequired, setMfaRequired] = useState(false);
@@ -133,16 +132,14 @@ export function WorkspaceApp({ initialMode = "login", authOnly = false }: { init
                   window.location.assign("/verify-email");
                 } else {
                   try {
-                    await signIn(email, password, loginChallenge ? challenge : undefined, String(data.get("code") ?? ""));
+                    await signIn(email, password, challenge, String(data.get("code") ?? ""));
                     setMfaRequired(false);
-                    setLoginChallenge(false);
                     if (authOnly) { window.location.assign("/workspace"); return; }
                     await refresh();
                   } catch (error) {
                     if (error instanceof LoginPasskeyRequired) {
-                      await usePasskey("login", { email, password, code: String(data.get("code") ?? "") });
+                      await completePasskeyLogin(error.assertion);
                       setMfaRequired(false);
-                      setLoginChallenge(false);
                       if (authOnly) { window.location.assign("/workspace"); return; }
                       await refresh();
                       return;
@@ -152,14 +149,11 @@ export function WorkspaceApp({ initialMode = "login", authOnly = false }: { init
                       throw new Error("Enter the code from your authenticator app to continue.");
                     }
                     if (error instanceof LoginChallengeRequired) {
-                      setLoginChallenge(true);
                       throw new Error("Complete the verification challenge to sign in.");
                     }
                     throw error;
                   } finally {
-                    if (loginChallenge) {
-                      setChallenge(""); setChallengeReset((value) => value + 1);
-                    }
+                    setChallenge(""); setChallengeReset((value) => value + 1);
                   }
                 }
               });
@@ -168,9 +162,9 @@ export function WorkspaceApp({ initialMode = "login", authOnly = false }: { init
               <label>Email<input name="email" type="email" autoComplete="email" required /></label>
               <PasswordFields registering={mode === "register"} />
               {mode === "login" && mfaRequired && <label>Authenticator code<input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required autoFocus /></label>}
-              {(mode === "register" || loginChallenge) && <SignupChallenge onToken={setChallenge} reset={challengeReset}
-                action={mode === "register" ? "signup" : "login"} />}
-              <button className="console-button is-primary" disabled={busy || ((mode === "register" || loginChallenge) && !challenge)}>{mode === "login" ? "Sign in" : "Register"}</button>
+              <SignupChallenge onToken={setChallenge} reset={challengeReset}
+                action={mode === "register" ? "web_signup" : "web_login"} />
+              <button className="console-button is-primary" disabled={busy || !challenge}>{mode === "login" ? "Sign in" : "Register"}</button>
             </form>
             {mode === "login" && <nav className="auth-recovery-links" aria-label="Account recovery">
               <Link className="console-text-button" href="/forgot-password">Forgot password?</Link>

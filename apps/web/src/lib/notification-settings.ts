@@ -1,7 +1,8 @@
+import { fenlowFetch } from "./fenlow-fetch";
 const api = `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080"}/v1`;
 
 export async function notificationRequest(path: string, body?: unknown) {
-  const response = await fetch(api + path, {
+  const response = await fenlowFetch(api + path, {
     method: body === undefined ? "GET" : "POST", credentials: "include",
     headers: body === undefined ? undefined : { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
