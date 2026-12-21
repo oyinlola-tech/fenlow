@@ -29,3 +29,15 @@ The homepage uses illustrative media cards and an upload queue to explain the in
 The reference source is the adjacent Afterimage project at `/home/oyinlola/Desktop/Afterimage`. Review its homepage composition in `src/app/page.tsx`, shared shell in `src/components/site-page.tsx`, and `src/app/styles/hero.css` and `cta-footer.css`. The supplied `public/afterimage-homepage-desktop.png` shows the desktop hierarchy.
 
 Fenlow retains the centered serif hero, particle field, overlapping product windows, editorial sections, and the coral gradient CTA and five-column footer. The announcement strip and synthetic scenario content are intentionally omitted in accordance with the Fenlow brief. Media workflows replace the reference's security-specific illustrations and copy. Shared tokens also support dark and system themes.
+
+## Cross-platform design contract
+
+The web application remains the visual reference. The shared palette and font stacks live in `packages/design-system/tokens.css`. Light surfaces use white, cream and warm neutrals. Dark surfaces use the existing charcoal tokens. Coral uses `--accent-500` and `--accent-600`, with `--primary-foreground` for contrast. Use `--content-primary`, `--content-secondary`, `--stroke-primary` and `--stroke-hover` for text and borders. Status colors have separate text and surface tokens.
+
+Newsreader supplies regular serif headings, Inter Tight supplies interface text, and Geist Mono supplies technical labels. The web loads these through Next font. Admin loads the same font families from `packages/design-system/fonts.css`. Flutter bundles matching font files under `apps/mobile/assets/fonts`. Font licenses accompany the assets.
+
+The web type scale and responsive rules live in `apps/web/src/app/styles/tokens.css`. The desktop button variants and sizes live in `buttons.css`. Workspace form and button styles live in `console-auth-part-1.css` and related console styles. The web header, navigation, theme controls and footer retain their existing composition. Shared logo and theme selection components live in `packages/design-system/src`. The web component library lives in `apps/web/src/components`, with workspace-specific components under `workspace`.
+
+Admin consumes the shared tokens, logo, fonts and theme selector with its own operations navigation and staff boundary. Flutter maps the same semantic colors in `apps/mobile/lib/shared/fenlow_colors.dart` and applies typography, inputs, cards, dialogs and app bars in `fenlow_theme.dart`. Native navigation and controls remain appropriate to the platform. `fenlow_brand.dart` uses the shared mark geometry.
+
+GitHub CI checks the Flutter color mapping and font copies against the web sources. Changes to the palette or fonts must update both sides. Use the existing media assets and product illustrations for web artwork. Add context-specific artwork only when an existing asset cannot serve the screen. Browser screenshots and native device review remain necessary for visual acceptance.

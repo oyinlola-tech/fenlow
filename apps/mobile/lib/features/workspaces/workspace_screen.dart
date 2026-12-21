@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/fenlow_session.dart';
+import '../../shared/fenlow_brand.dart';
 import 'workspace_sign_in.dart';
 
 class WorkspaceScreen extends ConsumerStatefulWidget {
@@ -98,7 +99,7 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Fenlow'),
+      title: const FenlowBrand(),
       actions: [
         PopupMenuButton<ThemeMode>(
           tooltip: 'Theme',

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ThemeSelect, type ThemePreference } from "@fenlow/design-system";
+import { Logo, ThemeSelect, type ThemePreference } from "@fenlow/design-system";
 import { StaffAuth } from "../features/auth/staff-auth";
 import { OperationsWorkspace } from "../features/operations/operations-workspace";
 import { createStaffApi } from "../shared/api";
@@ -36,7 +36,7 @@ export function AdminApp() {
   return (
     <div className="admin-app">
       <header className="admin-header">
-        <strong>Fenlow Admin</strong>
+        <div className="admin-brand"><Logo /><span>Admin</span></div>
         <div className="header-actions">
           <ThemeSelect
             value={theme}

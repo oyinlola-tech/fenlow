@@ -64,7 +64,21 @@ export function StaffAuth({
   }
 
   return (
-    <main className="auth-panel">
+    <div className="staff-auth-layout">
+      <aside className="staff-auth-brand">
+        <div className="staff-auth-art" aria-hidden="true">
+          <div className="staff-auth-sheet staff-auth-sheet-back" />
+          <div className="staff-auth-sheet staff-auth-sheet-front">
+            <div className="staff-auth-art-image" />
+            <div className="staff-auth-art-lines"><i /><i /></div>
+          </div>
+        </div>
+        <div>
+          <h2>Fenlow operations</h2>
+          <p>Secure access to workspace support and platform operations.</p>
+        </div>
+      </aside>
+      <main className="auth-panel">
       <p className="eyebrow">Fenlow Admin</p>
       <h1>{enrolling ? "Staff enrollment" : "Staff sign in"}</h1>
       <p>Internal operations access requires an enrolled authenticator.</p>
@@ -118,6 +132,7 @@ export function StaffAuth({
       <button className="secondary" onClick={switchMode}>
         {enrolling ? "Back to sign in" : "Enroll with invitation"}
       </button>
-    </main>
+      </main>
+    </div>
   );
 }
