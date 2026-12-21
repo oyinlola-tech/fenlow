@@ -2979,6 +2979,16 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 2
+            }
           }
         ],
         "security": [
@@ -3755,10 +3765,18 @@
                 "properties": {
                   "email": {
                     "type": "string"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password"
+                  },
+                  "code": {
+                    "type": "string"
                   }
                 },
                 "required": [
-                  "email"
+                  "email",
+                  "password"
                 ]
               }
             }
@@ -4593,6 +4611,141 @@
           },
           "404": {
             "description": "Not found"
+          }
+        }
+      }
+    },
+    "/v1/auth/security/verify-sensitive": {
+      "post": {
+        "summary": "Verify the current session for sensitive actions",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "password"
+                ],
+                "properties": {
+                  "password": {
+                    "type": "string",
+                    "format": "password"
+                  },
+                  "code": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "403": {
+            "description": "Verification or permission required"
+          }
+        }
+      }
+    },
+    "/v1/admin/billing-prices": {
+      "get": {
+        "summary": "List starter rates",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rates by currency"
+          },
+          "403": {
+            "description": "Permission required"
+          }
+        }
+      },
+      "post": {
+        "summary": "Update a starter rate",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "currency",
+                  "rateMinorPerGb",
+                  "proof"
+                ],
+                "properties": {
+                  "currency": {
+                    "type": "string",
+                    "enum": [
+                      "USD",
+                      "NGN"
+                    ]
+                  },
+                  "rateMinorPerGb": {
+                    "type": "integer",
+                    "format": "int64",
+                    "minimum": 1
+                  },
+                  "proof": {
+                    "type": "object",
+                    "required": [
+                      "password",
+                      "code",
+                      "reason",
+                      "confirmation"
+                    ],
+                    "properties": {
+                      "password": {
+                        "type": "string"
+                      },
+                      "code": {
+                        "type": "string"
+                      },
+                      "reason": {
+                        "type": "string"
+                      },
+                      "confirmation": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "403": {
+            "description": "Verification or permission required"
           }
         }
       }
@@ -5703,13 +5856,17 @@
             "items": {
               "$ref": "#/components/schemas/BillingInvoice"
             }
+          },
+          "billingCountry": {
+            "type": "string"
           }
         }
       },
       "BillingCheckoutRequest": {
         "type": "object",
         "required": [
-          "purpose"
+          "purpose",
+          "country"
         ],
         "properties": {
           "purpose": {
@@ -5718,6 +5875,12 @@
               "fixed",
               "topup"
             ]
+          },
+          "country": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 2,
+            "description": "ISO 3166-1 alpha-2 billing country"
           }
         }
       },

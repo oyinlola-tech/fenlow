@@ -3,6 +3,7 @@ package commands
 import (
 	"context"
 	"errors"
+	"strings"
 	"fenlow/backend/internal/databases/billingdbgen"
 	"fenlow/backend/internal/databases/dbgen"
 	appErrors "fenlow/backend/internal/errors"
@@ -12,24 +13,19 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-func CreateCheckout(ctx context.Context, service *billing.Service, workspaceID, actorID uuid.UUID, purpose string) (payments.Checkout, error) {
+func CreateCheckout(ctx context.Context, service *billing.Service, workspaceID, actorID uuid.UUID, purpose, country, session string) (payments.Checkout, error) {
 	var result payments.Checkout
 	if service == nil || service.Provider == nil {
 		return result, appErrors.Unavailable
 	}
+	currency, err := billing.CurrencyForCountry(country)
+	if err != nil { return result, err }
 	settings := service.Settings
 	var amount, maxBytes, rate, cap int64
-	switch purpose {
-	case "fixed":
-		amount, maxBytes, cap = settings.FixedPriceMinor, settings.FixedBytes, settings.FixedPriceMinor
-	case "topup":
-		amount, maxBytes, rate, cap = settings.MonthlyCapMinor, settings.PaygMaxBytes, settings.RateMinorPerGB, settings.MonthlyCapMinor
-	default:
-		return result, appErrors.Invalid
-	}
+	if purpose != "fixed" && purpose != "topup" { return result, appErrors.Invalid }
 	intentID := uuid.New()
 	var email string
-	err := service.Store.Transaction(ctx, func(q *dbgen.Queries, tx pgx.Tx) error {
+	err = service.Store.Transaction(ctx, func(q *dbgen.Queries, tx pgx.Tx) error {
 		if _, err := q.LockWorkspace(ctx, workspaceID); errors.Is(err, pgx.ErrNoRows) {
 			return appErrors.Forbidden
 		} else if err != nil {
@@ -40,14 +36,28 @@ func CreateCheckout(ctx context.Context, service *billing.Service, workspaceID, 
 			return appErrors.Forbidden
 		}
 		if err != nil { return err }
+		if err := billing.RequireSensitiveSession(ctx, tx, actorID, session); err != nil { return err }
+		if _, err := tx.Exec(ctx, `INSERT INTO workspace_billing_countries(workspace_id,country,currency)
+			VALUES ($1,$2,$3) ON CONFLICT (workspace_id) DO NOTHING`, workspaceID, strings.ToUpper(strings.TrimSpace(country)), currency); err != nil { return err }
+		var savedCurrency string
+		if err := tx.QueryRow(ctx, "SELECT currency FROM workspace_billing_countries WHERE workspace_id=$1", workspaceID).Scan(&savedCurrency); err != nil { return err }
+		if savedCurrency != currency { return appErrors.Conflict }
+		settings, err = billing.Price(ctx, tx, settings, currency)
+		if err != nil { return err }
+		if purpose == "fixed" {
+			amount, maxBytes, rate, cap = settings.FixedPriceMinor, settings.FixedBytes, settings.RateMinorPerGB, settings.FixedPriceMinor
+		} else {
+			amount, maxBytes, rate, cap = settings.MonthlyCapMinor, settings.PaygMaxBytes, settings.RateMinorPerGB, settings.MonthlyCapMinor
+		}
 		b := billingdbgen.New(tx)
 		account, err := b.GetBillingAccount(ctx, workspaceID)
 		if err != nil && !errors.Is(err, pgx.ErrNoRows) { return err }
 		if err == nil {
 			expected := "payg"
 			if purpose == "fixed" { expected = "fixed" }
-			if account.Mode != expected || account.Currency != settings.Currency { return appErrors.Conflict }
+			if account.Mode != expected || account.Currency != currency { return appErrors.Conflict }
 			maxBytes, rate, cap = account.MaxBytes, account.RateMinorPerGb, account.MonthlyCapMinor
+			if purpose == "fixed" { amount = cap } else { amount = cap }
 		}
 		user, err := q.GetUserByID(ctx, actorID)
 		if err != nil { return err }

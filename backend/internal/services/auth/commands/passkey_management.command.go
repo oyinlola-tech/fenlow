@@ -71,7 +71,7 @@ func (a *Auth) BeginPasskeyStepUp(ctx context.Context, id uuid.UUID) (any, strin
 	return options, token, err
 }
 
-func (a *Auth) FinishPasskeyStepUp(ctx context.Context, actor uuid.UUID, token string, request *http.Request) (string, error) {
+func (a *Auth) FinishPasskeyStepUp(ctx context.Context, actor uuid.UUID, token, sessionToken string, request *http.Request) (string, error) {
 	rp, err := a.relyingParty()
 	if err != nil { return "", err }
 	id, session, err := a.consumePasskeyChallenge(ctx, token, "stepup")
@@ -90,8 +90,10 @@ func (a *Auth) FinishPasskeyStepUp(ctx context.Context, actor uuid.UUID, token s
 		value, hash, err := lib.NewToken()
 		if err != nil { return err }
 		_, err = tx.Exec(ctx, "INSERT INTO customer_security_proofs(token_hash,user_id,expires_at) VALUES ($1,$2,now()+interval '5 minutes')", hash, id)
+		if err != nil { return err }
+		if err := markSensitiveSession(ctx, tx, id, sessionToken); err != nil { return err }
 		proof = value
-		return err
+		return nil
 	})
 	return proof, err
 }

@@ -1,6 +1,7 @@
 package controllers
 
 import (
+	"errors"
 	"fenlow/backend/internal/middleware"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/services/billing"
@@ -20,7 +21,7 @@ type BillingController struct {
 func (c *BillingController) Overview(w http.ResponseWriter, r *http.Request) {
 	id, err := uuid.Parse(chi.URLParam(r, "id"))
 	if err != nil { fail(w, appErrors.Invalid); return }
-	result, err := queries.GetBilling(r.Context(), c.Service, id, middleware.UserID(r.Context()))
+	result, err := queries.GetBilling(r.Context(), c.Service, id, middleware.UserID(r.Context()), r.URL.Query().Get("country"))
 	if err != nil { fail(w, err); return }
 	respond(w, http.StatusOK, result)
 }
@@ -28,9 +29,13 @@ func (c *BillingController) Overview(w http.ResponseWriter, r *http.Request) {
 func (c *BillingController) Checkout(w http.ResponseWriter, r *http.Request) {
 	id, err := uuid.Parse(chi.URLParam(r, "id"))
 	if err != nil { fail(w, appErrors.Invalid); return }
-	var input struct { Purpose string `json:"purpose"` }
+	var input struct { Purpose string `json:"purpose"`; Country string `json:"country"` }
 	if !decode(w, r, &input) { return }
-	result, err := commands.CreateCheckout(r.Context(), c.Service, id, middleware.UserID(r.Context()), input.Purpose)
+	result, err := commands.CreateCheckout(r.Context(), c.Service, id, middleware.UserID(r.Context()), input.Purpose, input.Country, middleware.SessionToken(r))
+	if errors.Is(err, appErrors.PasskeyRequired) {
+		respond(w, http.StatusForbidden, map[string]string{"error": "sensitive_verification_required"})
+		return
+	}
 	if err != nil { fail(w, err); return }
 	respond(w, http.StatusCreated, map[string]any{"url": result.URL, "sandbox": result.Sandbox})
 }

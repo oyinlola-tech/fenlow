@@ -8,11 +8,13 @@ import (
 	chimiddleware "github.com/go-chi/chi/v5/middleware"
 	"github.com/redis/go-redis/v9"
 	"net/http"
+	"net/netip"
 	"time"
 )
 
-func New(auth *controllers.AuthController, workspace *controllers.WorkspaceController, store *repositories.Store, redisClient *redis.Client, webURL string, staff *controllers.StaffController, staffOrigins []string, billing *controllers.BillingController) http.Handler {
+func New(auth *controllers.AuthController, workspace *controllers.WorkspaceController, store *repositories.Store, redisClient *redis.Client, webURL string, staff *controllers.StaffController, staffOrigins []string, billing *controllers.BillingController, proxies []netip.Prefix) http.Handler {
 	router := chi.NewRouter()
+	router.Use(middleware.TrustedProxies(proxies))
 	router.Use(chimiddleware.RequestID, chimiddleware.Recoverer, middleware.HTTPTimeout(30*time.Second))
 	router.Use(middleware.Origin(webURL, staffOrigins...))
 	router.Get("/health", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusOK) })
@@ -36,6 +38,12 @@ func New(auth *controllers.AuthController, workspace *controllers.WorkspaceContr
 			r.Post("/support/{id}/notes", staff.SupportNotes)
 			r.Get("/search", staff.Search)
 			r.Get("/audit", staff.Audit)
+			r.Get("/trial-campaigns", staff.TrialCampaigns)
+			r.Post("/trial-campaigns", staff.TrialCampaigns)
+			r.Post("/trial-campaigns/{id}/{action}", staff.TrialCampaigns)
+			r.Post("/signup-reviews/{id}", staff.ReviewSignup)
+			r.Get("/billing-prices", staff.BillingPrices)
+			r.Post("/billing-prices", staff.BillingPrices)
 		})
 	}
 	router.Route("/v1", func(r chi.Router) {
@@ -71,6 +79,7 @@ func New(auth *controllers.AuthController, workspace *controllers.WorkspaceContr
 				r.Post("/auth/security/authenticator/confirm", auth.ConfirmCustomerMFA)
 				r.Post("/auth/security/authenticator/disable", auth.DisableCustomerMFA)
 				r.Post("/auth/security/password", auth.ChangeCustomerPassword)
+				r.Post("/auth/security/verify-sensitive", auth.VerifySensitiveSession)
 				r.Post("/auth/security/passkey/begin", auth.BeginPasskeyRegistration)
 				r.Post("/auth/security/passkey/finish", auth.FinishPasskeyRegistration)
 				r.Post("/auth/security/passkey/remove/begin", auth.BeginPasskeyRemoval)

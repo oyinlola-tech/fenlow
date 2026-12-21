@@ -39,4 +39,6 @@ const (
 const (
 	TrialsRead = "trials.read"
 	TrialsManage = "trials.manage"
+	BillingRead = "billing.read"
+	BillingManage = "billing.manage"
 )

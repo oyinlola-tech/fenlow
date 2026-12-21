@@ -1,0 +1,11 @@
+# Starter pricing
+
+Starter pricing is stored in `billing_prices` as minor currency units per decimal GB (1,000,000,000 bytes). The initial USD rate is 100 cents per GB. The NGN rate remains unset until an authorized billing administrator configures it.
+
+The workspace owner selects a billing country before checkout. Nigeria maps to NGN and other supported countries map to USD. The first checkout locks the workspace currency. A country is self-declared and is not proof of nationality or residence. Changing an incorrectly selected country requires an operational database correction after reviewing pending payments.
+
+The admin desktop's Starter pricing page requires billing permissions. Changes require a staff password, fresh MFA, a reason and confirmation, and produce an immutable staff audit event. New agreements use the updated rate. Existing agreements retain their recorded rate and cap.
+
+Fixed capacity prices and prepaid caps are calculated from configured byte limits and the selected rate. Bachs credentials and webhook configuration are required to accept payments. Verify provider currency support and settlement in the sandbox before enabling production checkout.
+
+Sensitive checkout verification is scoped to the current session and UTC day. Enrolled users verify with their passkey. Other users verify their password and, when enabled, their authenticator code. Credential changes still require fresh verification.
