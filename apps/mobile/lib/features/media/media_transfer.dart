@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:background_downloader/background_downloader.dart';
 import 'package:crypto/crypto.dart';
+import 'package:dio/dio.dart';
 import 'package:fenlow_api_client/fenlow_api_client.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -31,12 +32,12 @@ class MediaTransfer {
     }
   }
 
-  Future<void> upload(String workspace, void Function(double) progress) async {
+  Future<bool> upload(String workspace, void Function(double) progress) async {
     final picked = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: ['jpg', 'jpeg', 'png', 'gif', 'webp', 'mp4'],
     );
-    if (picked == null) return;
+    if (picked == null) return false;
     final path = picked.path;
     if (path == null)
       throw const FileSystemException('Selected file is unavailable');
@@ -45,15 +46,30 @@ class MediaTransfer {
     final checksum = (await sha256.bind(file.openRead()).first).toString();
     final key = 'fenlow-upload-$workspace-$checksum';
     final api = session.client.getDefaultApi();
-    final saved = await storage.read(key: key);
+    var saved = await storage.read(key: key);
     if (saved != null && saved.startsWith('complete:')) {
-      await api.completeUpload(id: workspace, file: saved.substring(9));
-      await storage.delete(key: key);
-      progress(1);
-      return;
+      try {
+        await api.completeUpload(id: workspace, file: saved.substring(9));
+        await storage.delete(key: key);
+        progress(1);
+        return true;
+      } on DioException catch (error) {
+        final status = error.response?.statusCode;
+        if (status != 404 && status != 409 && status != 410) rethrow;
+        saved = saved.substring(9);
+      }
     }
-    final response = saved == null
-        ? await api.startUpload(
+    UploadPlan? plan;
+    if (saved != null) {
+      try {
+        plan = (await api.resumeUpload(id: workspace, file: saved)).data;
+      } on DioException catch (error) {
+        final status = error.response?.statusCode;
+        if (status != 404 && status != 409 && status != 410) rethrow;
+        await storage.delete(key: key);
+      }
+    }
+    plan ??= (await api.startUpload(
             id: workspace,
             uploadRequest: UploadRequest(
               (b) => b
@@ -62,9 +78,7 @@ class MediaTransfer {
                 ..sizeBytes = size
                 ..checksum = checksum,
             ),
-          )
-        : await api.resumeUpload(id: workspace, file: saved);
-    final plan = response.data!;
+          )).data!;
     await storage.write(key: key, value: plan.id);
     final location = await Task.split(filePath: path);
     var sent = 0;
@@ -98,6 +112,7 @@ class MediaTransfer {
     await storage.write(key: key, value: 'complete:${plan.id}');
     await api.completeUpload(id: workspace, file: plan.id);
     await storage.delete(key: key);
+    return true;
   }
 
   Future<void> download(
@@ -111,8 +126,8 @@ class MediaTransfer {
     );
     final task = DownloadTask(
       url: response.data!.url,
-      filename: media.id,
-      directory: 'Fenlow',
+      filename: media.filename,
+      directory: 'Fenlow/${media.id}',
       baseDirectory: BaseDirectory.applicationDocuments,
       retries: 2,
     );

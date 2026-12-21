@@ -64,7 +64,7 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
 
     try {
       if (file == null) {
-        await service.upload(widget.workspaceId, update);
+        if (!await service.upload(widget.workspaceId, update)) return;
       } else {
         await service.download(widget.workspaceId, file, update);
       }
