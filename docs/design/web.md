@@ -23,3 +23,9 @@ The workspace preview at `/console` is the representative screen for review. Sam
 The semantic tokens now live in packages/design-system/tokens.css. Web and desktop admin share the ThemeSelect component. Flutter uses the coral seed and native light, dark and system themes.
 
 The homepage uses illustrative media cards and an upload queue to explain the intended workflow. These previews are labeled as illustrative. The desktop admin has its own operations navigation and displays only metrics returned by authorized API calls.
+
+## Afterimage reference review
+
+The reference source is the adjacent Afterimage project at `/home/oyinlola/Desktop/Afterimage`. Review its homepage composition in `src/app/page.tsx`, shared shell in `src/components/site-page.tsx`, and `src/app/styles/hero.css` and `cta-footer.css`. The supplied `public/afterimage-homepage-desktop.png` shows the desktop hierarchy.
+
+Fenlow retains the centered serif hero, particle field, overlapping product windows, editorial sections, and the coral gradient CTA and five-column footer. The announcement strip and synthetic scenario content are intentionally omitted in accordance with the Fenlow brief. Media workflows replace the reference's security-specific illustrations and copy. Shared tokens also support dark and system themes.

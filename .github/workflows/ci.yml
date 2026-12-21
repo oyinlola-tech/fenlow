@@ -359,3 +359,36 @@ jobs:
         run: |
           flutter pub get
           flutter build ios --release --no-codesign
+
+  media-processing:
+    name: Media processing and antivirus integration
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: fenlow-generated
+          path: ${{ runner.temp }}
+      - run: tar -xzf "$RUNNER_TEMP/fenlow-generated.tar.gz"
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - name: Install media tools
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg libvips-tools clamav-daemon
+      - name: Run media integration
+        run: |
+          mkdir -p /tmp/fenlow-clam
+          python3 -c 'print("FenlowCI:0:*:" + b"FENLOW-CI-ANTIVIRUS-SIGNATURE".hex())' > /tmp/fenlow-clam/test.ndb
+          printf 'DatabaseDirectory /tmp/fenlow-clam\nLocalSocket /tmp/fenlow-clam/clamd.sock\nForeground yes\n' > /tmp/fenlow-clam/clamd.conf
+          clamd --config-file=/tmp/fenlow-clam/clamd.conf > /tmp/fenlow-clam/clamd.log 2>&1 &
+          daemon=$!
+          trap 'kill "$daemon" || true' EXIT
+          for attempt in $(seq 1 60); do
+            if [ -S /tmp/fenlow-clam/clamd.sock ]; then break; fi
+            sleep 1
+          done
+          cd backend
+          FENLOW_CLAMD_SOCKET=/tmp/fenlow-clam/clamd.sock FENLOW_MEDIA_INTEGRATION=1 go test ./internal/scanning ./internal/services/media/commands
