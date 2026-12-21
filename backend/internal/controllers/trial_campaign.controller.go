@@ -28,7 +28,7 @@ func (c *StaffController) TrialCampaigns(w http.ResponseWriter, r *http.Request)
 	}
 	actor, err := uuid.Parse(principal.ID)
 	if err != nil {
-		fail(w, appErrors.Forbidden)
+		fail(w, appErrors.ErrForbidden)
 		return
 	}
 	var input struct {
@@ -47,7 +47,7 @@ func (c *StaffController) TrialCampaigns(w http.ResponseWriter, r *http.Request)
 	case "close", "disqualify":
 		id, parseErr := uuid.Parse(target)
 		if parseErr != nil {
-			fail(w, appErrors.Invalid)
+			fail(w, appErrors.ErrInvalid)
 			return
 		}
 		if chi.URLParam(r, "action") == "close" {
@@ -56,7 +56,7 @@ func (c *StaffController) TrialCampaigns(w http.ResponseWriter, r *http.Request)
 			err = commands.DisqualifyTrial(r.Context(), c.Service, actor, id, input.Proof)
 		}
 	default:
-		err = appErrors.Invalid
+		err = appErrors.ErrInvalid
 	}
 	if err != nil {
 		fail(w, err)
@@ -72,12 +72,12 @@ func (c *StaffController) ReviewSignup(w http.ResponseWriter, r *http.Request) {
 	}
 	actor, err := uuid.Parse(principal.ID)
 	if err != nil {
-		fail(w, appErrors.Forbidden)
+		fail(w, appErrors.ErrForbidden)
 		return
 	}
 	user, err := uuid.Parse(chi.URLParam(r, "id"))
 	if err != nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return
 	}
 	var input struct {
@@ -88,7 +88,7 @@ func (c *StaffController) ReviewSignup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if input.Excluded == nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return
 	}
 	if err := commands.ReviewSignup(r.Context(), c.Service, actor, user, *input.Excluded, input.Proof); err != nil {

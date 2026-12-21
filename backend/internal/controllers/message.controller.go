@@ -16,7 +16,7 @@ import (
 func (c *WorkspaceController) ListMessages(w http.ResponseWriter, r *http.Request) {
 	id, err := uuid.Parse(chi.URLParam(r, "id"))
 	if err != nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return
 	}
 	rows, err := queries.ListMessages(r.Context(), c.Store, id, middleware.UserID(r.Context()))
@@ -38,7 +38,7 @@ func (c *WorkspaceController) ListMessages(w http.ResponseWriter, r *http.Reques
 func (c *WorkspaceController) SendMessage(w http.ResponseWriter, r *http.Request) {
 	id, err := uuid.Parse(chi.URLParam(r, "id"))
 	if err != nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return
 	}
 	var input dtos.MessageRequest

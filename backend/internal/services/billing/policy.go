@@ -22,13 +22,13 @@ func PeriodStart(now time.Time) time.Time {
 
 func Cost(bytes, rate int64) (int64, error) {
 	if bytes < 0 || rate < 0 {
-		return 0, appErrors.Invalid
+		return 0, appErrors.ErrInvalid
 	}
 	value := new(big.Int).Mul(big.NewInt(bytes), big.NewInt(rate))
 	value.Add(value, big.NewInt(999_999_999))
 	value.Quo(value, big.NewInt(1_000_000_000))
 	if !value.IsInt64() {
-		return 0, appErrors.LimitReached
+		return 0, appErrors.ErrLimitReached
 	}
 	return value.Int64(), nil
 }
@@ -38,7 +38,7 @@ func Capacity(ctx context.Context, tx pgx.Tx, workspaceID uuid.UUID, trialEnd ti
 	account, err := q.GetBillingAccount(ctx, workspaceID)
 	if errors.Is(err, pgx.ErrNoRows) {
 		if !trialEnd.After(time.Now()) {
-			return constants.TrialBytes, appErrors.LimitReached
+			return constants.TrialBytes, appErrors.ErrLimitReached
 		}
 		return constants.TrialBytes, checkBytes(constants.TrialBytes, used, reserved, requested)
 	}
@@ -46,7 +46,7 @@ func Capacity(ctx context.Context, tx pgx.Tx, workspaceID uuid.UUID, trialEnd ti
 		return 0, err
 	}
 	if account.Mode == "fixed" && !account.PaidUntil.After(time.Now()) {
-		return account.MaxBytes, appErrors.LimitReached
+		return account.MaxBytes, appErrors.ErrLimitReached
 	}
 	if err := checkBytes(account.MaxBytes, used, reserved, requested); err != nil {
 		return account.MaxBytes, err
@@ -64,21 +64,21 @@ func Capacity(ctx context.Context, tx pgx.Tx, workspaceID uuid.UUID, trialEnd ti
 	}
 	cost, err := Cost(projected, account.RateMinorPerGb)
 	if err != nil || cost > account.MonthlyCapMinor {
-		return account.MaxBytes, appErrors.LimitReached
+		return account.MaxBytes, appErrors.ErrLimitReached
 	}
 	balance, err := q.WalletBalance(ctx, billingdbgen.WalletBalanceParams{WorkspaceID: workspaceID, Currency: account.Currency})
 	if err != nil {
 		return 0, err
 	}
 	if cost > period.ChargedMinor && cost-period.ChargedMinor > balance {
-		return account.MaxBytes, appErrors.LimitReached
+		return account.MaxBytes, appErrors.ErrLimitReached
 	}
 	return account.MaxBytes, nil
 }
 
 func checkBytes(limit, used, reserved, requested int64) error {
 	if used < 0 || reserved < 0 || requested < 0 || used > limit || reserved > limit-used || requested > limit-used-reserved {
-		return appErrors.LimitReached
+		return appErrors.ErrLimitReached
 	}
 	return nil
 }

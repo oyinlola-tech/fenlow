@@ -11,7 +11,7 @@ import (
 
 func TrialCampaigns(ctx context.Context, service *administration.Service, principal administration.Principal) (json.RawMessage, error) {
 	if !principal.Has(constants.TrialsRead) {
-		return nil, appErrors.Forbidden
+		return nil, appErrors.ErrForbidden
 	}
 	var data []byte
 	err := service.Store.Pool.QueryRow(ctx, `SELECT COALESCE(json_agg(item ORDER BY item.starts_at DESC), '[]') FROM (

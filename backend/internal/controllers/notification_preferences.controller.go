@@ -37,7 +37,7 @@ func (c *AuthController) UpdateNotificationPreferences(w http.ResponseWriter, r 
 
 func (c *AuthController) SavePushSubscription(w http.ResponseWriter, r *http.Request) {
 	if c.Notifications.PublicKey == "" {
-		fail(w, appErrors.Unavailable)
+		fail(w, appErrors.ErrUnavailable)
 		return
 	}
 	var input webpush.Subscription

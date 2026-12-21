@@ -17,11 +17,11 @@ import (
 
 func SetMessageReaction(ctx context.Context, store *repositories.Store, workspace, conversation, actor, message uuid.UUID, reaction string, add bool) error {
 	if message == uuid.Nil || !constants.ValidMessageReaction(reaction) {
-		return appErrors.Invalid
+		return appErrors.ErrInvalid
 	}
 	return store.Transaction(ctx, func(q *dbgen.Queries, tx pgx.Tx) error {
 		if _, err := q.LockWorkspace(ctx, workspace); errors.Is(err, pgx.ErrNoRows) {
-			return appErrors.Forbidden
+			return appErrors.ErrForbidden
 		} else if err != nil {
 			return err
 		}
@@ -32,14 +32,14 @@ func SetMessageReaction(ctx context.Context, store *repositories.Store, workspac
 		if _, err := b.GetConversationMembership(ctx, messagingdbgen.GetConversationMembershipParams{
 			WorkspaceID: workspace, ConversationID: conversation, UserID: actor,
 		}); errors.Is(err, pgx.ErrNoRows) {
-			return appErrors.Forbidden
+			return appErrors.ErrForbidden
 		} else if err != nil {
 			return err
 		}
 		if _, err := b.GetConversationMessage(ctx, messagingdbgen.GetConversationMessageParams{
 			WorkspaceID: workspace, ConversationID: conversation, MessageID: message,
 		}); errors.Is(err, pgx.ErrNoRows) {
-			return appErrors.NotFound
+			return appErrors.ErrNotFound
 		} else if err != nil {
 			return err
 		}
@@ -48,7 +48,7 @@ func SetMessageReaction(ctx context.Context, store *repositories.Store, workspac
 			return err
 		}
 		if !active {
-			return appErrors.NotFound
+			return appErrors.ErrNotFound
 		}
 		changed, err := repositories.SetMessageReaction(ctx, tx, message, actor, reaction, add)
 		if err != nil || !changed {

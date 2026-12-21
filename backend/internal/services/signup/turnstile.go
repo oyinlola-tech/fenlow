@@ -28,7 +28,7 @@ type Verifier struct {
 
 func (v *Verifier) VerifyAction(ctx context.Context, token, action string) error {
 	if token == "" || len(token) > 2048 || v.Config.Secret == "" || v.Config.Hostname == "" {
-		return appErrors.Invalid
+		return appErrors.ErrInvalid
 	}
 	if err := v.verifyAction(ctx, token, action); err != nil {
 		return err
@@ -39,7 +39,7 @@ func (v *Verifier) VerifyAction(ctx context.Context, token, action string) error
 		return err
 	}
 	if tag.RowsAffected() != 1 {
-		return appErrors.Invalid
+		return appErrors.ErrInvalid
 	}
 	return nil
 }
@@ -51,12 +51,12 @@ func (v *Verifier) Record(ctx context.Context, outcome string) error {
 
 func (v *Verifier) verifyAction(ctx context.Context, token, action string) error {
 	if token == "" || len(token) > 2048 || v.Config.Secret == "" || v.Config.Hostname == "" {
-		return appErrors.Invalid
+		return appErrors.ErrInvalid
 	}
 	form := url.Values{"secret": {v.Config.Secret}, "response": {token}}
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, "https://challenges.cloudflare.com/turnstile/v0/siteverify", strings.NewReader(form.Encode()))
 	if err != nil {
-		return appErrors.Invalid
+		return appErrors.ErrInvalid
 	}
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	client := v.Client
@@ -65,11 +65,11 @@ func (v *Verifier) verifyAction(ctx context.Context, token, action string) error
 	}
 	res, err := client.Do(req)
 	if err != nil {
-		return appErrors.Unavailable
+		return appErrors.ErrUnavailable
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 	if res.StatusCode >= 500 || res.StatusCode == http.StatusTooManyRequests {
-		return appErrors.Unavailable
+		return appErrors.ErrUnavailable
 	}
 	var result struct {
 		Success    bool     `json:"success"`
@@ -78,15 +78,15 @@ func (v *Verifier) verifyAction(ctx context.Context, token, action string) error
 		ErrorCodes []string `json:"error-codes"`
 	}
 	if res.StatusCode != http.StatusOK || json.NewDecoder(io.LimitReader(res.Body, 8192)).Decode(&result) != nil {
-		return appErrors.Unavailable
+		return appErrors.ErrUnavailable
 	}
 	for _, code := range result.ErrorCodes {
 		if code == "internal-error" {
-			return appErrors.Unavailable
+			return appErrors.ErrUnavailable
 		}
 	}
 	if !result.Success || result.Action != action || !strings.EqualFold(result.Hostname, v.Config.Hostname) {
-		return appErrors.Invalid
+		return appErrors.ErrInvalid
 	}
 	return nil
 }

@@ -33,12 +33,12 @@ func CreateShare(ctx context.Context, store *repositories.Store, workspaceID, ac
 	now := time.Now().UTC()
 	if len(input.FileIDs) == 0 || len(input.FileIDs) > constants.MaxShareFiles ||
 		!input.ExpiresAt.After(now) || input.ExpiresAt.After(now.Add(constants.MaxShareDuration)) {
-		return CreatedShare{}, appErrors.Invalid
+		return CreatedShare{}, appErrors.ErrInvalid
 	}
 	seen := make(map[uuid.UUID]bool, len(input.FileIDs))
 	for _, id := range input.FileIDs {
 		if id == uuid.Nil || seen[id] {
-			return CreatedShare{}, appErrors.Invalid
+			return CreatedShare{}, appErrors.ErrInvalid
 		}
 		seen[id] = true
 	}
@@ -74,7 +74,7 @@ func CreateShare(ctx context.Context, store *repositories.Store, workspaceID, ac
 				return err
 			}
 			if count != 1 {
-				return appErrors.NotFound
+				return appErrors.ErrNotFound
 			}
 		}
 		return q.AddAuditLog(ctx, dbgen.AddAuditLogParams{WorkspaceID: workspaceID, ActorID: actorID, Action: "share.created"})

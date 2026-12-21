@@ -40,10 +40,10 @@ func TestRepliesStayWithinConversationAndAreIdempotent(t *testing.T) {
 	if err != nil || retry.ID != reply.ID {
 		t.Fatalf("retry: %v %v", retry, err)
 	}
-	if _, err := commands.SendConversationMessage(ctx, store, ws.ID, ws.ID, user.ID, client, "Reply"); !errors.Is(err, appErrors.Conflict) {
+	if _, err := commands.SendConversationMessage(ctx, store, ws.ID, ws.ID, user.ID, client, "Reply"); !errors.Is(err, appErrors.ErrConflict) {
 		t.Fatalf("changed reply target: %v", err)
 	}
-	if _, err := commands.SendConversationMessage(ctx, store, ws.ID, ws.ID, user.ID, uuid.New(), "Invalid", uuid.New()); !errors.Is(err, appErrors.Invalid) {
+	if _, err := commands.SendConversationMessage(ctx, store, ws.ID, ws.ID, user.ID, uuid.New(), "Invalid", uuid.New()); !errors.Is(err, appErrors.ErrInvalid) {
 		t.Fatalf("unknown reply target: %v", err)
 	}
 	rows, err := queries.ListMessages(ctx, store, ws.ID, user.ID)

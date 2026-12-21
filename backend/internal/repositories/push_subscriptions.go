@@ -31,12 +31,12 @@ func AllowedPushEndpoint(value string) bool {
 
 func SavePushSubscription(ctx context.Context, store *Store, user uuid.UUID, sub webpush.Subscription) error {
 	if !AllowedPushEndpoint(sub.Endpoint) || len(store.MessageKey) != 32 {
-		return appErrors.Invalid
+		return appErrors.ErrInvalid
 	}
 	auth, e1 := base64.RawURLEncoding.DecodeString(strings.TrimRight(sub.Keys.Auth, "="))
 	key, e2 := base64.RawURLEncoding.DecodeString(strings.TrimRight(sub.Keys.P256dh, "="))
 	if e1 != nil || e2 != nil || len(auth) != 16 || len(key) != 65 {
-		return appErrors.Invalid
+		return appErrors.ErrInvalid
 	}
 	raw, err := json.Marshal(sub)
 	if err != nil {
@@ -54,7 +54,7 @@ func SavePushSubscription(ctx context.Context, store *Store, user uuid.UUID, sub
 		return err
 	}
 	if tag.RowsAffected() != 1 {
-		return appErrors.Conflict
+		return appErrors.ErrConflict
 	}
 	return nil
 }

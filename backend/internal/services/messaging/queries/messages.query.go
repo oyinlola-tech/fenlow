@@ -22,7 +22,7 @@ func RequireConversation(ctx context.Context, store *repositories.Store, workspa
 		WorkspaceID: workspaceID, ConversationID: conversationID, UserID: actorID,
 	})
 	if errors.Is(err, pgx.ErrNoRows) {
-		return appErrors.Forbidden
+		return appErrors.ErrForbidden
 	}
 	return err
 }
@@ -33,7 +33,7 @@ func ListMessages(ctx context.Context, store *repositories.Store, workspaceID, a
 
 func ConversationMessages(ctx context.Context, store *repositories.Store, workspaceID, conversationID, actorID uuid.UUID, after int64) ([]messagingdbgen.WorkspaceMessage, error) {
 	if after < 0 {
-		return nil, appErrors.Invalid
+		return nil, appErrors.ErrInvalid
 	}
 	if err := RequireConversation(ctx, store, workspaceID, conversationID, actorID); err != nil {
 		return nil, err
@@ -62,7 +62,7 @@ func ConversationMessage(ctx context.Context, store *repositories.Store, workspa
 		WorkspaceID: workspaceID, ConversationID: conversationID, MessageID: messageID,
 	})
 	if errors.Is(err, pgx.ErrNoRows) {
-		return empty, appErrors.NotFound
+		return empty, appErrors.ErrNotFound
 	}
 	if err != nil {
 		return empty, err

@@ -34,22 +34,22 @@ func signupKeys(remote string) (string, string) {
 
 func (v *Verifier) CheckCooldown(ctx context.Context, remote string) error {
 	if v.Cache == nil {
-		return appErrors.Unavailable
+		return appErrors.ErrUnavailable
 	}
 	_, cooldown := signupKeys(remote)
 	count, err := v.Cache.Exists(ctx, cooldown).Result()
 	if err != nil {
-		return appErrors.Unavailable
+		return appErrors.ErrUnavailable
 	}
 	if count > 0 {
-		return appErrors.LimitReached
+		return appErrors.ErrLimitReached
 	}
 	return nil
 }
 
 func (v *Verifier) ChallengeFailure(ctx context.Context, remote string) error {
 	if v.Cache == nil {
-		return appErrors.Unavailable
+		return appErrors.ErrUnavailable
 	}
 	failures, cooldown := signupKeys(remote)
 	_, err := failureScript.Run(ctx, v.Cache, []string{failures, cooldown},

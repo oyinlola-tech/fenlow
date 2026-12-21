@@ -39,7 +39,7 @@ func WorkspaceUsage(ctx context.Context, store *repositories.Store, workspaceID,
 	err := store.Transaction(ctx, func(q *dbgen.Queries, tx pgx.Tx) error {
 		workspace, err := q.LockWorkspace(ctx, workspaceID)
 		if errors.Is(err, pgx.ErrNoRows) {
-			return appErrors.Forbidden
+			return appErrors.ErrForbidden
 		} else if err != nil {
 			return err
 		}
@@ -52,7 +52,7 @@ func WorkspaceUsage(ctx context.Context, store *repositories.Store, workspaceID,
 		}
 		limit, err := billing.Capacity(ctx, tx, workspaceID, workspace.TrialEndsAt, usage.UsedBytes, usage.ReservedBytes, 0)
 		usage.LimitBytes = limit
-		if errors.Is(err, appErrors.LimitReached) {
+		if errors.Is(err, appErrors.ErrLimitReached) {
 			return nil
 		}
 		return err

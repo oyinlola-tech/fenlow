@@ -18,13 +18,13 @@ import (
 func ApplyPaidEvent(ctx context.Context, service *billing.Service, event payments.PaidEvent) error {
 	id, err := uuid.Parse(event.Reference)
 	if err != nil {
-		return appErrors.Invalid
+		return appErrors.ErrInvalid
 	}
 	return service.Store.Transaction(ctx, func(q *dbgen.Queries, tx pgx.Tx) error {
 		b := billingdbgen.New(tx)
 		intent, err := b.GetPaymentIntent(ctx, id)
 		if errors.Is(err, pgx.ErrNoRows) {
-			return appErrors.NotFound
+			return appErrors.ErrNotFound
 		}
 		if err != nil {
 			return err
@@ -37,10 +37,10 @@ func ApplyPaidEvent(ctx context.Context, service *billing.Service, event payment
 			return err
 		}
 		if intent.ProviderCheckoutID == "" {
-			return appErrors.Unavailable
+			return appErrors.ErrUnavailable
 		}
 		if intent.ProviderCheckoutID != event.CheckoutID || intent.AmountMinor != event.AmountMinor || intent.Currency != event.Currency {
-			return appErrors.Invalid
+			return appErrors.ErrInvalid
 		}
 		if intent.Status == "paid" {
 			return nil
@@ -54,14 +54,14 @@ func ApplyPaidEvent(ctx context.Context, service *billing.Service, event payment
 			mode = "fixed"
 		}
 		if err == nil && (account.Mode != mode || account.Currency != intent.Currency) {
-			return appErrors.Conflict
+			return appErrors.ErrConflict
 		}
 		count, err := b.AddPaymentEvent(ctx, billingdbgen.AddPaymentEventParams{ProviderEventID: event.ID, IntentID: id})
 		if err != nil {
 			return err
 		}
 		if count == 0 {
-			return appErrors.Conflict
+			return appErrors.ErrConflict
 		}
 		until := time.Now().UTC()
 		if mode == "fixed" {

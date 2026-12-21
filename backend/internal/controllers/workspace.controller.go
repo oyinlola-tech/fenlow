@@ -59,7 +59,7 @@ func (c *WorkspaceController) List(w http.ResponseWriter, r *http.Request) {
 func (c *WorkspaceController) Invite(w http.ResponseWriter, r *http.Request) {
 	id, err := uuid.Parse(chi.URLParam(r, "id"))
 	if err != nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return
 	}
 	var input dtos.InviteRequest
@@ -89,7 +89,7 @@ func (c *WorkspaceController) Accept(w http.ResponseWriter, r *http.Request) {
 func (c *WorkspaceController) Members(w http.ResponseWriter, r *http.Request) {
 	id, err := uuid.Parse(chi.URLParam(r, "id"))
 	if err != nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return
 	}
 	rows, err := queries.ListMembers(r.Context(), c.Store, id, middleware.UserID(r.Context()))
@@ -107,12 +107,12 @@ func (c *WorkspaceController) Members(w http.ResponseWriter, r *http.Request) {
 func (c *WorkspaceController) ManageMember(w http.ResponseWriter, r *http.Request) {
 	workspaceID, err := uuid.Parse(chi.URLParam(r, "id"))
 	if err != nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return
 	}
 	targetID, err := uuid.Parse(chi.URLParam(r, "member"))
 	if err != nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return
 	}
 	var role *enums.Role

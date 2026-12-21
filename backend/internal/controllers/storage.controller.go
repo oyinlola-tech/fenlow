@@ -14,7 +14,7 @@ import (
 func (c *WorkspaceController) StorageUsage(w http.ResponseWriter, r *http.Request) {
 	id, err := uuid.Parse(chi.URLParam(r, "id"))
 	if err != nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return
 	}
 	usage, err := queries.WorkspaceUsage(r.Context(), c.Store, id, middleware.UserID(r.Context()))

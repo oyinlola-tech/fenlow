@@ -27,7 +27,7 @@ type SupportNote struct {
 func supportWorkspace(ctx context.Context, q *admindbgen.Queries, actor, sessionID uuid.UUID, permission string) (admindbgen.StaffSupportSession, error) {
 	account, err := q.GetStaffByIDForUpdate(ctx, actor)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return admindbgen.StaffSupportSession{}, appErrors.Forbidden
+		return admindbgen.StaffSupportSession{}, appErrors.ErrForbidden
 	}
 	if err != nil {
 		return admindbgen.StaffSupportSession{}, err
@@ -37,11 +37,11 @@ func supportWorkspace(ctx context.Context, q *admindbgen.Queries, actor, session
 		return admindbgen.StaffSupportSession{}, err
 	}
 	if !principal.Has(constants.SupportAccess) || !principal.Has(permission) {
-		return admindbgen.StaffSupportSession{}, appErrors.Forbidden
+		return admindbgen.StaffSupportSession{}, appErrors.ErrForbidden
 	}
 	session, err := q.GetSupportSessionForUpdate(ctx, admindbgen.GetSupportSessionForUpdateParams{ID: sessionID, OperatorID: actor})
 	if errors.Is(err, pgx.ErrNoRows) {
-		return session, appErrors.NotFound
+		return session, appErrors.ErrNotFound
 	}
 	return session, err
 }
@@ -49,7 +49,7 @@ func supportWorkspace(ctx context.Context, q *admindbgen.Queries, actor, session
 func AddSupportNote(ctx context.Context, service *administration.Service, actor, sessionID uuid.UUID, body string) error {
 	body = strings.TrimSpace(body)
 	if len([]rune(body)) == 0 || len([]rune(body)) > constants.SupportNoteMaxLength {
-		return appErrors.Invalid
+		return appErrors.ErrInvalid
 	}
 	return service.Store.Transaction(ctx, func(q *admindbgen.Queries, _ *dbgen.Queries, _ pgx.Tx) error {
 		session, err := supportWorkspace(ctx, q, actor, sessionID, constants.SupportRespond)

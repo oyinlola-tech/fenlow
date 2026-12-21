@@ -18,7 +18,7 @@ import (
 func AbortStorage(ctx context.Context, store *repositories.Store, workspaceID, actorID, reservationID uuid.UUID) error {
 	return store.Transaction(ctx, func(q *dbgen.Queries, tx pgx.Tx) error {
 		if _, err := q.LockWorkspace(ctx, workspaceID); errors.Is(err, pgx.ErrNoRows) {
-			return appErrors.Forbidden
+			return appErrors.ErrForbidden
 		} else if err != nil {
 			return err
 		}
@@ -28,7 +28,7 @@ func AbortStorage(ctx context.Context, store *repositories.Store, workspaceID, a
 		storage := storagedbgen.New(tx)
 		reservation, err := storage.GetStorageReservation(ctx, storagedbgen.GetStorageReservationParams{WorkspaceID: workspaceID, ID: reservationID})
 		if errors.Is(err, pgx.ErrNoRows) {
-			return appErrors.NotFound
+			return appErrors.ErrNotFound
 		}
 		if err != nil {
 			return err
@@ -39,7 +39,7 @@ func AbortStorage(ctx context.Context, store *repositories.Store, workspaceID, a
 				return err
 			}
 			if !enums.Role(member.Role).CanManageLibrary() {
-				return appErrors.Forbidden
+				return appErrors.ErrForbidden
 			}
 		}
 		if reservation.Status == "aborted" || reservation.Status == "expired" {
@@ -50,7 +50,7 @@ func AbortStorage(ctx context.Context, store *repositories.Store, workspaceID, a
 			return err
 		}
 		if count == 0 {
-			return appErrors.Conflict
+			return appErrors.ErrConflict
 		}
 		return q.AddAuditLog(ctx, dbgen.AddAuditLogParams{WorkspaceID: workspaceID, ActorID: actorID, Action: "storage.reservation_aborted"})
 	})

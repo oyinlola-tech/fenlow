@@ -58,7 +58,7 @@ func (a *Auth) RequestPasswordReset(ctx context.Context, email string) error {
 
 func (a *Auth) ResetPassword(ctx context.Context, token, password string) error {
 	if token == "" || len(token) > 256 {
-		return appErrors.Invalid
+		return appErrors.ErrInvalid
 	}
 	if err := validators.Password(password); err != nil {
 		return err
@@ -71,7 +71,7 @@ func (a *Auth) ResetPassword(ctx context.Context, token, password string) error 
 		var user uuid.UUID
 		err := tx.QueryRow(ctx, "DELETE FROM password_reset_tokens WHERE token_hash=$1 AND expires_at>now() RETURNING user_id", lib.TokenHash(token)).Scan(&user)
 		if errors.Is(err, pgx.ErrNoRows) {
-			return appErrors.Invalid
+			return appErrors.ErrInvalid
 		}
 		if err != nil {
 			return err

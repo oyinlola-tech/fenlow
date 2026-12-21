@@ -30,25 +30,25 @@ func ReserveStorage(ctx context.Context, store *repositories.Store, workspaceID,
 	digest, err := hex.DecodeString(checksum)
 	if err != nil || len(digest) != 32 || checksum != strings.ToLower(checksum) || size <= 0 ||
 		!placement.Provider.Valid() || strings.TrimSpace(placement.Bucket) != placement.Bucket || placement.Bucket == "" {
-		return result, appErrors.Invalid
+		return result, appErrors.ErrInvalid
 	}
 	err = store.Transaction(ctx, func(q *dbgen.Queries, tx pgx.Tx) error {
 		workspace, err := q.LockWorkspace(ctx, workspaceID)
 		if errors.Is(err, pgx.ErrNoRows) {
-			return appErrors.Forbidden
+			return appErrors.ErrForbidden
 		}
 		if err != nil {
 			return err
 		}
 		member, err := q.GetMembership(ctx, dbgen.GetMembershipParams{WorkspaceID: workspaceID, UserID: actorID})
 		if errors.Is(err, pgx.ErrNoRows) {
-			return appErrors.Forbidden
+			return appErrors.ErrForbidden
 		}
 		if err != nil {
 			return err
 		}
 		if !enums.Role(member.Role).CanUpload() {
-			return appErrors.Forbidden
+			return appErrors.ErrForbidden
 		}
 		now := time.Now().UTC()
 		storage := storagedbgen.New(tx)

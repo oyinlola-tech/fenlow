@@ -32,7 +32,7 @@ func (a *Auth) relyingParty() (*webauthn.WebAuthn, error) {
 	origin := strings.TrimRight(a.WebURL, "/")
 	parsed, err := url.Parse(origin)
 	if err != nil || parsed.Hostname() == "" || (parsed.Scheme != "https" && parsed.Hostname() != "localhost") {
-		return nil, appErrors.Unavailable
+		return nil, appErrors.ErrUnavailable
 	}
 	return webauthn.New(&webauthn.Config{
 		RPID: parsed.Hostname(), RPDisplayName: "Fenlow", RPOrigins: []string{origin},
@@ -84,12 +84,12 @@ func (a *Auth) consumePasskeyChallenge(ctx context.Context, token, purpose strin
 	var id uuid.UUID
 	var session webauthn.SessionData
 	if token == "" || len(token) > 256 {
-		return id, session, appErrors.Invalid
+		return id, session, appErrors.ErrInvalid
 	}
 	var raw []byte
 	err := a.Store.Pool.QueryRow(ctx, "DELETE FROM customer_webauthn_challenges WHERE token_hash=$1 AND purpose=$2 AND expires_at>now() RETURNING user_id,session_data", lib.TokenHash(token), purpose).Scan(&id, &raw)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return id, session, appErrors.Invalid
+		return id, session, appErrors.ErrInvalid
 	}
 	if err != nil {
 		return id, session, err

@@ -69,7 +69,7 @@ func LoadSignupPolicy() (SignupPolicy, error) {
 		if err != nil {
 			return policy, err
 		}
-		defer file.Close()
+		defer func() { _ = file.Close() }()
 		scanner := bufio.NewScanner(file)
 		for scanner.Scan() {
 			domain := strings.ToLower(strings.TrimSpace(scanner.Text()))

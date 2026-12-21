@@ -61,10 +61,10 @@ func TestArchiveMembershipAndDuplicates(t *testing.T) {
 		t.Fatal(err)
 	}
 	queue := &archiveQueueRecorder{}
-	if _, err := media.CreateArchive(ctx, store, router, queue, workspace.ID, uuid.New(), []uuid.UUID{reservation.ID}); !errors.Is(err, appErrors.Forbidden) {
+	if _, err := media.CreateArchive(ctx, store, router, queue, workspace.ID, uuid.New(), []uuid.UUID{reservation.ID}); !errors.Is(err, appErrors.ErrForbidden) {
 		t.Fatalf("nonmember archive: %v", err)
 	}
-	if _, err := media.CreateArchive(ctx, store, router, queue, workspace.ID, owner.ID, []uuid.UUID{reservation.ID, reservation.ID}); !errors.Is(err, appErrors.Invalid) {
+	if _, err := media.CreateArchive(ctx, store, router, queue, workspace.ID, owner.ID, []uuid.UUID{reservation.ID, reservation.ID}); !errors.Is(err, appErrors.ErrInvalid) {
 		t.Fatalf("duplicate archive file: %v", err)
 	}
 	if _, err := media.CreateArchive(ctx, store, router, queue, workspace.ID, owner.ID, []uuid.UUID{reservation.ID}); err != nil || queue.count != 1 {

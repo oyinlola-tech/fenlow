@@ -17,7 +17,7 @@ import (
 func ChangeParticipant(ctx context.Context, store *repositories.Store, workspace, conversation, actor, target uuid.UUID, add bool) error {
 	return store.Transaction(ctx, func(q *dbgen.Queries, tx pgx.Tx) error {
 		if _, err := q.LockWorkspace(ctx, workspace); errors.Is(err, pgx.ErrNoRows) {
-			return appErrors.Forbidden
+			return appErrors.ErrForbidden
 		} else if err != nil {
 			return err
 		}
@@ -29,7 +29,7 @@ func ChangeParticipant(ctx context.Context, store *repositories.Store, workspace
 			WorkspaceID: workspace, ConversationID: conversation, UserID: actor,
 		})
 		if errors.Is(err, pgx.ErrNoRows) {
-			return appErrors.Forbidden
+			return appErrors.ErrForbidden
 		}
 		if err != nil {
 			return err
@@ -39,7 +39,7 @@ func ChangeParticipant(ctx context.Context, store *repositories.Store, workspace
 			return err
 		}
 		if current.Kind != "group" || (member.Role != "owner" && (add || actor != target)) {
-			return appErrors.Forbidden
+			return appErrors.ErrForbidden
 		}
 		if add {
 			if err := workspaces.RequireMembership(ctx, q, workspace, target, false); err != nil {
@@ -52,7 +52,7 @@ func ChangeParticipant(ctx context.Context, store *repositories.Store, workspace
 			return err
 		}
 		if count == 0 {
-			return appErrors.Conflict
+			return appErrors.ErrConflict
 		}
 		return nil
 	})

@@ -23,10 +23,10 @@ type ArchiveQueue interface {
 
 func CreateArchive(ctx context.Context, store *repositories.Store, router *routing.Router, queue ArchiveQueue, workspaceID, actorID uuid.UUID, files []uuid.UUID) (uuid.UUID, error) {
 	if router == nil || queue == nil {
-		return uuid.Nil, appErrors.Unavailable
+		return uuid.Nil, appErrors.ErrUnavailable
 	}
 	if len(files) == 0 || len(files) > constants.MaxArchiveFiles {
-		return uuid.Nil, appErrors.Invalid
+		return uuid.Nil, appErrors.ErrInvalid
 	}
 	id := uuid.New()
 	provider, client := router.Primary()
@@ -43,13 +43,13 @@ func CreateArchive(ctx context.Context, store *repositories.Store, router *routi
 			return err
 		}
 		if active >= constants.MaxActiveArchives {
-			return appErrors.LimitReached
+			return appErrors.ErrLimitReached
 		}
 		seen := make(map[uuid.UUID]bool)
 		var total int64
 		for _, file := range files {
 			if file == uuid.Nil || seen[file] {
-				return appErrors.Invalid
+				return appErrors.ErrInvalid
 			}
 			seen[file] = true
 			media, err := queries.GetMediaFile(ctx, storagedbgen.GetMediaFileParams{WorkspaceID: workspaceID, ID: file})
@@ -57,7 +57,7 @@ func CreateArchive(ctx context.Context, store *repositories.Store, router *routi
 				return err
 			}
 			if media.SizeBytes > constants.MaxArchiveBytes-total {
-				return appErrors.LimitReached
+				return appErrors.ErrLimitReached
 			}
 			total += media.SizeBytes
 		}

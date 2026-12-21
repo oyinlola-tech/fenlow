@@ -25,7 +25,7 @@ func (a *Auth) BeginPasskeyRemoval(ctx context.Context, id uuid.UUID) (any, stri
 	err = a.Store.Transaction(ctx, func(_ *dbgen.Queries, tx pgx.Tx) error {
 		u, err := loadPasskeyUser(ctx, tx, id)
 		if err != nil || len(u.credentials) == 0 {
-			return appErrors.Invalid
+			return appErrors.ErrInvalid
 		}
 		assertion, session, err := rp.BeginLogin(u, webauthn.WithUserVerification(protocol.VerificationRequired))
 		if err != nil {
@@ -45,7 +45,7 @@ func (a *Auth) FinishPasskeyRemoval(ctx context.Context, actor uuid.UUID, token 
 	}
 	id, session, err := a.consumePasskeyChallenge(ctx, token, "delete")
 	if err != nil || id != actor {
-		return appErrors.Invalid
+		return appErrors.ErrInvalid
 	}
 	return a.Store.Transaction(ctx, func(_ *dbgen.Queries, tx pgx.Tx) error {
 		if _, err := tx.Exec(ctx, "SELECT id FROM users WHERE id=$1 FOR UPDATE", id); err != nil {
@@ -57,7 +57,7 @@ func (a *Auth) FinishPasskeyRemoval(ctx context.Context, actor uuid.UUID, token 
 		}
 		credential, err := rp.FinishLogin(u, session, request)
 		if err != nil || !credential.Flags.UserVerified {
-			return appErrors.Unauthenticated
+			return appErrors.ErrUnauthenticated
 		}
 		if _, err := tx.Exec(ctx, "DELETE FROM customer_passkeys WHERE user_id=$1 AND credential_id=$2", id, credential.ID); err != nil {
 			return err
@@ -85,7 +85,7 @@ func (a *Auth) BeginPasskeyStepUp(ctx context.Context, id uuid.UUID) (any, strin
 	err = a.Store.Transaction(ctx, func(_ *dbgen.Queries, tx pgx.Tx) error {
 		u, err := loadPasskeyUser(ctx, tx, id)
 		if err != nil || len(u.credentials) == 0 {
-			return appErrors.Invalid
+			return appErrors.ErrInvalid
 		}
 		assertion, session, err := rp.BeginLogin(u, webauthn.WithUserVerification(protocol.VerificationRequired))
 		if err != nil {
@@ -105,7 +105,7 @@ func (a *Auth) FinishPasskeyStepUp(ctx context.Context, actor uuid.UUID, token, 
 	}
 	id, session, err := a.consumePasskeyChallenge(ctx, token, "stepup")
 	if err != nil || id != actor {
-		return "", appErrors.Invalid
+		return "", appErrors.ErrInvalid
 	}
 	var proof string
 	err = a.Store.Transaction(ctx, func(_ *dbgen.Queries, tx pgx.Tx) error {
@@ -118,7 +118,7 @@ func (a *Auth) FinishPasskeyStepUp(ctx context.Context, actor uuid.UUID, token, 
 		}
 		credential, err := rp.FinishLogin(u, session, request)
 		if err != nil || !credential.Flags.UserVerified {
-			return appErrors.Unauthenticated
+			return appErrors.ErrUnauthenticated
 		}
 		raw, err := json.Marshal(credential)
 		if err != nil {
@@ -126,7 +126,7 @@ func (a *Auth) FinishPasskeyStepUp(ctx context.Context, actor uuid.UUID, token, 
 		}
 		tag, err := tx.Exec(ctx, "UPDATE customer_passkeys SET credential=$3,flags=$4 WHERE user_id=$1 AND credential_id=$2", id, credential.ID, raw, int(credential.Flags.ProtocolValue()))
 		if err != nil || tag.RowsAffected() != 1 {
-			return appErrors.Unauthenticated
+			return appErrors.ErrUnauthenticated
 		}
 		value, hash, err := lib.NewToken()
 		if err != nil {

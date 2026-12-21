@@ -24,10 +24,10 @@ type SearchResults struct {
 func SearchCustomers(ctx context.Context, service *administration.Service, principal administration.Principal, term string) (SearchResults, error) {
 	term = strings.TrimSpace(term)
 	if len(term) < 2 || len(term) > constants.StaffSearchMaxLength {
-		return SearchResults{}, appErrors.Invalid
+		return SearchResults{}, appErrors.ErrInvalid
 	}
 	if !principal.Has(constants.UsersRead) && !principal.Has(constants.WorkspacesRead) {
-		return SearchResults{}, appErrors.Forbidden
+		return SearchResults{}, appErrors.ErrForbidden
 	}
 	result := SearchResults{Users: []CustomerResult{}, Workspaces: []CustomerResult{}}
 	if principal.Has(constants.UsersRead) {
@@ -62,7 +62,7 @@ type AuditEvent struct {
 
 func StaffAudit(ctx context.Context, service *administration.Service, principal administration.Principal) ([]AuditEvent, error) {
 	if !principal.Has(constants.AuditRead) {
-		return nil, appErrors.Forbidden
+		return nil, appErrors.ErrForbidden
 	}
 	rows, err := service.Store.Queries.GetStaffAudit(ctx)
 	if err != nil {

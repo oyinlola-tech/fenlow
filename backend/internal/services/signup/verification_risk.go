@@ -16,29 +16,29 @@ func verificationKeys(remote string) (string, string) {
 
 func (v *Verifier) CheckVerificationCooldown(ctx context.Context, remote string) error {
 	if v.Cache == nil {
-		return appErrors.Unavailable
+		return appErrors.ErrUnavailable
 	}
 	_, cooldown := verificationKeys(remote)
 	count, err := v.Cache.Exists(ctx, cooldown).Result()
 	if err != nil {
-		return appErrors.Unavailable
+		return appErrors.ErrUnavailable
 	}
 	if count > 0 {
-		return appErrors.LimitReached
+		return appErrors.ErrLimitReached
 	}
 	return nil
 }
 
 func (v *Verifier) VerificationFailure(ctx context.Context, remote string) error {
 	if v.Cache == nil {
-		return appErrors.Unavailable
+		return appErrors.ErrUnavailable
 	}
 	failures, cooldown := verificationKeys(remote)
 	_, err := failureScript.Run(ctx, v.Cache, []string{failures, cooldown},
 		int64(v.Policy.FailureWindow/time.Second), v.Policy.VerificationFailureLimit,
 		int64(v.Policy.Cooldown/time.Second)).Result()
 	if err != nil {
-		return appErrors.Unavailable
+		return appErrors.ErrUnavailable
 	}
 	return nil
 }

@@ -21,19 +21,19 @@ func CurrencyForCountry(country string) (string, error) {
 			return "USD", nil
 		}
 	}
-	return "", appErrors.Invalid
+	return "", appErrors.ErrInvalid
 }
 
 func Price(ctx context.Context, tx pgx.Tx, settings Settings, currency string) (Settings, error) {
 	var rate *int64
 	if currency != "USD" && currency != "NGN" {
-		return settings, appErrors.Invalid
+		return settings, appErrors.ErrInvalid
 	}
 	if err := tx.QueryRow(ctx, "SELECT rate_minor_per_gb FROM billing_prices WHERE currency=$1 FOR SHARE", currency).Scan(&rate); err != nil {
 		return settings, err
 	}
 	if rate == nil || *rate <= 0 {
-		return settings, appErrors.Unavailable
+		return settings, appErrors.ErrUnavailable
 	}
 	settings.Currency, settings.RateMinorPerGB = currency, *rate
 	var err error

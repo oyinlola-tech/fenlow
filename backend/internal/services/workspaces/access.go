@@ -15,20 +15,20 @@ import (
 func RequireMembership(ctx context.Context, q *dbgen.Queries, workspaceID, actorID uuid.UUID, manage bool) error {
 	member, err := q.GetMembership(ctx, dbgen.GetMembershipParams{WorkspaceID: workspaceID, UserID: actorID})
 	if errors.Is(err, pgx.ErrNoRows) {
-		return appErrors.Forbidden
+		return appErrors.ErrForbidden
 	}
 	if err != nil {
 		return err
 	}
 	if manage && !enums.Role(member.Role).CanManageLibrary() {
-		return appErrors.Forbidden
+		return appErrors.ErrForbidden
 	}
 	return nil
 }
 
 func LockForManagement(ctx context.Context, q *dbgen.Queries, workspaceID, actorID uuid.UUID) error {
 	if _, err := q.LockWorkspace(ctx, workspaceID); errors.Is(err, pgx.ErrNoRows) {
-		return appErrors.Forbidden
+		return appErrors.ErrForbidden
 	} else if err != nil {
 		return err
 	}

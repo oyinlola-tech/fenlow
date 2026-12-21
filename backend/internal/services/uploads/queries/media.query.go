@@ -26,14 +26,14 @@ func ListMedia(ctx context.Context, store *repositories.Store, workspaceID, acto
 
 func DownloadURL(ctx context.Context, store *repositories.Store, router *routing.Router, workspaceID, actorID, id uuid.UUID) (string, error) {
 	if router == nil {
-		return "", appErrors.Unavailable
+		return "", appErrors.ErrUnavailable
 	}
 	if err := workspaces.RequireMembership(ctx, store.Queries, workspaceID, actorID, false); err != nil {
 		return "", err
 	}
 	storage := storagedbgen.New(store.Pool)
 	if _, err := storage.GetMediaFile(ctx, storagedbgen.GetMediaFileParams{WorkspaceID: workspaceID, ID: id}); errors.Is(err, pgx.ErrNoRows) {
-		return "", appErrors.NotFound
+		return "", appErrors.ErrNotFound
 	} else if err != nil {
 		return "", err
 	}
@@ -42,7 +42,7 @@ func DownloadURL(ctx context.Context, store *repositories.Store, router *routing
 		return "", err
 	}
 	if reservation.Status != "completed" {
-		return "", appErrors.Conflict
+		return "", appErrors.ErrConflict
 	}
 	client, err := router.For(enums.StorageProvider(reservation.Provider), reservation.Bucket)
 	if err != nil {

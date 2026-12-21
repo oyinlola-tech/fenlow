@@ -122,6 +122,6 @@ func sendBrowserPush(ctx context.Context, store *repositories.Store, config conf
 	if err != nil {
 		return false
 	}
-	defer response.Body.Close()
+	defer func() { _ = response.Body.Close() }()
 	return response.StatusCode >= 200 && response.StatusCode < 300
 }

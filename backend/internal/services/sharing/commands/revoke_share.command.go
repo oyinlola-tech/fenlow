@@ -23,7 +23,7 @@ func RevokeShare(ctx context.Context, store *repositories.Store, workspaceID, ac
 			return err
 		}
 		if count == 0 {
-			return appErrors.NotFound
+			return appErrors.ErrNotFound
 		}
 		return q.AddAuditLog(ctx, dbgen.AddAuditLogParams{WorkspaceID: workspaceID, ActorID: actorID, Action: "share.revoked"})
 	})

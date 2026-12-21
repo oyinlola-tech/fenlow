@@ -26,7 +26,7 @@ func (c *StaffController) BillingPrices(w http.ResponseWriter, r *http.Request) 
 	}
 	actor, err := uuid.Parse(principal.ID)
 	if err != nil {
-		fail(w, appErrors.Forbidden)
+		fail(w, appErrors.ErrForbidden)
 		return
 	}
 	var input struct {

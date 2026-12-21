@@ -13,14 +13,14 @@ import (
 
 func markSensitiveSession(ctx context.Context, tx pgx.Tx, id uuid.UUID, token string) error {
 	if token == "" {
-		return appErrors.Unauthenticated
+		return appErrors.ErrUnauthenticated
 	}
 	tag, err := tx.Exec(ctx, "UPDATE sessions SET sensitive_verified_at=now() WHERE token_hash=$1 AND user_id=$2 AND expires_at>now()", lib.TokenHash(token), id)
 	if err != nil {
 		return err
 	}
 	if tag.RowsAffected() != 1 {
-		return appErrors.Unauthenticated
+		return appErrors.ErrUnauthenticated
 	}
 	return nil
 }
@@ -35,7 +35,7 @@ func (a *Auth) VerifySensitiveSession(ctx context.Context, id uuid.UUID, token, 
 			return err
 		}
 		if passkey {
-			return appErrors.PasskeyRequired
+			return appErrors.ErrPasskeyRequired
 		}
 		if err := a.verifyCustomerMFA(ctx, tx, id, code); err != nil {
 			return err

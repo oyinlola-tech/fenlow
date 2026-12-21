@@ -23,7 +23,7 @@ func TestTemporaryChallengeCooldown(t *testing.T) {
 		t.Fatal(err)
 	}
 	cache := redis.NewClient(options)
-	defer cache.Close()
+	defer func() { _ = cache.Close() }()
 	ctx := context.Background()
 	remote := "192.0.2.243:4000"
 	failures, cooldown := signupKeys(remote)
@@ -41,7 +41,7 @@ func TestTemporaryChallengeCooldown(t *testing.T) {
 	if err := v.ChallengeFailure(ctx, remote); err != nil {
 		t.Fatal(err)
 	}
-	if err := v.CheckCooldown(ctx, "192.0.2.243:5000"); !errors.Is(err, appErrors.LimitReached) {
+	if err := v.CheckCooldown(ctx, "192.0.2.243:5000"); !errors.Is(err, appErrors.ErrLimitReached) {
 		t.Fatalf("expected cooldown: %v", err)
 	}
 	if err := v.CheckCooldown(ctx, "192.0.2.244:4000"); err != nil {

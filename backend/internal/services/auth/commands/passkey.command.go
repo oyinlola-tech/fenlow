@@ -37,7 +37,7 @@ func (a *Auth) BeginPasskeyRegistration(ctx context.Context, id uuid.UUID, passw
 			return err
 		}
 		if len(u.credentials) != 0 {
-			return appErrors.Conflict
+			return appErrors.ErrConflict
 		}
 		creation, session, err := rp.BeginRegistration(u, webauthn.WithResidentKeyRequirement(protocol.ResidentKeyRequirementRequired))
 		if err != nil {
@@ -60,7 +60,7 @@ func (a *Auth) BeginPasskeyLogin(ctx context.Context, email, password, code stri
 	err = a.Store.Transaction(ctx, func(q *dbgen.Queries, tx pgx.Tx) error {
 		user, err := q.GetUserByEmail(ctx, strings.ToLower(strings.TrimSpace(email)))
 		if err != nil || !user.VerifiedAt.Valid {
-			return appErrors.Unauthenticated
+			return appErrors.ErrUnauthenticated
 		}
 		if _, err := a.lockCustomer(ctx, q, tx, user.ID, password); err != nil {
 			return err
@@ -76,7 +76,7 @@ func (a *Auth) BeginPasskeyLogin(ctx context.Context, email, password, code stri
 		}
 		u, err := loadPasskeyUser(ctx, tx, user.ID)
 		if err != nil || len(u.credentials) == 0 {
-			return appErrors.Unauthenticated
+			return appErrors.ErrUnauthenticated
 		}
 		assertion, session, err := rp.BeginLogin(u, webauthn.WithUserVerification(protocol.VerificationRequired))
 		if err != nil {
@@ -96,7 +96,7 @@ func (a *Auth) FinishPasskeyRegistration(ctx context.Context, actor uuid.UUID, t
 	}
 	id, session, err := a.consumePasskeyChallenge(ctx, token, "register")
 	if err != nil || id != actor {
-		return appErrors.Invalid
+		return appErrors.ErrInvalid
 	}
 	return a.Store.Transaction(ctx, func(_ *dbgen.Queries, tx pgx.Tx) error {
 		if _, err := tx.Exec(ctx, "SELECT id FROM users WHERE id=$1 FOR UPDATE", id); err != nil {
@@ -107,14 +107,14 @@ func (a *Auth) FinishPasskeyRegistration(ctx context.Context, actor uuid.UUID, t
 			return err
 		}
 		if len(u.credentials) != 0 {
-			return appErrors.Conflict
+			return appErrors.ErrConflict
 		}
 		credential, err := rp.FinishRegistration(u, session, request)
 		if err != nil {
-			return appErrors.Invalid
+			return appErrors.ErrInvalid
 		}
 		if !credential.Flags.UserVerified {
-			return appErrors.Invalid
+			return appErrors.ErrInvalid
 		}
 		if err := savePasskey(ctx, tx, id, credential); err != nil {
 			return err
@@ -146,7 +146,7 @@ func (a *Auth) FinishPasskeyLogin(ctx context.Context, token string, request *ht
 		}
 		credential, err := rp.FinishLogin(u, session, request)
 		if err != nil || !credential.Flags.UserVerified {
-			return appErrors.Unauthenticated
+			return appErrors.ErrUnauthenticated
 		}
 		raw, err := json.Marshal(credential)
 		if err != nil {
@@ -154,7 +154,7 @@ func (a *Auth) FinishPasskeyLogin(ctx context.Context, token string, request *ht
 		}
 		tag, err := tx.Exec(ctx, "UPDATE customer_passkeys SET credential=$3,flags=$4 WHERE user_id=$1 AND credential_id=$2", id, credential.ID, raw, int(credential.Flags.ProtocolValue()))
 		if err != nil || tag.RowsAffected() != 1 {
-			return appErrors.Unauthenticated
+			return appErrors.ErrUnauthenticated
 		}
 		value, hash, err := lib.NewToken()
 		if err != nil {

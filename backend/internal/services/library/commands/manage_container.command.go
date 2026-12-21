@@ -18,7 +18,7 @@ import (
 func RenameContainer(ctx context.Context, store *repositories.Store, workspaceID, actorID, id uuid.UUID, kind enums.LibraryKind, name string) (librarydbgen.LibraryContainer, error) {
 	var result librarydbgen.LibraryContainer
 	if !kind.Valid() {
-		return result, appErrors.Invalid
+		return result, appErrors.ErrInvalid
 	}
 	name, err := validators.Name(name)
 	if err != nil {
@@ -42,7 +42,7 @@ func RenameContainer(ctx context.Context, store *repositories.Store, workspaceID
 
 func DeleteContainer(ctx context.Context, store *repositories.Store, workspaceID, actorID, id uuid.UUID, kind enums.LibraryKind) error {
 	if !kind.Valid() {
-		return appErrors.Invalid
+		return appErrors.ErrInvalid
 	}
 	return store.Transaction(ctx, func(q *dbgen.Queries, tx pgx.Tx) error {
 		if err := workspaces.LockForManagement(ctx, q, workspaceID, actorID); err != nil {
@@ -55,7 +55,7 @@ func DeleteContainer(ctx context.Context, store *repositories.Store, workspaceID
 			return err
 		}
 		if count == 0 {
-			return appErrors.NotFound
+			return appErrors.ErrNotFound
 		}
 		return q.AddAuditLog(ctx, dbgen.AddAuditLogParams{WorkspaceID: workspaceID, ActorID: actorID, Action: "library.container_deleted"})
 	})

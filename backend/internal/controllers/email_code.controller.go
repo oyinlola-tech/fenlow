@@ -9,7 +9,7 @@ import (
 
 func (c *AuthController) VerifyEmailCode(w http.ResponseWriter, r *http.Request) {
 	if c.Signup == nil {
-		fail(w, appErrors.Unavailable)
+		fail(w, appErrors.ErrUnavailable)
 		return
 	}
 	if err := c.Signup.CheckVerificationCooldown(r.Context(), r.RemoteAddr); err != nil {
@@ -25,7 +25,7 @@ func (c *AuthController) VerifyEmailCode(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	if err := c.Auth.VerifyEmailCode(r.Context(), input.Email, input.Code); err != nil {
-		if errors.Is(err, appErrors.Invalid) {
+		if errors.Is(err, appErrors.ErrInvalid) {
 			_ = c.Signup.VerificationFailure(r.Context(), r.RemoteAddr)
 			_ = c.Signup.Record(r.Context(), "email_verification_failed")
 		}

@@ -84,13 +84,13 @@ func TestSupportAccessExpiresAndIsRevoked(t *testing.T) {
 	if _, err := commands.ReadSupport(ctx, service, user.ID, sessionID); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := commands.ReadSupport(ctx, service, uuid.New(), sessionID); !errors.Is(err, appErrors.Forbidden) {
+	if _, err := commands.ReadSupport(ctx, service, uuid.New(), sessionID); !errors.Is(err, appErrors.ErrForbidden) {
 		t.Fatalf("unexpected cross-operator access: %v", err)
 	}
 	if err := commands.EndSupport(ctx, service, user.ID, sessionID); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := commands.ReadSupport(ctx, service, user.ID, sessionID); !errors.Is(err, appErrors.NotFound) {
+	if _, err := commands.ReadSupport(ctx, service, user.ID, sessionID); !errors.Is(err, appErrors.ErrNotFound) {
 		t.Fatalf("revoked support access accepted: %v", err)
 	}
 }

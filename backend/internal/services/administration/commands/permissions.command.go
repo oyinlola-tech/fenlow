@@ -18,7 +18,7 @@ import (
 func SetPermissions(ctx context.Context, service *administration.Service, actor, target uuid.UUID,
 	permissions []string, proof Proof) error {
 	if actor == target {
-		return appErrors.Forbidden
+		return appErrors.ErrForbidden
 	}
 	return service.Store.Transaction(ctx, func(q *admindbgen.Queries, users *dbgen.Queries, tx pgx.Tx) error {
 		if err := q.LockStaffAdministration(ctx); err != nil {
@@ -29,17 +29,17 @@ func SetPermissions(ctx context.Context, service *administration.Service, actor,
 			return err
 		}
 		if principal.Role != string(enums.SuperAdmin) {
-			return appErrors.Forbidden
+			return appErrors.ErrForbidden
 		}
 		account, err := q.GetStaffByIDForUpdate(ctx, target)
 		if errors.Is(err, pgx.ErrNoRows) {
-			return appErrors.NotFound
+			return appErrors.ErrNotFound
 		}
 		if err != nil {
 			return err
 		}
 		if account.Role == string(enums.SuperAdmin) {
-			return appErrors.Forbidden
+			return appErrors.ErrForbidden
 		}
 		if err := validatePermissions(ctx, q, permissions); err != nil {
 			return err

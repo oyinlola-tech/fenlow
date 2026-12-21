@@ -18,7 +18,7 @@ import (
 func CreateCheckout(ctx context.Context, service *billing.Service, workspaceID, actorID uuid.UUID, purpose, country, session string) (payments.Checkout, error) {
 	var result payments.Checkout
 	if service == nil || service.Provider == nil {
-		return result, appErrors.Unavailable
+		return result, appErrors.ErrUnavailable
 	}
 	currency, err := billing.CurrencyForCountry(country)
 	if err != nil {
@@ -27,19 +27,19 @@ func CreateCheckout(ctx context.Context, service *billing.Service, workspaceID, 
 	settings := service.Settings
 	var amount, maxBytes, rate, cap int64
 	if purpose != "fixed" && purpose != "topup" {
-		return result, appErrors.Invalid
+		return result, appErrors.ErrInvalid
 	}
 	intentID := uuid.New()
 	var email string
 	err = service.Store.Transaction(ctx, func(q *dbgen.Queries, tx pgx.Tx) error {
 		if _, err := q.LockWorkspace(ctx, workspaceID); errors.Is(err, pgx.ErrNoRows) {
-			return appErrors.Forbidden
+			return appErrors.ErrForbidden
 		} else if err != nil {
 			return err
 		}
 		member, err := q.GetMembership(ctx, dbgen.GetMembershipParams{WorkspaceID: workspaceID, UserID: actorID})
 		if errors.Is(err, pgx.ErrNoRows) || (err == nil && member.Role != "owner") {
-			return appErrors.Forbidden
+			return appErrors.ErrForbidden
 		}
 		if err != nil {
 			return err
@@ -56,7 +56,7 @@ func CreateCheckout(ctx context.Context, service *billing.Service, workspaceID, 
 			return err
 		}
 		if savedCurrency != currency {
-			return appErrors.Conflict
+			return appErrors.ErrConflict
 		}
 		settings, err = billing.Price(ctx, tx, settings, currency)
 		if err != nil {
@@ -78,7 +78,7 @@ func CreateCheckout(ctx context.Context, service *billing.Service, workspaceID, 
 				expected = "fixed"
 			}
 			if account.Mode != expected || account.Currency != currency {
-				return appErrors.Conflict
+				return appErrors.ErrConflict
 			}
 			maxBytes, rate, cap = account.MaxBytes, account.RateMinorPerGb, account.MonthlyCapMinor
 			if purpose == "fixed" {
@@ -106,7 +106,7 @@ func CreateCheckout(ctx context.Context, service *billing.Service, workspaceID, 
 		AmountMinor: amount, SuccessURL: service.SuccessURL,
 	})
 	if err != nil {
-		return payments.Checkout{}, appErrors.Unavailable
+		return payments.Checkout{}, appErrors.ErrUnavailable
 	}
 	if err := billingdbgen.New(service.Store.Pool).SetCheckoutID(ctx, billingdbgen.SetCheckoutIDParams{ID: intentID, ProviderCheckoutID: result.ID}); err != nil {
 		return payments.Checkout{}, err

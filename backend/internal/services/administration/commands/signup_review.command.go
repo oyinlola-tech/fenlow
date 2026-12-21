@@ -27,7 +27,7 @@ func ReviewSignup(ctx context.Context, service *administration.Service, actor, u
 			return err
 		}
 		if !exists {
-			return appErrors.NotFound
+			return appErrors.ErrNotFound
 		}
 		if excluded {
 			var awarded bool
@@ -35,7 +35,7 @@ func ReviewSignup(ctx context.Context, service *administration.Service, actor, u
 				return err
 			}
 			if awarded {
-				return appErrors.Conflict
+				return appErrors.ErrConflict
 			}
 		}
 		if _, err := tx.Exec(ctx, `INSERT INTO signup_eligibility_reviews(user_id,excluded,reviewed_by,reason)

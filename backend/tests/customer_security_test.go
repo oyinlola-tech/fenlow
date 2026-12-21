@@ -57,7 +57,7 @@ func TestCustomerAuthenticatorRequiresFreshCode(t *testing.T) {
 	if err := service.ConfirmCustomerMFA(ctx, user.ID, customerCode(secret, time.Now().Add(-30*time.Second))); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := service.Login(ctx, user.Email, "long-password-123"); !errors.Is(err, appErrors.MFARequired) {
+	if _, err := service.Login(ctx, user.Email, "long-password-123"); !errors.Is(err, appErrors.ErrMFARequired) {
 		t.Fatalf("expected MFA challenge, got %v", err)
 	}
 	code := customerCode(secret, time.Now())

@@ -15,7 +15,7 @@ import (
 func (c *WorkspaceController) ListConversations(w http.ResponseWriter, r *http.Request) {
 	workspace, err := uuid.Parse(chi.URLParam(r, "id"))
 	if err != nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return
 	}
 	rows, err := queries.ListConversations(r.Context(), c.Store, workspace, middleware.UserID(r.Context()))
@@ -29,7 +29,7 @@ func (c *WorkspaceController) ListConversations(w http.ResponseWriter, r *http.R
 func (c *WorkspaceController) CreateConversation(w http.ResponseWriter, r *http.Request) {
 	workspace, err := uuid.Parse(chi.URLParam(r, "id"))
 	if err != nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return
 	}
 	var input struct {
@@ -53,7 +53,7 @@ func (c *WorkspaceController) ChangeParticipant(w http.ResponseWriter, r *http.R
 	conversation, e2 := uuid.Parse(chi.URLParam(r, "conversation"))
 	target, e3 := uuid.Parse(chi.URLParam(r, "member"))
 	if e1 != nil || e2 != nil || e3 != nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return
 	}
 	err := commands.ChangeParticipant(r.Context(), c.Store, workspace, conversation, middleware.UserID(r.Context()), target, r.Method == http.MethodPut)

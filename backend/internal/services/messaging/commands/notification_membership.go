@@ -16,7 +16,7 @@ func repositoriesConversationMember(ctx context.Context, tx pgx.Tx, workspace, c
 		WorkspaceID: workspace, ConversationID: conversation, UserID: actor,
 	})
 	if errors.Is(err, pgx.ErrNoRows) {
-		return false, appErrors.Forbidden
+		return false, appErrors.ErrForbidden
 	}
 	return err == nil, err
 }

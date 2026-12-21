@@ -29,7 +29,7 @@ func (a *Auth) emailCodeHash(id uuid.UUID, code string) []byte {
 
 func (a *Auth) addEmailCode(ctx context.Context, tx pgx.Tx, user uuid.UUID, tokenHash []byte) (string, error) {
 	if len(a.Store.MessageKey) != 32 {
-		return "", appErrors.Unavailable
+		return "", appErrors.ErrUnavailable
 	}
 	number, err := rand.Int(rand.Reader, big.NewInt(1000000))
 	if err != nil {
@@ -43,11 +43,11 @@ func (a *Auth) addEmailCode(ctx context.Context, tx pgx.Tx, user uuid.UUID, toke
 func (a *Auth) VerifyEmailCode(ctx context.Context, email, code string) error {
 	email, err := validators.Email(email)
 	if err != nil || len(code) != 6 || len(a.Store.MessageKey) != 32 {
-		return appErrors.Invalid
+		return appErrors.ErrInvalid
 	}
 	for _, digit := range code {
 		if digit < '0' || digit > '9' {
-			return appErrors.Invalid
+			return appErrors.ErrInvalid
 		}
 	}
 	valid := false
@@ -92,7 +92,7 @@ func (a *Auth) VerifyEmailCode(ctx context.Context, email, code string) error {
 		return err
 	}
 	if !valid {
-		return appErrors.Invalid
+		return appErrors.ErrInvalid
 	}
 	return nil
 }

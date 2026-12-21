@@ -15,7 +15,7 @@ import (
 func (c *WorkspaceController) Activity(w http.ResponseWriter, r *http.Request, client bool) {
 	id, err := uuid.Parse(chi.URLParam(r, "id"))
 	if err != nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return
 	}
 	params := r.URL.Query()
@@ -41,7 +41,7 @@ func (c *WorkspaceController) ClientAccess(w http.ResponseWriter, r *http.Reques
 func (c *WorkspaceController) ActivityExport(w http.ResponseWriter, r *http.Request) {
 	id, err := uuid.Parse(chi.URLParam(r, "id"))
 	if err != nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return
 	}
 	if err := activitycommands.RecordExport(r.Context(), c.Store, id, middleware.UserID(r.Context())); err != nil {

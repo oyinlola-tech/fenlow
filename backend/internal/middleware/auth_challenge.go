@@ -73,7 +73,7 @@ func AuthChallenge(verifier ChallengeVerifier, config configs.RequestSecurity, c
 					meta.Challenge, meta.Decision = "failed", "challenge_denied"
 					_ = verifier.Record(r.Context(), "challenge_failed")
 					status := http.StatusForbidden
-					if errors.Is(err, appErrors.Unavailable) {
+					if errors.Is(err, appErrors.ErrUnavailable) {
 						status = http.StatusServiceUnavailable
 						meta.Challenge = "unavailable"
 					}

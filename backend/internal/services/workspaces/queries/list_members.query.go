@@ -15,7 +15,7 @@ import (
 func ListMembers(ctx context.Context, store *repositories.Store, workspaceID, actorID uuid.UUID) ([]dbgen.ListMembersRow, error) {
 	_, err := store.Queries.GetMembership(ctx, dbgen.GetMembershipParams{WorkspaceID: workspaceID, UserID: actorID})
 	if errors.Is(err, pgx.ErrNoRows) {
-		return nil, appErrors.Forbidden
+		return nil, appErrors.ErrForbidden
 	}
 	if err != nil {
 		return nil, err

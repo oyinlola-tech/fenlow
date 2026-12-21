@@ -38,7 +38,7 @@ func (c *WorkspaceController) ArchiveStatus(w http.ResponseWriter, r *http.Reque
 	}
 	id, err := uuid.Parse(chi.URLParam(r, "archive"))
 	if err != nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return
 	}
 	result, err := queries.GetArchive(r.Context(), c.Store, c.Storage, workspace, middleware.UserID(r.Context()), id)

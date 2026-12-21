@@ -26,15 +26,15 @@ func ValidateEmail(value string, policy configs.SignupPolicy) error {
 	}
 	_, domain, ok := strings.Cut(email, "@")
 	if !ok || !strings.Contains(domain, ".") {
-		return appErrors.Invalid
+		return appErrors.ErrInvalid
 	}
 	for _, label := range strings.Split(domain, ".") {
 		if label == "" || len(label) > 63 || strings.HasPrefix(label, "-") || strings.HasSuffix(label, "-") {
-			return appErrors.Invalid
+			return appErrors.ErrInvalid
 		}
 		for _, r := range label {
 			if !unicode.IsLetter(r) && !unicode.IsNumber(r) && r != '-' {
-				return appErrors.Invalid
+				return appErrors.ErrInvalid
 			}
 		}
 	}

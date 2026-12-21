@@ -21,7 +21,7 @@ func requestReservation(ctx context.Context, q *sharingdbgen.Queries, token stri
 		return request, err
 	}
 	if _, err := q.GetRequestReservation(ctx, sharingdbgen.GetRequestReservationParams{RequestID: request.ID, ReservationID: id}); errors.Is(err, pgx.ErrNoRows) {
-		return request, appErrors.NotFound
+		return request, appErrors.ErrNotFound
 	} else if err != nil {
 		return request, err
 	}
@@ -47,7 +47,7 @@ func CompleteGuestUpload(ctx context.Context, store *repositories.Store, router 
 			return err
 		}
 		if current.ID != request.ID {
-			return appErrors.Forbidden
+			return appErrors.ErrForbidden
 		}
 		return workspaces.RequireMembership(ctx, dbgen.New(tx), current.WorkspaceID, current.CreatedBy, true)
 	})

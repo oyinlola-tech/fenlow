@@ -32,7 +32,7 @@ func TestNativeAttestationReplay(t *testing.T) {
 		t.Fatal(err)
 	}
 	cache := redis.NewClient(options)
-	defer cache.Close()
+	defer func() { _ = cache.Close() }()
 	public, private, err := ed25519.GenerateKey(rand.Reader)
 	if err != nil {
 		t.Fatal(err)

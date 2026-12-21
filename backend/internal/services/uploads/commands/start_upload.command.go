@@ -47,10 +47,10 @@ func validUpload(input UploadInput) bool {
 
 func StartUpload(ctx context.Context, store *repositories.Store, router *routing.Router, workspaceID, actorID uuid.UUID, input UploadInput) (UploadPlan, error) {
 	if router == nil {
-		return UploadPlan{}, appErrors.Unavailable
+		return UploadPlan{}, appErrors.ErrUnavailable
 	}
 	if !validUpload(input) {
-		return UploadPlan{}, appErrors.Invalid
+		return UploadPlan{}, appErrors.ErrInvalid
 	}
 	provider, client := router.Primary()
 	reservation, err := storage.ReserveStorage(ctx, store, workspaceID, actorID, storage.Placement{Provider: provider, Bucket: client.Bucket()}, input.SizeBytes, input.Checksum)

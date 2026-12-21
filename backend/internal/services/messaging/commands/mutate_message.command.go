@@ -21,7 +21,7 @@ import (
 func MutateMessage(ctx context.Context, store *repositories.Store, workspace, conversation, actor, message uuid.UUID, body string, deleted bool) error {
 	body = strings.TrimSpace(body)
 	if message == uuid.Nil || (!deleted && (!utf8.ValidString(body) || utf8.RuneCountInString(body) < 1 || utf8.RuneCountInString(body) > 4000 || strings.ContainsRune(body, 0))) {
-		return appErrors.Invalid
+		return appErrors.ErrInvalid
 	}
 	if deleted {
 		body = ""
@@ -32,7 +32,7 @@ func MutateMessage(ctx context.Context, store *repositories.Store, workspace, co
 	}
 	return store.Transaction(ctx, func(q *dbgen.Queries, tx pgx.Tx) error {
 		if _, err := q.LockWorkspace(ctx, workspace); errors.Is(err, pgx.ErrNoRows) {
-			return appErrors.Forbidden
+			return appErrors.ErrForbidden
 		} else if err != nil {
 			return err
 		}
@@ -43,7 +43,7 @@ func MutateMessage(ctx context.Context, store *repositories.Store, workspace, co
 		if _, err := b.GetConversationMembership(ctx, messagingdbgen.GetConversationMembershipParams{
 			WorkspaceID: workspace, ConversationID: conversation, UserID: actor,
 		}); errors.Is(err, pgx.ErrNoRows) {
-			return appErrors.Forbidden
+			return appErrors.ErrForbidden
 		} else if err != nil {
 			return err
 		}
@@ -52,7 +52,7 @@ func MutateMessage(ctx context.Context, store *repositories.Store, workspace, co
 			return err
 		}
 		if !updated {
-			return appErrors.NotFound
+			return appErrors.ErrNotFound
 		}
 		event := "message.edited"
 		if deleted {

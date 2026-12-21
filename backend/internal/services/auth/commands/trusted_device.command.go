@@ -32,7 +32,7 @@ func (a *Auth) verifyLoginDevice(ctx context.Context, tx pgx.Tx, id uuid.UUID, c
 			}
 		}
 		if !trusted {
-			return appErrors.PasskeyRequired
+			return appErrors.ErrPasskeyRequired
 		}
 	}
 	return nil
@@ -49,14 +49,14 @@ func issueTrustedDevice(ctx context.Context, tx pgx.Tx, id uuid.UUID) (string, e
 
 func consumeCustomerProof(ctx context.Context, tx pgx.Tx, id uuid.UUID, proof string) error {
 	if proof == "" || len(proof) > 256 {
-		return appErrors.PasskeyRequired
+		return appErrors.ErrPasskeyRequired
 	}
 	tag, err := tx.Exec(ctx, "DELETE FROM customer_security_proofs WHERE token_hash=$1 AND user_id=$2 AND expires_at>now()", lib.TokenHash(proof), id)
 	if err != nil {
 		return err
 	}
 	if tag.RowsAffected() != 1 {
-		return appErrors.Unauthenticated
+		return appErrors.ErrUnauthenticated
 	}
 	return nil
 }

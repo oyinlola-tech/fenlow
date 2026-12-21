@@ -18,7 +18,7 @@ import (
 
 func (a *Auth) lockCustomer(ctx context.Context, q *dbgen.Queries, tx pgx.Tx, id uuid.UUID, password string) (dbgen.User, error) {
 	if len(password) > 128 {
-		return dbgen.User{}, appErrors.Unauthenticated
+		return dbgen.User{}, appErrors.ErrUnauthenticated
 	}
 	if _, err := tx.Exec(ctx, "SELECT id FROM users WHERE id=$1 FOR UPDATE", id); err != nil {
 		return dbgen.User{}, err
@@ -28,14 +28,14 @@ func (a *Auth) lockCustomer(ctx context.Context, q *dbgen.Queries, tx pgx.Tx, id
 		return dbgen.User{}, err
 	}
 	if !lib.CheckPassword(password, user.PasswordHash) {
-		return dbgen.User{}, appErrors.Unauthenticated
+		return dbgen.User{}, appErrors.ErrUnauthenticated
 	}
 	return user, nil
 }
 
 func (a *Auth) BeginCustomerMFA(ctx context.Context, id uuid.UUID, password string, proofs ...string) (string, error) {
 	if len(a.Store.MessageKey) != 32 {
-		return "", appErrors.Unavailable
+		return "", appErrors.ErrUnavailable
 	}
 	var uri string
 	err := a.Store.Transaction(ctx, func(q *dbgen.Queries, tx pgx.Tx) error {
@@ -49,7 +49,7 @@ func (a *Auth) BeginCustomerMFA(ctx context.Context, id uuid.UUID, password stri
 		}
 		if passkey {
 			if len(proofs) == 0 {
-				return appErrors.PasskeyRequired
+				return appErrors.ErrPasskeyRequired
 			}
 			if err := consumeCustomerProof(ctx, tx, id, proofs[0]); err != nil {
 				return err
@@ -61,7 +61,7 @@ func (a *Auth) BeginCustomerMFA(ctx context.Context, id uuid.UUID, password stri
 			return err
 		}
 		if enabled {
-			return appErrors.Conflict
+			return appErrors.ErrConflict
 		}
 		secret, err := lib.NewMFASecret()
 		if err != nil {
@@ -88,14 +88,14 @@ func (a *Auth) BeginCustomerMFA(ctx context.Context, id uuid.UUID, password stri
 
 func (a *Auth) ConfirmCustomerMFA(ctx context.Context, id uuid.UUID, code string) error {
 	if len(a.Store.MessageKey) != 32 {
-		return appErrors.Unavailable
+		return appErrors.ErrUnavailable
 	}
 	return a.Store.Transaction(ctx, func(_ *dbgen.Queries, tx pgx.Tx) error {
 		var ciphertext []byte
 		err := tx.QueryRow(ctx, `SELECT secret_ciphertext FROM customer_totp
 			WHERE user_id=$1 AND NOT confirmed AND enrollment_expires_at>now() FOR UPDATE`, id).Scan(&ciphertext)
 		if errors.Is(err, pgx.ErrNoRows) {
-			return appErrors.Invalid
+			return appErrors.ErrInvalid
 		}
 		if err != nil {
 			return err
@@ -106,7 +106,7 @@ func (a *Auth) ConfirmCustomerMFA(ctx context.Context, id uuid.UUID, code string
 		}
 		counter, valid := lib.VerifyMFA(secret, code, -1, time.Now())
 		if !valid {
-			return appErrors.Invalid
+			return appErrors.ErrInvalid
 		}
 		if _, err := tx.Exec(ctx, "UPDATE customer_totp SET confirmed=true,last_counter=$2 WHERE user_id=$1", id, counter); err != nil {
 			return err
@@ -128,7 +128,7 @@ func (a *Auth) verifyCustomerMFA(ctx context.Context, tx pgx.Tx, id uuid.UUID, c
 			return err
 		}
 		if hasPasskey {
-			return appErrors.MFARequired
+			return appErrors.ErrMFARequired
 		}
 		return nil
 	}
@@ -136,10 +136,10 @@ func (a *Auth) verifyCustomerMFA(ctx context.Context, tx pgx.Tx, id uuid.UUID, c
 		return err
 	}
 	if len(a.Store.MessageKey) != 32 {
-		return appErrors.Unavailable
+		return appErrors.ErrUnavailable
 	}
 	if code == "" {
-		return appErrors.MFARequired
+		return appErrors.ErrMFARequired
 	}
 	secret, err := lib.Open(lib.CustomerAuthenticatorKey(a.Store.MessageKey), ciphertext)
 	if err != nil {
@@ -147,7 +147,7 @@ func (a *Auth) verifyCustomerMFA(ctx context.Context, tx pgx.Tx, id uuid.UUID, c
 	}
 	counter, valid := lib.VerifyMFA(secret, code, last, time.Now())
 	if !valid {
-		return appErrors.Unauthenticated
+		return appErrors.ErrUnauthenticated
 	}
 	_, err = tx.Exec(ctx, "UPDATE customer_totp SET last_counter=$2 WHERE user_id=$1", id, counter)
 	return err
@@ -161,12 +161,12 @@ func (a *Auth) DisableCustomerMFA(ctx context.Context, id uuid.UUID, password, c
 		var enabled bool
 		if err := tx.QueryRow(ctx, "SELECT confirmed FROM customer_totp WHERE user_id=$1 FOR UPDATE", id).Scan(&enabled); err != nil {
 			if errors.Is(err, pgx.ErrNoRows) {
-				return appErrors.Invalid
+				return appErrors.ErrInvalid
 			}
 			return err
 		}
 		if !enabled {
-			return appErrors.Invalid
+			return appErrors.ErrInvalid
 		}
 		var passkey bool
 		if err := tx.QueryRow(ctx, "SELECT EXISTS(SELECT 1 FROM customer_passkeys WHERE user_id=$1)", id).Scan(&passkey); err != nil {
@@ -206,7 +206,7 @@ func (a *Auth) ChangeCustomerPassword(ctx context.Context, id uuid.UUID, passwor
 			return err
 		}
 		if passkey && proof == "" {
-			return appErrors.PasskeyRequired
+			return appErrors.ErrPasskeyRequired
 		}
 		if proof != "" {
 			if err := consumeCustomerProof(ctx, tx, id, proof); err != nil {

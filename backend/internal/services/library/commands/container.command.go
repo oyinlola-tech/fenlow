@@ -20,7 +20,7 @@ import (
 func CreateContainer(ctx context.Context, store *repositories.Store, workspaceID, actorID uuid.UUID, kind enums.LibraryKind, name string) (librarydbgen.LibraryContainer, error) {
 	var result librarydbgen.LibraryContainer
 	if !kind.Valid() {
-		return result, appErrors.Invalid
+		return result, appErrors.ErrInvalid
 	}
 	name, err := validators.Name(name)
 	if err != nil {
@@ -44,11 +44,11 @@ func CreateContainer(ctx context.Context, store *repositories.Store, workspaceID
 
 func containerError(err error) error {
 	if errors.Is(err, pgx.ErrNoRows) {
-		return appErrors.NotFound
+		return appErrors.ErrNotFound
 	}
 	var pgErr *pgconn.PgError
 	if errors.As(err, &pgErr) && pgErr.Code == "23505" {
-		return appErrors.Conflict
+		return appErrors.ErrConflict
 	}
 	return err
 }

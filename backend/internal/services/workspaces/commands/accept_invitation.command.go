@@ -19,7 +19,7 @@ func AcceptInvitation(ctx context.Context, store *repositories.Store, userID uui
 	return store.Transaction(ctx, func(q *dbgen.Queries, tx pgx.Tx) error {
 		invitation, err := q.GetInvitationForUpdate(ctx, lib.TokenHash(token))
 		if errors.Is(err, pgx.ErrNoRows) {
-			return appErrors.Invalid
+			return appErrors.ErrInvalid
 		}
 		if err != nil {
 			return err
@@ -29,7 +29,7 @@ func AcceptInvitation(ctx context.Context, store *repositories.Store, userID uui
 			return err
 		}
 		if !user.VerifiedAt.Valid || user.Email != invitation.Email {
-			return appErrors.Forbidden
+			return appErrors.ErrForbidden
 		}
 		workspace, err := q.LockWorkspace(ctx, invitation.WorkspaceID)
 		if err != nil {
@@ -43,10 +43,10 @@ func AcceptInvitation(ctx context.Context, store *repositories.Store, userID uui
 			return err
 		}
 		if count >= constants.TrialMembers {
-			return appErrors.LimitReached
+			return appErrors.ErrLimitReached
 		}
 		if _, err := q.GetMembership(ctx, dbgen.GetMembershipParams{WorkspaceID: workspace.ID, UserID: userID}); err == nil {
-			return appErrors.Conflict
+			return appErrors.ErrConflict
 		} else if !errors.Is(err, pgx.ErrNoRows) {
 			return err
 		}

@@ -18,7 +18,7 @@ func (c *StaffController) Permissions(w http.ResponseWriter, r *http.Request) {
 	}
 	target, err := uuid.Parse(chi.URLParam(r, "id"))
 	if err != nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return
 	}
 	var input dtos.StaffPermissionsRequest

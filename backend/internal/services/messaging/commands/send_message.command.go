@@ -31,18 +31,18 @@ func SendMessageWithAttachments(ctx context.Context, store *repositories.Store, 
 	var result messagingdbgen.WorkspaceMessage
 	body = strings.TrimSpace(body)
 	if len(files) > 10 {
-		return result, appErrors.Invalid
+		return result, appErrors.ErrInvalid
 	}
 	seen := make(map[uuid.UUID]bool, len(files))
 	for _, file := range files {
 		if file == uuid.Nil || seen[file] {
-			return result, appErrors.Invalid
+			return result, appErrors.ErrInvalid
 		}
 		seen[file] = true
 	}
 	if clientID == uuid.Nil || !utf8.ValidString(body) || (len(files) == 0 && utf8.RuneCountInString(body) < 1) ||
 		utf8.RuneCountInString(body) > 4000 || strings.ContainsRune(body, 0) {
-		return result, appErrors.Invalid
+		return result, appErrors.ErrInvalid
 	}
 	sealed, err := lib.Seal(store.MessageKey, []byte(body))
 	if err != nil {
@@ -50,7 +50,7 @@ func SendMessageWithAttachments(ctx context.Context, store *repositories.Store, 
 	}
 	err = store.Transaction(ctx, func(q *dbgen.Queries, tx pgx.Tx) error {
 		if _, err := q.LockWorkspace(ctx, workspaceID); errors.Is(err, pgx.ErrNoRows) {
-			return appErrors.Forbidden
+			return appErrors.ErrForbidden
 		} else if err != nil {
 			return err
 		}
@@ -61,7 +61,7 @@ func SendMessageWithAttachments(ctx context.Context, store *repositories.Store, 
 		if _, err := b.GetConversationMembership(ctx, messagingdbgen.GetConversationMembershipParams{
 			WorkspaceID: workspaceID, ConversationID: conversationID, UserID: senderID,
 		}); errors.Is(err, pgx.ErrNoRows) {
-			return appErrors.Forbidden
+			return appErrors.ErrForbidden
 		} else if err != nil {
 			return err
 		}
@@ -70,14 +70,14 @@ func SendMessageWithAttachments(ctx context.Context, store *repositories.Store, 
 		})
 		if err == nil {
 			if existing.ConversationID != conversationID {
-				return appErrors.Conflict
+				return appErrors.ErrConflict
 			}
 			matchesFiles, err := repositories.MessageAttachmentsMatch(ctx, tx, existing.ID, files)
 			if err != nil {
 				return err
 			}
 			if !matchesFiles {
-				return appErrors.Conflict
+				return appErrors.ErrConflict
 			}
 			if len(replyTo) > 0 && replyTo[0] != uuid.Nil {
 				matches, err := repositories.MessageReplyMatches(ctx, tx, existing.ID, replyTo[0])
@@ -85,7 +85,7 @@ func SendMessageWithAttachments(ctx context.Context, store *repositories.Store, 
 					return err
 				}
 				if !matches {
-					return appErrors.Conflict
+					return appErrors.ErrConflict
 				}
 			} else {
 				matches, err := repositories.MessageHasReply(ctx, tx, existing.ID)
@@ -93,7 +93,7 @@ func SendMessageWithAttachments(ctx context.Context, store *repositories.Store, 
 					return err
 				}
 				if matches {
-					return appErrors.Conflict
+					return appErrors.ErrConflict
 				}
 			}
 			plain, err := OpenMessage(store.MessageKey, existing.Body, existing.Encrypted)
@@ -101,7 +101,7 @@ func SendMessageWithAttachments(ctx context.Context, store *repositories.Store, 
 				return err
 			}
 			if subtle.ConstantTimeCompare([]byte(plain), []byte(body)) != 1 {
-				return appErrors.Conflict
+				return appErrors.ErrConflict
 			}
 			result = existing
 			return nil
@@ -126,7 +126,7 @@ func SendMessageWithAttachments(ctx context.Context, store *repositories.Store, 
 				return err
 			}
 			if !ok {
-				return appErrors.Invalid
+				return appErrors.ErrInvalid
 			}
 			result, err = b.GetConversationMessage(ctx, messagingdbgen.GetConversationMessageParams{
 				WorkspaceID: workspaceID, ConversationID: conversationID, MessageID: result.ID,
@@ -138,7 +138,7 @@ func SendMessageWithAttachments(ctx context.Context, store *repositories.Store, 
 		if ok, err := repositories.SetMessageAttachments(ctx, tx, workspaceID, result.ID, files); err != nil {
 			return err
 		} else if !ok {
-			return appErrors.Invalid
+			return appErrors.ErrInvalid
 		}
 		if err := repositories.CreateMessageNotifications(ctx, tx, workspaceID, conversationID, result.ID, senderID); err != nil {
 			return err

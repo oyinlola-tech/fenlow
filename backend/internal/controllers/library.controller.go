@@ -18,7 +18,7 @@ func libraryScope(w http.ResponseWriter, r *http.Request) (uuid.UUID, enums.Libr
 	id, err := uuid.Parse(chi.URLParam(r, "id"))
 	kind := enums.LibraryKind(chi.URLParam(r, "kind"))
 	if err != nil || !kind.Valid() {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return uuid.Nil, "", false
 	}
 	return id, kind, true
@@ -65,7 +65,7 @@ func (c *WorkspaceController) ManageContainer(w http.ResponseWriter, r *http.Req
 	}
 	containerID, err := uuid.Parse(chi.URLParam(r, "container"))
 	if err != nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return
 	}
 	actor := middleware.UserID(r.Context())
@@ -96,7 +96,7 @@ func (c *WorkspaceController) ContainerFiles(w http.ResponseWriter, r *http.Requ
 	}
 	container, err := uuid.Parse(chi.URLParam(r, "container"))
 	if err != nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return
 	}
 	actor := middleware.UserID(r.Context())
@@ -111,7 +111,7 @@ func (c *WorkspaceController) ContainerFiles(w http.ResponseWriter, r *http.Requ
 	}
 	file, err := uuid.Parse(chi.URLParam(r, "file"))
 	if err != nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return
 	}
 	if err := commands.SetContainerFile(r.Context(), c.Store, workspace, actor, container, file, kind, r.Method == http.MethodPut); err != nil {

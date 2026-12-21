@@ -16,7 +16,7 @@ import (
 func uploadScope(w http.ResponseWriter, r *http.Request, includeFile bool) (uuid.UUID, uuid.UUID, bool) {
 	workspaceID, err := uuid.Parse(chi.URLParam(r, "id"))
 	if err != nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return uuid.Nil, uuid.Nil, false
 	}
 	if !includeFile {
@@ -24,7 +24,7 @@ func uploadScope(w http.ResponseWriter, r *http.Request, includeFile bool) (uuid
 	}
 	id, err := uuid.Parse(chi.URLParam(r, "file"))
 	if err != nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return uuid.Nil, uuid.Nil, false
 	}
 	return workspaceID, id, true

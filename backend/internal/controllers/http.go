@@ -15,11 +15,11 @@ func decode(w http.ResponseWriter, r *http.Request, value any) bool {
 	decoder := json.NewDecoder(r.Body)
 	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(value); err != nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return false
 	}
 	if err := decoder.Decode(&struct{}{}); err != io.EOF {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return false
 	}
 	return true
@@ -39,9 +39,9 @@ func fail(w http.ResponseWriter, err error) {
 		err    error
 		status int
 	}{
-		{appErrors.Invalid, 400}, {appErrors.Unauthenticated, 401}, {appErrors.Forbidden, 403},
-		{appErrors.NotFound, 404}, {appErrors.Conflict, 409}, {appErrors.LimitReached, 409},
-		{appErrors.Unavailable, 503},
+		{appErrors.ErrInvalid, 400}, {appErrors.ErrUnauthenticated, 401}, {appErrors.ErrForbidden, 403},
+		{appErrors.ErrNotFound, 404}, {appErrors.ErrConflict, 409}, {appErrors.ErrLimitReached, 409},
+		{appErrors.ErrUnavailable, 503},
 	} {
 		if errors.Is(err, entry.err) {
 			status, message = entry.status, entry.err.Error()

@@ -67,7 +67,7 @@ func (w *BillingMaintenance) recordCurrentUsage(ctx context.Context) error {
 				}
 				return billing.RecordUsage(ctx, tx, id, workspace.TrialEndsAt, used)
 			})
-			if errors.Is(err, appErrors.LimitReached) {
+			if errors.Is(err, appErrors.ErrLimitReached) {
 				slog.Warn("billing usage exceeds available balance or cap", "workspace", id)
 			} else if err != nil {
 				return err

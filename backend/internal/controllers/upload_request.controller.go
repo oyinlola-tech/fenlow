@@ -58,7 +58,7 @@ func (c *WorkspaceController) StartGuestUpload(w http.ResponseWriter, r *http.Re
 func guestUploadID(w http.ResponseWriter, r *http.Request) (uuid.UUID, bool) {
 	id, err := uuid.Parse(chi.URLParam(r, "file"))
 	if err != nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return uuid.Nil, false
 	}
 	return id, true

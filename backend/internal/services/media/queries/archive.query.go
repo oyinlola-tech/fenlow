@@ -23,14 +23,14 @@ type ArchiveStatus struct {
 
 func GetArchive(ctx context.Context, store *repositories.Store, router *routing.Router, workspaceID, actorID, archiveID uuid.UUID) (ArchiveStatus, error) {
 	if router == nil {
-		return ArchiveStatus{}, appErrors.Unavailable
+		return ArchiveStatus{}, appErrors.ErrUnavailable
 	}
 	if err := workspaces.RequireMembership(ctx, store.Queries, workspaceID, actorID, false); err != nil {
 		return ArchiveStatus{}, err
 	}
 	archive, err := storagedbgen.New(store.Pool).GetMediaArchive(ctx, storagedbgen.GetMediaArchiveParams{WorkspaceID: workspaceID, ID: archiveID})
 	if errors.Is(err, pgx.ErrNoRows) {
-		return ArchiveStatus{}, appErrors.NotFound
+		return ArchiveStatus{}, appErrors.ErrNotFound
 	}
 	if err != nil {
 		return ArchiveStatus{}, err

@@ -121,24 +121,24 @@ func TestWorkspaceIsolationAndInvitations(t *testing.T) {
 	if err != nil || session == "" {
 		t.Fatalf("login failed: %v", err)
 	}
-	if _, err := service.Login(ctx, owner.Email, "wrong"); !errors.Is(err, appErrors.Unauthenticated) {
+	if _, err := service.Login(ctx, owner.Email, "wrong"); !errors.Is(err, appErrors.ErrUnauthenticated) {
 		t.Fatalf("unexpected login: %v", err)
 	}
 	created, err := createTrialWorkspace(ctx, store, owner.ID, "Studio")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := workspaceQueries.ListMembers(ctx, store, created.ID, guest.ID); !errors.Is(err, appErrors.Forbidden) {
+	if _, err := workspaceQueries.ListMembers(ctx, store, created.ID, guest.ID); !errors.Is(err, appErrors.ErrForbidden) {
 		t.Fatalf("cross-workspace access: %v", err)
 	}
-	if err := workspace.InviteMember(ctx, store, emails, "https://example.test", created.ID, guest.ID, guest.Email, enums.Editor); !errors.Is(err, appErrors.Forbidden) {
+	if err := workspace.InviteMember(ctx, store, emails, "https://example.test", created.ID, guest.ID, guest.Email, enums.Editor); !errors.Is(err, appErrors.ErrForbidden) {
 		t.Fatalf("unauthorized invite: %v", err)
 	}
 	if err := workspace.InviteMember(ctx, store, emails, "https://example.test", created.ID, owner.ID, guest.Email, enums.Editor); err != nil {
 		t.Fatal(err)
 	}
 	token := emails.token(t)
-	if err := workspace.AcceptInvitation(ctx, store, owner.ID, token); !errors.Is(err, appErrors.Forbidden) {
+	if err := workspace.AcceptInvitation(ctx, store, owner.ID, token); !errors.Is(err, appErrors.ErrForbidden) {
 		t.Fatalf("wrong recipient: %v", err)
 	}
 	if err := workspace.AcceptInvitation(ctx, store, guest.ID, token); err != nil {
@@ -151,16 +151,16 @@ func TestWorkspaceIsolationAndInvitations(t *testing.T) {
 	if err != nil || len(members) != 2 {
 		t.Fatalf("members: %v %v", members, err)
 	}
-	if err := workspace.ManageMember(ctx, store, created.ID, guest.ID, owner.ID, nil); !errors.Is(err, appErrors.Forbidden) {
+	if err := workspace.ManageMember(ctx, store, created.ID, guest.ID, owner.ID, nil); !errors.Is(err, appErrors.ErrForbidden) {
 		t.Fatalf("editor removed owner: %v", err)
 	}
-	if err := workspace.ManageMember(ctx, store, created.ID, owner.ID, owner.ID, nil); !errors.Is(err, appErrors.Forbidden) {
+	if err := workspace.ManageMember(ctx, store, created.ID, owner.ID, owner.ID, nil); !errors.Is(err, appErrors.ErrForbidden) {
 		t.Fatalf("owner removed: %v", err)
 	}
 	if err := workspace.ManageMember(ctx, store, created.ID, owner.ID, guest.ID, nil); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := workspaceQueries.ListMembers(ctx, store, created.ID, guest.ID); !errors.Is(err, appErrors.Forbidden) {
+	if _, err := workspaceQueries.ListMembers(ctx, store, created.ID, guest.ID); !errors.Is(err, appErrors.ErrForbidden) {
 		t.Fatalf("removed member still authorized: %v", err)
 	}
 	if err := service.Logout(ctx, session); err != nil {

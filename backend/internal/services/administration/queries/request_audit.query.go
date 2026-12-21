@@ -19,31 +19,31 @@ type RequestAuditFilter struct {
 
 func RequestAudit(ctx context.Context, service *administration.Service, principal administration.Principal, filter RequestAuditFilter) ([]json.RawMessage, error) {
 	if !principal.Has(constants.RequestsRead) {
-		return nil, appErrors.Forbidden
+		return nil, appErrors.ErrForbidden
 	}
 	if filter.Source != "" && !requestmeta.Source(filter.Source).Valid() {
-		return nil, appErrors.Invalid
+		return nil, appErrors.ErrInvalid
 	}
 	var ipHash, installationHash string
 	if filter.IP != "" || filter.Installation != "" {
 		if !principal.Has(constants.RequestsIdentifiers) {
-			return nil, appErrors.Forbidden
+			return nil, appErrors.ErrForbidden
 		}
 		if filter.IP != "" {
 			ip := net.ParseIP(filter.IP)
 			if ip == nil {
-				return nil, appErrors.Invalid
+				return nil, appErrors.ErrInvalid
 			}
 			ipHash = requestmeta.Fingerprint(service.RequestFingerprintKey, "ip", ip.String())
 		}
 		if filter.Installation != "" {
 			if len(filter.Installation) > 80 {
-				return nil, appErrors.Invalid
+				return nil, appErrors.ErrInvalid
 			}
 			installationHash = requestmeta.Fingerprint(service.RequestFingerprintKey, "installation", filter.Installation)
 		}
 		if (filter.IP != "" && ipHash == "") || (filter.Installation != "" && installationHash == "") {
-			return nil, appErrors.Unavailable
+			return nil, appErrors.ErrUnavailable
 		}
 	}
 	rows, err := service.Store.Pool.Query(ctx, `

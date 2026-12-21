@@ -31,10 +31,10 @@ type MediaProcessingQueue interface {
 
 func VerifyUpload(ctx context.Context, store *repositories.Store, router *routing.Router, workspaceID, id uuid.UUID, scanner MalwareScanner, mediaQueue MediaProcessingQueue) error {
 	if scanner == nil || mediaQueue == nil {
-		return appErrors.Unavailable
+		return appErrors.ErrUnavailable
 	}
 	if router == nil {
-		return appErrors.Unavailable
+		return appErrors.ErrUnavailable
 	}
 	storage := storagedbgen.New(store.Pool)
 	reservation, err := storage.GetStorageReservation(ctx, storagedbgen.GetStorageReservationParams{WorkspaceID: workspaceID, ID: id})
@@ -95,7 +95,7 @@ func VerifyUpload(ctx context.Context, store *repositories.Store, router *routin
 				return err
 			}
 			err = billing.RecordUsage(ctx, tx, workspaceID, workspace.TrialEndsAt, used+reservation.SizeBytes)
-			if errors.Is(err, appErrors.LimitReached) {
+			if errors.Is(err, appErrors.ErrLimitReached) {
 				valid = false
 			} else if err != nil {
 				return err

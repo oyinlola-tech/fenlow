@@ -19,7 +19,7 @@ type SystemHealth struct {
 
 func GetSystemHealth(ctx context.Context, service *administration.Service, principal administration.Principal) (SystemHealth, error) {
 	if !principal.Has(constants.OperationsRead) {
-		return SystemHealth{}, appErrors.Forbidden
+		return SystemHealth{}, appErrors.ErrForbidden
 	}
 	counts, err := service.Store.Queries.GetWorkerCounts(ctx)
 	if err != nil {

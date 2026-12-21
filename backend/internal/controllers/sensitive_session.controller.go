@@ -17,7 +17,7 @@ func (c *AuthController) VerifySensitiveSession(w http.ResponseWriter, r *http.R
 		return
 	}
 	err := c.Auth.VerifySensitiveSession(r.Context(), middleware.UserID(r.Context()), middleware.SessionToken(r), input.Password, input.Code)
-	if errors.Is(err, appErrors.PasskeyRequired) {
+	if errors.Is(err, appErrors.ErrPasskeyRequired) {
 		respond(w, http.StatusForbidden, map[string]string{"error": "passkey_required"})
 		return
 	}

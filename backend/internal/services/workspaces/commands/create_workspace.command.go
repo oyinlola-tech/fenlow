@@ -32,7 +32,7 @@ func CreateWorkspace(ctx context.Context, store *repositories.Store, userID uuid
 		if err != nil {
 			var pgErr *pgconn.PgError
 			if errors.As(err, &pgErr) && pgErr.Code == "23505" {
-				return appErrors.Conflict
+				return appErrors.ErrConflict
 			}
 			return err
 		}

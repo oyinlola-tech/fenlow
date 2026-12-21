@@ -22,19 +22,19 @@ func loginRiskKeys(remote string) (string, string) {
 
 func (v *Verifier) LoginChallengeRequired(ctx context.Context, remote string) (bool, error) {
 	if v.Cache == nil {
-		return false, appErrors.Unavailable
+		return false, appErrors.ErrUnavailable
 	}
 	_, challenge := loginRiskKeys(remote)
 	count, err := v.Cache.Exists(ctx, challenge).Result()
 	if err != nil {
-		return false, appErrors.Unavailable
+		return false, appErrors.ErrUnavailable
 	}
 	return count > 0, nil
 }
 
 func (v *Verifier) LoginFailure(ctx context.Context, remote string) error {
 	if v.Cache == nil {
-		return appErrors.Unavailable
+		return appErrors.ErrUnavailable
 	}
 	failures, challenge := loginRiskKeys(remote)
 	_, err := failureScript.Run(ctx, v.Cache, []string{failures, challenge},

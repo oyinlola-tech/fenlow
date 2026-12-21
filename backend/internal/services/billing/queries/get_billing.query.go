@@ -41,7 +41,7 @@ func GetBilling(ctx context.Context, service *billing.Service, workspaceID, acto
 	err := service.Store.Transaction(ctx, func(q *dbgen.Queries, tx pgx.Tx) error {
 		member, err := q.GetMembership(ctx, dbgen.GetMembershipParams{WorkspaceID: workspaceID, UserID: actorID})
 		if errors.Is(err, pgx.ErrNoRows) || (err == nil && member.Role != "owner") {
-			return appErrors.Forbidden
+			return appErrors.ErrForbidden
 		}
 		if err != nil {
 			return err
@@ -62,7 +62,7 @@ func GetBilling(ctx context.Context, service *billing.Service, workspaceID, acto
 				return err
 			}
 			if countryErr == nil && selected != savedCurrency {
-				return appErrors.Conflict
+				return appErrors.ErrConflict
 			}
 			currency = selected
 		}
@@ -73,12 +73,12 @@ func GetBilling(ctx context.Context, service *billing.Service, workspaceID, acto
 		}
 		if accountErr == nil {
 			if country != "" && currency != account.Currency {
-				return appErrors.Conflict
+				return appErrors.ErrConflict
 			}
 			currency = account.Currency
 		}
 		priced, priceErr := billing.Price(ctx, tx, s, currency)
-		if priceErr != nil && !errors.Is(priceErr, appErrors.Unavailable) {
+		if priceErr != nil && !errors.Is(priceErr, appErrors.ErrUnavailable) {
 			return priceErr
 		}
 		result.Enabled = service.Provider != nil && priceErr == nil

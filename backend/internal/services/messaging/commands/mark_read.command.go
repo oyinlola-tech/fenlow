@@ -16,11 +16,11 @@ import (
 
 func UpdateCursor(ctx context.Context, store *repositories.Store, workspaceID, conversationID, actorID uuid.UUID, delivered, read int64) error {
 	if delivered < 0 || read < 0 || read > delivered {
-		return appErrors.Invalid
+		return appErrors.ErrInvalid
 	}
 	return store.Transaction(ctx, func(q *dbgen.Queries, tx pgx.Tx) error {
 		if _, err := q.LockWorkspace(ctx, workspaceID); errors.Is(err, pgx.ErrNoRows) {
-			return appErrors.Forbidden
+			return appErrors.ErrForbidden
 		} else if err != nil {
 			return err
 		}
@@ -31,7 +31,7 @@ func UpdateCursor(ctx context.Context, store *repositories.Store, workspaceID, c
 		if _, err := b.GetConversationMembership(ctx, messagingdbgen.GetConversationMembershipParams{
 			WorkspaceID: workspaceID, ConversationID: conversationID, UserID: actorID,
 		}); errors.Is(err, pgx.ErrNoRows) {
-			return appErrors.Forbidden
+			return appErrors.ErrForbidden
 		} else if err != nil {
 			return err
 		}
@@ -42,7 +42,7 @@ func UpdateCursor(ctx context.Context, store *repositories.Store, workspaceID, c
 			return err
 		}
 		if count == 0 {
-			return appErrors.Invalid
+			return appErrors.ErrInvalid
 		}
 		return nil
 	})

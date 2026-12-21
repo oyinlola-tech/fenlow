@@ -23,7 +23,7 @@ type BillingController struct {
 func (c *BillingController) Overview(w http.ResponseWriter, r *http.Request) {
 	id, err := uuid.Parse(chi.URLParam(r, "id"))
 	if err != nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return
 	}
 	result, err := queries.GetBilling(r.Context(), c.Service, id, middleware.UserID(r.Context()), r.URL.Query().Get("country"))
@@ -37,7 +37,7 @@ func (c *BillingController) Overview(w http.ResponseWriter, r *http.Request) {
 func (c *BillingController) Checkout(w http.ResponseWriter, r *http.Request) {
 	id, err := uuid.Parse(chi.URLParam(r, "id"))
 	if err != nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return
 	}
 	var input struct {
@@ -48,7 +48,7 @@ func (c *BillingController) Checkout(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	result, err := commands.CreateCheckout(r.Context(), c.Service, id, middleware.UserID(r.Context()), input.Purpose, input.Country, middleware.SessionToken(r))
-	if errors.Is(err, appErrors.PasskeyRequired) {
+	if errors.Is(err, appErrors.ErrPasskeyRequired) {
 		respond(w, http.StatusForbidden, map[string]string{"error": "sensitive_verification_required"})
 		return
 	}
@@ -61,17 +61,17 @@ func (c *BillingController) Checkout(w http.ResponseWriter, r *http.Request) {
 
 func (c *BillingController) Webhook(w http.ResponseWriter, r *http.Request) {
 	if c.Service.Provider == nil {
-		fail(w, appErrors.Unavailable)
+		fail(w, appErrors.ErrUnavailable)
 		return
 	}
 	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 1<<20))
 	if err != nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return
 	}
 	event, paid, err := c.Service.Provider.VerifyEvent(r.Header.Get("X-Bachs-Signature-V2"), body, time.Now())
 	if err != nil {
-		fail(w, appErrors.Unauthenticated)
+		fail(w, appErrors.ErrUnauthenticated)
 		return
 	}
 	if paid {

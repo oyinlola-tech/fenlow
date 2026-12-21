@@ -126,7 +126,7 @@ func (c *StaffController) Invite(w http.ResponseWriter, r *http.Request) {
 	}
 	actor, err := uuid.Parse(principal.ID)
 	if err != nil {
-		fail(w, appErrors.Forbidden)
+		fail(w, appErrors.ErrForbidden)
 		return
 	}
 	var input dtos.StaffInviteRequest
@@ -149,7 +149,7 @@ func (c *StaffController) Revoke(w http.ResponseWriter, r *http.Request) {
 	actor, actorErr := uuid.Parse(principal.ID)
 	target, targetErr := uuid.Parse(chi.URLParam(r, "id"))
 	if actorErr != nil || targetErr != nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return
 	}
 	var input dtos.StaffProof

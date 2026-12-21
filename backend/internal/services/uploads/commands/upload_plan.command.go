@@ -46,7 +46,7 @@ func makePlan(reservation storagedbgen.StorageReservation, uploadID string, clie
 		duration = constants.UploadURLDuration
 	}
 	if duration < time.Second {
-		return UploadPlan{}, appErrors.Conflict
+		return UploadPlan{}, appErrors.ErrConflict
 	}
 	uploaded := make(map[int]int64, len(existing))
 	for _, part := range existing {
@@ -73,20 +73,20 @@ func loadUpload(ctx context.Context, store *repositories.Store, router *routing.
 	var reservation storagedbgen.StorageReservation
 	var session storagedbgen.UploadSession
 	if router == nil {
-		return reservation, session, nil, appErrors.Unavailable
+		return reservation, session, nil, appErrors.ErrUnavailable
 	}
 	if err := workspaces.RequireMembership(ctx, store.Queries, workspaceID, actorID, false); err != nil {
 		return reservation, session, nil, err
 	}
 	reservation, err := storagedbgen.New(store.Pool).GetStorageReservation(ctx, storagedbgen.GetStorageReservationParams{WorkspaceID: workspaceID, ID: id})
 	if errors.Is(err, pgx.ErrNoRows) {
-		return reservation, session, nil, appErrors.NotFound
+		return reservation, session, nil, appErrors.ErrNotFound
 	}
 	if err != nil {
 		return reservation, session, nil, err
 	}
 	if reservation.ActorID != actorID {
-		return reservation, session, nil, appErrors.Forbidden
+		return reservation, session, nil, appErrors.ErrForbidden
 	}
 	session, err = storagedbgen.New(store.Pool).GetUploadSession(ctx, id)
 	if err != nil {
@@ -102,7 +102,7 @@ func ResumeUpload(ctx context.Context, store *repositories.Store, router *routin
 		return UploadPlan{}, err
 	}
 	if reservation.Status != "reserved" || !reservation.ExpiresAt.After(time.Now()) {
-		return UploadPlan{}, appErrors.Conflict
+		return UploadPlan{}, appErrors.ErrConflict
 	}
 	request, cancel := context.WithTimeout(ctx, constants.StorageRequestTimeout)
 	defer cancel()

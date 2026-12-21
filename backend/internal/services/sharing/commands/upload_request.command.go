@@ -26,7 +26,7 @@ func CreateUploadRequest(ctx context.Context, store *repositories.Store, workspa
 	now := time.Now().UTC()
 	if !input.ExpiresAt.After(now) || input.ExpiresAt.After(now.Add(constants.MaxShareDuration)) ||
 		input.MaxFiles < 1 || input.MaxFiles > constants.MaxShareFiles || input.MaxBytes < 1 || input.MaxBytes > constants.TrialBytes {
-		return CreatedShare{}, appErrors.Invalid
+		return CreatedShare{}, appErrors.ErrInvalid
 	}
 	token, hash, err := lib.NewToken()
 	if err != nil {
@@ -58,7 +58,7 @@ func RevokeUploadRequest(ctx context.Context, store *repositories.Store, workspa
 			return err
 		}
 		if count == 0 {
-			return appErrors.NotFound
+			return appErrors.ErrNotFound
 		}
 		return q.AddAuditLog(ctx, dbgen.AddAuditLogParams{WorkspaceID: workspaceID, ActorID: actorID, Action: "upload_request.revoked"})
 	})

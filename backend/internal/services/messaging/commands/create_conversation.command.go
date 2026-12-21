@@ -21,7 +21,7 @@ func CreateConversation(ctx context.Context, store *repositories.Store, workspac
 	name = strings.TrimSpace(name)
 	if (kind != "direct" && kind != "group") || len(participants) > 49 || len(participants) == 0 ||
 		(kind == "group" && (utf8.RuneCountInString(name) < 1 || utf8.RuneCountInString(name) > 120)) {
-		return result, appErrors.Invalid
+		return result, appErrors.ErrInvalid
 	}
 	if kind == "direct" {
 		name = "Direct conversation"
@@ -29,16 +29,16 @@ func CreateConversation(ctx context.Context, store *repositories.Store, workspac
 	seen := map[uuid.UUID]bool{actor: true}
 	for _, id := range participants {
 		if id == uuid.Nil || seen[id] {
-			return result, appErrors.Invalid
+			return result, appErrors.ErrInvalid
 		}
 		seen[id] = true
 	}
 	if kind == "direct" && len(participants) != 1 {
-		return result, appErrors.Invalid
+		return result, appErrors.ErrInvalid
 	}
 	err := store.Transaction(ctx, func(q *dbgen.Queries, tx pgx.Tx) error {
 		if _, err := q.LockWorkspace(ctx, workspace); errors.Is(err, pgx.ErrNoRows) {
-			return appErrors.Forbidden
+			return appErrors.ErrForbidden
 		} else if err != nil {
 			return err
 		}

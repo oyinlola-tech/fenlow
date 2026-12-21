@@ -15,7 +15,7 @@ type BillingPrice struct {
 
 func BillingPrices(ctx context.Context, service *administration.Service, principal administration.Principal) ([]BillingPrice, error) {
 	if !principal.Has(constants.BillingRead) && !principal.Has(constants.BillingManage) {
-		return nil, appErrors.Forbidden
+		return nil, appErrors.ErrForbidden
 	}
 	rows, err := service.Store.Pool.Query(ctx, "SELECT currency,rate_minor_per_gb FROM billing_prices ORDER BY currency")
 	if err != nil {

@@ -15,14 +15,14 @@ import (
 func (c *WorkspaceController) MessageNotifications(w http.ResponseWriter, r *http.Request) {
 	workspace, err := uuid.Parse(chi.URLParam(r, "id"))
 	if err != nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return
 	}
 	var before *uuid.UUID
 	if raw := r.URL.Query().Get("before"); raw != "" {
 		id, err := uuid.Parse(raw)
 		if err != nil {
-			fail(w, appErrors.Invalid)
+			fail(w, appErrors.ErrInvalid)
 			return
 		}
 		before = &id
@@ -39,7 +39,7 @@ func (c *WorkspaceController) ReadMessageNotification(w http.ResponseWriter, r *
 	workspace, e1 := uuid.Parse(chi.URLParam(r, "id"))
 	notification, e2 := uuid.Parse(chi.URLParam(r, "notification"))
 	if e1 != nil || e2 != nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return
 	}
 	if err := commands.ReadNotification(r.Context(), c.Store, workspace, middleware.UserID(r.Context()), notification); err != nil {
@@ -53,7 +53,7 @@ func (c *WorkspaceController) SetConversationMuted(w http.ResponseWriter, r *htt
 	workspace, e1 := uuid.Parse(chi.URLParam(r, "id"))
 	conversation, e2 := uuid.Parse(chi.URLParam(r, "conversation"))
 	if e1 != nil || e2 != nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return
 	}
 	var input struct {
@@ -63,7 +63,7 @@ func (c *WorkspaceController) SetConversationMuted(w http.ResponseWriter, r *htt
 		return
 	}
 	if input.Muted == nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return
 	}
 	if err := commands.SetConversationMuted(r.Context(), c.Store, workspace, conversation, middleware.UserID(r.Context()), *input.Muted); err != nil {
@@ -77,7 +77,7 @@ func (c *WorkspaceController) ConversationMuted(w http.ResponseWriter, r *http.R
 	workspace, e1 := uuid.Parse(chi.URLParam(r, "id"))
 	conversation, e2 := uuid.Parse(chi.URLParam(r, "conversation"))
 	if e1 != nil || e2 != nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return
 	}
 	muted, err := queries.ConversationMuted(r.Context(), c.Store, workspace, conversation, middleware.UserID(r.Context()))

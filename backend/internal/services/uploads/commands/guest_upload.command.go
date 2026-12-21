@@ -26,22 +26,22 @@ import (
 func activeRequest(ctx context.Context, q *sharingdbgen.Queries, token string) (sharingdbgen.UploadRequest, error) {
 	var empty sharingdbgen.UploadRequest
 	if len(token) != 43 {
-		return empty, appErrors.NotFound
+		return empty, appErrors.ErrNotFound
 	}
 	request, err := q.GetActiveUploadRequest(ctx, lib.TokenHash(token))
 	if errors.Is(err, pgx.ErrNoRows) {
-		return empty, appErrors.NotFound
+		return empty, appErrors.ErrNotFound
 	}
 	return request, err
 }
 
 func StartGuestUpload(ctx context.Context, store *repositories.Store, router *routing.Router, token string, input UploadInput) (UploadPlan, error) {
 	if router == nil {
-		return UploadPlan{}, appErrors.Unavailable
+		return UploadPlan{}, appErrors.ErrUnavailable
 	}
 	digest, err := hex.DecodeString(input.Checksum)
 	if !validUpload(input) || err != nil || len(digest) != 32 || input.Checksum != strings.ToLower(input.Checksum) {
-		return UploadPlan{}, appErrors.Invalid
+		return UploadPlan{}, appErrors.ErrInvalid
 	}
 	request, err := activeRequest(ctx, sharingdbgen.New(store.Pool), token)
 	if err != nil {
@@ -72,7 +72,7 @@ func StartGuestUpload(ctx context.Context, store *repositories.Store, router *ro
 			return err
 		}
 		if count >= int64(current.MaxFiles) || bytes > current.MaxBytes || input.SizeBytes > current.MaxBytes-bytes {
-			return appErrors.LimitReached
+			return appErrors.ErrLimitReached
 		}
 		storage := storagedbgen.New(tx)
 		usage, err := storageQueries.ReadUsage(ctx, storage, current.WorkspaceID)

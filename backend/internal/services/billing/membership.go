@@ -16,7 +16,7 @@ func CheckMembershipAccess(ctx context.Context, tx pgx.Tx, workspace uuid.UUID, 
 	account, err := billingdbgen.New(tx).GetBillingAccount(ctx, workspace)
 	if errors.Is(err, pgx.ErrNoRows) {
 		if !trialEnd.After(time.Now()) {
-			return appErrors.LimitReached
+			return appErrors.ErrLimitReached
 		}
 		return nil
 	}
@@ -24,7 +24,7 @@ func CheckMembershipAccess(ctx context.Context, tx pgx.Tx, workspace uuid.UUID, 
 		return err
 	}
 	if account.Mode == "fixed" && !account.PaidUntil.After(time.Now()) {
-		return appErrors.LimitReached
+		return appErrors.ErrLimitReached
 	}
 	return nil
 }

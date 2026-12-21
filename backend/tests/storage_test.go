@@ -48,7 +48,7 @@ func TestStorageReservationsAreAtomic(t *testing.T) {
 		switch {
 		case err == nil:
 			successes++
-		case errors.Is(err, appErrors.LimitReached):
+		case errors.Is(err, appErrors.ErrLimitReached):
 			rejected++
 		default:
 			t.Fatal(err)
@@ -61,7 +61,7 @@ func TestStorageReservationsAreAtomic(t *testing.T) {
 	if err != nil || usage.ReservedBytes != 1_500_000_000 {
 		t.Fatalf("usage: %v %v", usage, err)
 	}
-	if _, err := storage.ReserveStorage(ctx, store, ws.ID, uuid.New(), placement, 1, checksum); !errors.Is(err, appErrors.Forbidden) {
+	if _, err := storage.ReserveStorage(ctx, store, ws.ID, uuid.New(), placement, 1, checksum); !errors.Is(err, appErrors.ErrForbidden) {
 		t.Fatalf("nonmember reservation: %v", err)
 	}
 }

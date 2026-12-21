@@ -53,7 +53,7 @@ func TestStaffSessionAndMFAIsolation(t *testing.T) {
 	if err != nil || token == "" || !principal.Has("super_admins.create") {
 		t.Fatalf("staff login failed: %v", err)
 	}
-	if _, _, err := commands.Login(ctx, service, user.Email, "a-long-password-123", code); !errors.Is(err, appErrors.Unauthenticated) {
+	if _, _, err := commands.Login(ctx, service, user.Email, "a-long-password-123", code); !errors.Is(err, appErrors.ErrUnauthenticated) {
 		t.Fatalf("replayed MFA accepted: %v", err)
 	}
 	if _, err := queries.StaffPrincipal(ctx, staffStore.Queries, token); err != nil {
@@ -62,7 +62,7 @@ func TestStaffSessionAndMFAIsolation(t *testing.T) {
 	if err := commands.Logout(ctx, service, token); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := queries.StaffPrincipal(ctx, staffStore.Queries, token); !errors.Is(err, appErrors.Unauthenticated) {
+	if _, err := queries.StaffPrincipal(ctx, staffStore.Queries, token); !errors.Is(err, appErrors.ErrUnauthenticated) {
 		t.Fatalf("revoked token accepted: %v", err)
 	}
 	if _, err := store.Pool.Exec(ctx, "DELETE FROM staff_audit_events"); err == nil {

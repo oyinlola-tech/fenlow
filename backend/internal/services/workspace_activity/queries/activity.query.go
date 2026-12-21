@@ -53,18 +53,18 @@ type Filters struct {
 func List(ctx context.Context, store *repositories.Store, workspace, actor uuid.UUID, filter Filters) (Page, error) {
 	member, err := store.Queries.GetMembership(ctx, dbgen.GetMembershipParams{WorkspaceID: workspace, UserID: actor})
 	if errors.Is(err, pgx.ErrNoRows) {
-		return Page{}, appErrors.Forbidden
+		return Page{}, appErrors.ErrForbidden
 	}
 	if err != nil {
 		return Page{}, err
 	}
 	if member.Role != "owner" && member.Role != "administrator" {
-		return Page{}, appErrors.Forbidden
+		return Page{}, appErrors.ErrForbidden
 	}
 	for _, id := range []string{filter.Target, filter.Share, filter.File} {
 		if id != "" {
 			if _, err := uuid.Parse(id); err != nil {
-				return Page{}, appErrors.Invalid
+				return Page{}, appErrors.ErrInvalid
 			}
 		}
 	}
@@ -72,7 +72,7 @@ func List(ctx context.Context, store *repositories.Store, workspace, actor uuid.
 	if filter.Cursor != "" {
 		raw, err := base64.RawURLEncoding.DecodeString(filter.Cursor)
 		if err != nil || json.Unmarshal(raw, &before) != nil || before.ID == uuid.Nil || before.Time.IsZero() {
-			return Page{}, appErrors.Invalid
+			return Page{}, appErrors.ErrInvalid
 		}
 	}
 	page := Page{Events: []Event{}}

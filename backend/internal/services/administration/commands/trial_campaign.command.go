@@ -17,7 +17,7 @@ import (
 
 func CreateTrialCampaign(ctx context.Context, service *administration.Service, actor uuid.UUID, start, end time.Time, max int, proof Proof) error {
 	if !end.After(start) || !end.After(time.Now()) || max < 1 || max > 5 {
-		return appErrors.Invalid
+		return appErrors.ErrInvalid
 	}
 	return service.Store.Transaction(ctx, func(q *admindbgen.Queries, users *dbgen.Queries, tx pgx.Tx) error {
 		if _, err := verifyStepUp(ctx, service, q, users, actor, constants.TrialsManage, proof); err != nil {
@@ -31,7 +31,7 @@ func CreateTrialCampaign(ctx context.Context, service *administration.Service, a
 			return err
 		}
 		if overlap {
-			return appErrors.Conflict
+			return appErrors.ErrConflict
 		}
 		var id uuid.UUID
 		if err := tx.QueryRow(ctx, "INSERT INTO trial_campaigns(starts_at,closes_at,max_winners) VALUES ($1,$2,$3) RETURNING id", start, end, max).Scan(&id); err != nil {
@@ -51,7 +51,7 @@ func CloseTrialCampaign(ctx context.Context, service *administration.Service, ac
 			return err
 		}
 		if tag.RowsAffected() != 1 {
-			return appErrors.Invalid
+			return appErrors.ErrInvalid
 		}
 		return recordAction(ctx, service, q, tx, actor, "trials.closed", campaign.String(), proof.Reason)
 	})

@@ -26,7 +26,7 @@ func (c *AuthController) Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if c.Signup == nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return
 	}
 	if err := c.Signup.Record(r.Context(), "signup_attempt"); err != nil {
@@ -40,7 +40,7 @@ func (c *AuthController) Register(w http.ResponseWriter, r *http.Request) {
 	}
 	if err := signup.ValidateEmail(input.Email, c.Signup.Policy); err != nil {
 		_ = c.Signup.Record(r.Context(), signup.EmailRejectionReason(err))
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return
 	}
 	if err := c.Signup.Record(r.Context(), "email_valid"); err != nil {
@@ -59,12 +59,12 @@ func (c *AuthController) Register(w http.ResponseWriter, r *http.Request) {
 }
 func (c *AuthController) Verify(w http.ResponseWriter, r *http.Request) {
 	if c.Signup == nil {
-		fail(w, appErrors.Unavailable)
+		fail(w, appErrors.ErrUnavailable)
 		return
 	}
 	if err := c.Signup.CheckVerificationCooldown(r.Context(), r.RemoteAddr); err != nil {
 		_ = c.Signup.Record(r.Context(), "email_verification_throttled")
-		if errors.Is(err, appErrors.LimitReached) {
+		if errors.Is(err, appErrors.ErrLimitReached) {
 			respond(w, http.StatusTooManyRequests, map[string]string{"error": "try_again_later"})
 			return
 		}
@@ -76,7 +76,7 @@ func (c *AuthController) Verify(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := c.Auth.Verify(r.Context(), input.Token); err != nil {
-		if errors.Is(err, appErrors.Invalid) {
+		if errors.Is(err, appErrors.ErrInvalid) {
 			_ = c.Signup.VerificationFailure(r.Context(), r.RemoteAddr)
 			_ = c.Signup.Record(r.Context(), "email_verification_failed")
 		}
@@ -92,7 +92,7 @@ func (c *AuthController) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if c.Signup == nil {
-		fail(w, appErrors.Unavailable)
+		fail(w, appErrors.ErrUnavailable)
 		return
 	}
 	device := ""
@@ -101,7 +101,7 @@ func (c *AuthController) Login(w http.ResponseWriter, r *http.Request) {
 	}
 	token, err := c.Auth.LoginFromDevice(r.Context(), input.Email, input.Password, input.Code, device)
 	if err != nil {
-		if errors.Is(err, appErrors.PasskeyRequired) {
+		if errors.Is(err, appErrors.ErrPasskeyRequired) {
 			options, challenge, beginErr := c.Auth.BeginPasskeyLogin(r.Context(), input.Email, input.Password, input.Code)
 			if beginErr != nil {
 				fail(w, beginErr)
@@ -111,11 +111,11 @@ func (c *AuthController) Login(w http.ResponseWriter, r *http.Request) {
 			respond(w, http.StatusForbidden, map[string]any{"error": "passkey_required", "options": options, "challenge": challenge})
 			return
 		}
-		if errors.Is(err, appErrors.MFARequired) {
+		if errors.Is(err, appErrors.ErrMFARequired) {
 			respond(w, http.StatusForbidden, map[string]string{"error": "mfa_required"})
 			return
 		}
-		if errors.Is(err, appErrors.Unauthenticated) {
+		if errors.Is(err, appErrors.ErrUnauthenticated) {
 			_ = c.Signup.LoginFailure(r.Context(), r.RemoteAddr)
 		}
 		fail(w, err)

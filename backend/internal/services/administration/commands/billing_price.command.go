@@ -18,7 +18,7 @@ const MaxRateMinorPerGB int64 = 1_000_000_000
 
 func SetBillingPrice(ctx context.Context, service *administration.Service, actor uuid.UUID, currency string, rate int64, proof Proof) error {
 	if (currency != "USD" && currency != "NGN") || rate <= 0 || rate > MaxRateMinorPerGB {
-		return appErrors.Invalid
+		return appErrors.ErrInvalid
 	}
 	return service.Store.Transaction(ctx, func(q *admindbgen.Queries, users *dbgen.Queries, tx pgx.Tx) error {
 		if _, err := verifyStepUp(ctx, service, q, users, actor, constants.BillingManage, proof); err != nil {
@@ -29,7 +29,7 @@ func SetBillingPrice(ctx context.Context, service *administration.Service, actor
 			return err
 		}
 		if tag.RowsAffected() != 1 {
-			return appErrors.NotFound
+			return appErrors.ErrNotFound
 		}
 		return recordAction(ctx, service, q, tx, actor, "billing.price_updated", fmt.Sprintf("%s:%d", currency, rate), proof.Reason)
 	})

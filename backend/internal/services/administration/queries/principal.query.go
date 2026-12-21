@@ -16,11 +16,11 @@ import (
 
 func StaffPrincipal(ctx context.Context, q *admindbgen.Queries, token string) (administration.Principal, error) {
 	if token == "" {
-		return administration.Principal{}, appErrors.Unauthenticated
+		return administration.Principal{}, appErrors.ErrUnauthenticated
 	}
 	account, err := q.GetStaffSession(ctx, lib.TokenHash(token))
 	if errors.Is(err, pgx.ErrNoRows) {
-		return administration.Principal{}, appErrors.Unauthenticated
+		return administration.Principal{}, appErrors.ErrUnauthenticated
 	}
 	if err != nil {
 		return administration.Principal{}, err

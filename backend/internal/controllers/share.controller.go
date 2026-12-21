@@ -56,7 +56,7 @@ func (c *WorkspaceController) SharedFiles(w http.ResponseWriter, r *http.Request
 	rows, err := queries.SharedFiles(r.Context(), c.Store, token, input.Password)
 	if err != nil {
 		action := "access.denied"
-		if errors.Is(err, appErrors.Unauthenticated) {
+		if errors.Is(err, appErrors.ErrUnauthenticated) {
 			action = "password.rejected"
 		}
 		if !c.recordAccess(w, r, token, action, "failure", uuid.Nil) {
@@ -78,7 +78,7 @@ func (c *WorkspaceController) SharedFiles(w http.ResponseWriter, r *http.Request
 func (c *WorkspaceController) SharedDownload(w http.ResponseWriter, r *http.Request) {
 	id, err := uuid.Parse(chi.URLParam(r, "file"))
 	if err != nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return
 	}
 	var input SharePassword
