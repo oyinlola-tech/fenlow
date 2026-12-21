@@ -122,15 +122,21 @@ export function WorkspaceApp({
       {workspaces === null ? (
         <AuthHeader />
       ) : (
-        <WorkspaceHeader current={current} onNotification={(conversation) => {
-          setNotificationConversation(conversation);
-          setSection("messages");
-        }} onSignOut={() => run(async () => {
-          await removeBrowserPush().catch(() => undefined);
-          await api.logout();
-          setWorkspaces(null);
-          setSection("overview");
-        })} />
+        <WorkspaceHeader
+          current={current}
+          onNotification={(conversation) => {
+            setNotificationConversation(conversation);
+            setSection("messages");
+          }}
+          onSignOut={() =>
+            run(async () => {
+              await removeBrowserPush().catch(() => undefined);
+              await api.logout();
+              setWorkspaces(null);
+              setSection("overview");
+            })
+          }
+        />
       )}
       {loading ? (
         <div className="console-state">Loading workspace…</div>

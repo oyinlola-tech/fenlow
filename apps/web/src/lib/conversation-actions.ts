@@ -71,8 +71,7 @@ export function conversationActions({
   }
 
   function setComposerTyping(value: boolean) {
-    if (value && !getTyping())
-      setTyping(sendFrame(getSocket(), { type: "typing.start" }));
+    if (value && !getTyping()) setTyping(sendFrame(getSocket(), { type: "typing.start" }));
     if (!value && getTyping()) {
       sendFrame(getSocket(), { type: "typing.stop" });
       setTyping(false);

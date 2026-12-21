@@ -192,8 +192,12 @@ export function useConversation(workspace: string, conversation: string) {
     getSocket: () => socket.current,
     getQueue: () => queue.current,
     getTyping: () => typingSent.current,
-    setTyping: (value) => { typingSent.current = value; },
-    setVisible: (value) => { readVisible.current = value; },
+    setTyping: (value) => {
+      typingSent.current = value;
+    },
+    setVisible: (value) => {
+      readVisible.current = value;
+    },
     updateQueue,
     updateCursor,
     setMutationError,
