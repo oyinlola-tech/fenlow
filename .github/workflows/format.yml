@@ -44,7 +44,8 @@ jobs:
           go install golang.org/x/tools/cmd/goimports@latest
           find backend -name '*.go' ! -path '*/dbgen/*' ! -path '*/admindbgen/*' ! -path '*/librarydbgen/*' ! -path '*/messagingdbgen/*' ! -path '*/storagedbgen/*' ! -path '*/sharingdbgen/*' ! -path '*/billingdbgen/*' -print0 | xargs -0 "$(go env GOPATH)/bin/goimports" -w -local fenlow/backend
           pnpm install --no-frozen-lockfile
-          pnpm --filter fenlow-web --filter fenlow-admin exec prettier --write src
+          pnpm --dir apps/web exec prettier --write src
+          pnpm --dir apps/admin exec prettier --write src
           pnpm --filter fenlow-web exec prettier --write ../../packages/design-system/src ../../packages/design-system/tokens.css
           dart format apps/mobile/lib apps/mobile/test
           cargo fmt --manifest-path apps/admin/src-tauri/Cargo.toml

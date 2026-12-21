@@ -10,6 +10,7 @@ import (
 
 type Service struct {
 	DummyHash string
+ RequestFingerprintKey []byte
 	Store     *repositories.StaffStore
 	Config    configs.StaffConfig
 	Emails    jobs.EmailSender

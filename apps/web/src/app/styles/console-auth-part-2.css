@@ -1,0 +1,176 @@
+
+.account-security h1 {
+  font: 400 clamp(38px, 5vw, 58px) / 1.04 var(--font-serif);
+}
+
+.account-security section {
+  margin-top: 32px;
+  padding: 24px;
+  border: 1px solid var(--stroke-primary);
+  border-radius: 18px;
+  background: var(--surface-primary);
+}
+
+.auth-setup-key {
+  display: block;
+  overflow-wrap: anywhere;
+  margin-top: 8px;
+}
+
+.auth-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  height: 100dvh;
+  background: var(--surface-secondary);
+}
+
+.auth-header {
+  flex: 0 0 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(20px, 3vw, 48px);
+  background: var(--surface-primary);
+  border-bottom: 1px solid var(--stroke-primary);
+}
+
+.auth-page .console-auth {
+  flex: 1;
+  min-height: 0;
+}
+
+.auth-page .auth-brand {
+  justify-content: center;
+  gap: clamp(16px, 3vh, 36px);
+  padding: clamp(20px, 4vh, 64px) clamp(24px, 5vw, 80px);
+}
+
+.auth-page .auth-art {
+  width: min(100%, 420px, 40vh);
+}
+
+.auth-page .auth-brand h2 {
+  font-size: clamp(28px, min(4vw, 5vh), 60px);
+}
+
+.auth-page .console-auth-card {
+  padding: clamp(16px, 3vh, 36px);
+}
+
+.auth-page .console-form {
+  gap: clamp(10px, 1.8vh, 16px);
+  margin-top: clamp(14px, 3vh, 28px);
+}
+
+.auth-page .console-auth-card h1 {
+  font-size: clamp(32px, min(5vw, 7vh), 58px);
+}
+
+.password-field {
+  position: relative;
+}
+
+.password-field input {
+  padding-right: 68px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 8px;
+  bottom: 5px;
+  min-height: 34px;
+  padding: 0 9px;
+  color: var(--content-secondary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.password-strength {
+  display: grid;
+  gap: 5px;
+  color: var(--content-secondary);
+  font-size: 12px;
+}
+
+.strength-bars {
+  display: flex;
+  gap: 4px;
+}
+
+.strength-bars i {
+  flex: 1;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--stroke-primary);
+}
+
+.strength-bars i[data-filled="true"] {
+  background: var(--accent-600);
+}
+
+.password-mismatch {
+  color: var(--status-danger-text);
+  font-size: 13px;
+}
+
+@media (max-width: 800px) {
+  .auth-page .console-auth:has(.auth-brand) {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    padding: 0;
+  }
+
+  .auth-page .auth-brand {
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .auth-page .auth-brand > div:last-child {
+    display: none;
+  }
+
+  .auth-page .console-auth-card {
+    align-self: center;
+    padding: 20px;
+  }
+}
+
+@media (max-height: 650px) {
+  .auth-page {
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  .auth-page .auth-art {
+    display: none;
+  }
+
+  .auth-page .auth-brand > div:last-child {
+    display: block;
+  }
+}
+
+.notification-settings label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  color: var(--content-secondary);
+}
+
+.notification-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.console-shell.auth-page .console-auth {
+  min-height: 0;
+}
+
+.auth-page .console-auth-card .console-form {
+  margin-top: clamp(14px, 2.5vh, 24px);
+}

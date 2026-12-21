@@ -34,13 +34,13 @@ func RequestAudit(ctx context.Context, service *administration.Service, principa
 			if ip == nil {
 				return nil, appErrors.Invalid
 			}
-			ipHash = requestmeta.Fingerprint(service.Store.MessageKey, "ip", ip.String())
+			ipHash = requestmeta.Fingerprint(service.RequestFingerprintKey, "ip", ip.String())
 		}
 		if filter.Installation != "" {
 			if len(filter.Installation) > 80 {
 				return nil, appErrors.Invalid
 			}
-			installationHash = requestmeta.Fingerprint(service.Store.MessageKey, "installation", filter.Installation)
+			installationHash = requestmeta.Fingerprint(service.RequestFingerprintKey, "installation", filter.Installation)
 		}
 		if (filter.IP != "" && ipHash == "") || (filter.Installation != "" && installationHash == "") {
 			return nil, appErrors.Unavailable

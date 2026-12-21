@@ -5,19 +5,9 @@ import Link from "next/link";
 import { ResponseError, type Member, type Workspace } from "@fenlow/api-client";
 import { api } from "../../lib/api-client";
 import { Logo } from "../logo";
-import { AuthBrand } from "./auth-brand";
-import { SignupChallenge } from "./turnstile";
-import { registerAccount } from "../../lib/signup";
-import {
-  LoginChallengeRequired,
-  LoginMFARequired,
-  LoginPasskeyRequired,
-  signIn,
-} from "../../lib/login";
-import { completePasskeyLogin } from "../../lib/passkeys";
+import { WorkspaceAuthForm } from "./workspace-auth-form";
 import { removeBrowserPush } from "../../lib/notification-settings";
 import { AuthHeader } from "./auth-page";
-import { PasswordFields } from "./password-fields";
 import { LibraryContainers } from "./library-containers";
 import { NotificationInbox } from "./notification-inbox";
 import { WorkspaceMessages } from "./workspace-messages";
@@ -42,12 +32,9 @@ export function WorkspaceApp({
 }) {
   const [workspaces, setWorkspaces] = useState<Workspace[] | null>(null);
   const [selected, setSelected] = useState("");
-  const [mode, setMode] = useState<Mode>(initialMode);
-  const [challenge, setChallenge] = useState("");
-  const [challengeReset, setChallengeReset] = useState(0);
+  const mode = initialMode;
   const [members, setMembers] = useState<Member[]>([]);
   const [message, setMessage] = useState("");
-  const [mfaRequired, setMfaRequired] = useState(false);
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(!authOnly);
   const [notificationConversation, setNotificationConversation] = useState<string | undefined>();
@@ -178,132 +165,7 @@ export function WorkspaceApp({
       {loading ? (
         <div className="console-state">Loading workspace…</div>
       ) : workspaces === null ? (
-        <div className="console-auth">
-          <AuthBrand />
-          <section className="console-auth-card">
-            <p className="console-kicker">Fenlow workspace</p>
-            <h1>{mode === "login" ? "Welcome back" : "Create an account"}</h1>
-            <p className="console-muted">
-              {mode === "login"
-                ? "Sign in to your Fenlow workspace."
-                : "Create your Fenlow account."}
-            </p>
-            <form
-              className="console-form"
-              onSubmit={(event) => {
-                event.preventDefault();
-                const data = new FormData(event.currentTarget);
-                void run(async () => {
-                  const email = String(data.get("email"));
-                  const password = String(data.get("password"));
-                  if (mode === "register") {
-                    try {
-                      await registerAccount({
-                        email,
-                        password,
-                        name: String(data.get("name")),
-                        turnstileToken: challenge,
-                      });
-                    } finally {
-                      setChallenge("");
-                      setChallengeReset((value) => value + 1);
-                    }
-                    try {
-                      sessionStorage.setItem("fenlow-verification-email", email);
-                    } catch {}
-                    window.location.assign("/verify-email");
-                  } else {
-                    try {
-                      await signIn(email, password, challenge, String(data.get("code") ?? ""));
-                      setMfaRequired(false);
-                      if (authOnly) {
-                        window.location.assign("/workspace");
-                        return;
-                      }
-                      await refresh();
-                    } catch (error) {
-                      if (error instanceof LoginPasskeyRequired) {
-                        await completePasskeyLogin(error.assertion);
-                        setMfaRequired(false);
-                        if (authOnly) {
-                          window.location.assign("/workspace");
-                          return;
-                        }
-                        await refresh();
-                        return;
-                      }
-                      if (error instanceof LoginMFARequired) {
-                        setMfaRequired(true);
-                        throw new Error("Enter the code from your authenticator app to continue.");
-                      }
-                      if (error instanceof LoginChallengeRequired) {
-                        throw new Error("Complete the verification challenge to sign in.");
-                      }
-                      throw error;
-                    } finally {
-                      setChallenge("");
-                      setChallengeReset((value) => value + 1);
-                    }
-                  }
-                });
-              }}
-            >
-              {mode === "register" && (
-                <label>
-                  Name
-                  <input name="name" required minLength={2} />
-                </label>
-              )}
-              <label>
-                Email
-                <input name="email" type="email" autoComplete="email" required />
-              </label>
-              <PasswordFields registering={mode === "register"} />
-              {mode === "login" && mfaRequired && (
-                <label>
-                  Authenticator code
-                  <input
-                    name="code"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    pattern="[0-9]{6}"
-                    maxLength={6}
-                    required
-                    autoFocus
-                  />
-                </label>
-              )}
-              <SignupChallenge
-                onToken={setChallenge}
-                reset={challengeReset}
-                action={mode === "register" ? "web_signup" : "web_login"}
-              />
-              <button className="console-button is-primary" disabled={busy || !challenge}>
-                {mode === "login" ? "Sign in" : "Register"}
-              </button>
-            </form>
-            {mode === "login" && (
-              <nav className="auth-recovery-links" aria-label="Account recovery">
-                <Link className="console-text-button" href="/forgot-password">
-                  Forgot password?
-                </Link>
-              </nav>
-            )}
-            <div className="auth-switch">
-              <Link
-                className="console-text-button"
-                href={mode === "login" ? "/register" : "/login"}
-              >
-                {mode === "login" ? "Create an account" : "Back to sign in"}
-              </Link>
-            </div>
-            {message && (
-              <p className="console-message is-error" role="status">
-                {message}
-              </p>
-            )}
-          </section>
-        </div>
+        <WorkspaceAuthForm mode={mode} authOnly={authOnly} busy={busy} message={message} run={run} refresh={refresh} />
       ) : (
         <div className={`console-layout workspace-layout ${collapsed ? "is-collapsed" : ""}`}>
           <WorkspaceNavigation

@@ -14,7 +14,6 @@ export { INTERFACES, CORE, OPERATIONS, REGISTRY_CHIPS, type PlatformItem } from 
 export { ENGINE_PAGES } from "./product-pages-engine";
 export { PRODUCT_PAGES, productHref, type Feature, type ProductPage } from "./product-pages";
 export { PRODUCTS, type MockRow, type ProductTab, type Product } from "./products";
-export { SCENARIO_LIST, type Scenario } from "./scenarios";
 export {
   HERO,
   COPY_LOCATIONS,
@@ -31,7 +30,6 @@ export {
   REPOSITORY_URL,
   LINKS,
   NAVIGATION,
-  ANNOUNCEMENT,
   HEADER_ACTIONS,
   FOOTER_COLUMNS,
   isExternal,

@@ -93,7 +93,7 @@ func run() error {
 	var staff *controllers.StaffController
 	if len(staffConfig.Key) != 0 {
 		staff = &controllers.StaffController{Service: &administration.Service{
-			Store: repositories.NewStaffStore(pool), Config: staffConfig, Emails: emails, Cache: cache, DummyHash: dummy,
+			RequestFingerprintKey: store.MessageKey, Store: repositories.NewStaffStore(pool), Config: staffConfig, Emails: emails, Cache: cache, DummyHash: dummy,
 		}}
 	}
 	proxies, err := configs.LoadTrustedProxies()
