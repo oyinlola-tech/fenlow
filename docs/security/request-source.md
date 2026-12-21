@@ -1,0 +1,44 @@
+# Request source security
+
+## Trust boundaries
+
+Every application API request supplies a supported source, application version and platform. The server assigns a request ID and returns it in `X-Fenlow-Request-ID`. The server also accepts an optional installation identifier and stores only a keyed fingerprint. Source, version and installation are claims and never establish user identity. Customer sessions, workspace authorization and separate staff sessions and MFA remain mandatory.
+
+The browser WebSocket API cannot set arbitrary headers. Browser sockets use the validated Origin and non-secret version and platform query parameters. Native sockets send headers. The signed Bachs webhook and health endpoint are outside application-source classification. The webhook retains its provider signature validation.
+
+Web signup, login, password recovery and verification use distinct Cloudflare Turnstile actions. The API checks Siteverify success, action and configured hostname, and rejects replayed tokens. Each login attempt requires a fresh challenge. A passkey login completion consumes the short-lived server challenge issued after the password and any required MFA have been checked. Staff login uses its separate MFA boundary.
+
+## Native authentication
+
+Mobile and desktop authentication requires a short-lived, single-use Ed25519 assertion issued by a trusted attestation broker. The API does not accept a source header, installation ID or embedded app secret as proof. Without a configured broker and native integration, native authentication fails closed.
+
+The broker must independently verify the platform's attestation, including app identity, freshness and request binding. It must not issue assertions based solely on client claims. Its signed compact JWS contains:
+
+| Claim | Value |
+| --- | --- |
+| `iss` | Configured broker issuer |
+| `aud` | `fenlow-api` |
+| `source` | `mobile` or `desktop` |
+| `htm` | HTTP method |
+| `htu` | Exact API path |
+| `body_sha256` | Lowercase SHA-256 hex of the exact request bytes |
+| `iat`, `exp` | Unix seconds, maximum lifetime 120 seconds |
+| `jti` | Unique assertion identifier |
+
+The client sends the assertion in `X-Fenlow-Attestation`. Redis prevents reuse. Broker enrollment, platform verification and native SDK integration are deployment work and are not implemented in this change. Do not enable native authentication by signing arbitrary client data. The Flutter client currently sends classification metadata only.
+
+## Configuration
+
+Set `TURNSTILE_SECRET`, `TURNSTILE_HOSTNAME` and the web application's `NEXT_PUBLIC_TURNSTILE_SITE_KEY` for the intended environment. Configure the widget in Managed mode. Never put the secret in a client build.
+
+Set `FENLOW_ATTESTATION_ISSUER` and `FENLOW_ATTESTATION_PUBLIC_KEY` to the broker issuer and base64-encoded raw Ed25519 public key once the broker is deployed. Rotate keys through a coordinated deployment. Set `FENLOW_SERVICE_IDENTITY` to the expected certificate URI SAN for internal requests. The API must receive a verified client certificate directly for this path; forwarded certificate headers are not trusted. Configure TLS client certificate verification at the API listener before enabling internal service traffic.
+
+`FENLOW_TRUSTED_PROXY_CIDRS` is a comma-separated list of trusted proxy networks. Forwarded addresses are ignored for untrusted peers. `FENLOW_ACCEPTED_CLIENT_VERSIONS` optionally restricts accepted versions. `FENLOW_AUTH_ATTEMPTS_PER_MINUTE` controls the pre-challenge IP rate limit. Configure proxy ranges and rate limits for the deployment.
+
+## Audit and privacy
+
+The API persists request start records before handling requests and returns an unavailable response if that write fails. Completion records include the route pattern, status, elapsed time, security decision and challenge outcome. A failed completion write is logged with the request ID. Workspace IDs in audit records describe the requested workspace after session authentication, and do not by themselves prove authorization.
+
+The admin Request security view requires `security.requests.read`. Searching by IP or installation identifier additionally requires `security.requests.identifiers`. Search values are sent in a request body and compared to keyed fingerprints. No credentials or challenge tokens are recorded. Staff permission assignment remains subject to the existing staff authorization controls.
+
+The worker deletes expired request records in bounded batches. Configure `FENLOW_REQUEST_AUDIT_RETENTION` as a Go duration of at least 24 hours. The default is 720 hours. Set retention and key management according to the platform privacy policy. Monitor audit write failures and cleanup backlog.
