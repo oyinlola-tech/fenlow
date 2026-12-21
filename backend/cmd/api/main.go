@@ -75,7 +75,7 @@ func run() error {
 	billingController := &controllers.BillingController{Service: &billing.Service{
 		Store: store, Provider: paymentProvider, Settings: billingSettings, SuccessURL: strings.TrimRight(config.WebURL, "/")+"/console",
 	}}
-	workspace := &controllers.WorkspaceController{SecureCookies: config.SecureCookies, Gateway: realtime.New(store, cache, config.WebURL), Store: store, Emails: emails, WebURL: config.WebURL, Storage: storage, Realtime: cache, Verifications: &jobs.UploadQueue{Client: queue}}
+	workspace := &controllers.WorkspaceController{Archives: &jobs.ArchiveQueue{Client: queue}, SecureCookies: config.SecureCookies, Gateway: realtime.New(store, cache, config.WebURL), Store: store, Emails: emails, WebURL: config.WebURL, Storage: storage, Realtime: cache, Verifications: &jobs.UploadQueue{Client: queue}}
 	staffConfig, err := configs.LoadStaff()
 	if err != nil {
 		return err

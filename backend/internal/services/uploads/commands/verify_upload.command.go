@@ -19,7 +19,18 @@ import (
 	"net/http"
 )
 
-func VerifyUpload(ctx context.Context, store *repositories.Store, router *routing.Router, workspaceID, id uuid.UUID) error {
+type MalwareScanner interface {
+	Scan(context.Context, io.Reader) (bool, error)
+}
+
+type MediaProcessingQueue interface {
+	EnqueueMedia(context.Context, pgx.Tx, uuid.UUID, uuid.UUID) error
+}
+
+func VerifyUpload(ctx context.Context, store *repositories.Store, router *routing.Router, workspaceID, id uuid.UUID, scanner MalwareScanner, mediaQueue MediaProcessingQueue) error {
+	if scanner == nil || mediaQueue == nil {
+		return appErrors.Unavailable
+	}
 	if router == nil {
 		return appErrors.Unavailable
 	}
@@ -54,11 +65,13 @@ func VerifyUpload(ctx context.Context, store *repositories.Store, router *routin
 	}
 	detected := http.DetectContentType(header)
 	hash := sha256.New()
-	size, err := io.Copy(hash, io.LimitReader(reader, reservation.SizeBytes+1))
+	limited := &io.LimitedReader{R: io.TeeReader(reader, hash), N: reservation.SizeBytes + 1}
+	infected, err := scanner.Scan(ctx, limited)
 	if err != nil {
 		return err
 	}
-	valid := (length < 0 || length == reservation.SizeBytes) && size == reservation.SizeBytes &&
+	size := reservation.SizeBytes + 1 - limited.N
+	valid := !infected && (length < 0 || length == reservation.SizeBytes) && size == reservation.SizeBytes &&
 		detected == session.ContentType && hex.EncodeToString(hash.Sum(nil)) == reservation.Checksum
 	err = store.Transaction(ctx, func(q *dbgen.Queries, tx pgx.Tx) error {
 		workspace, err := q.LockWorkspace(ctx, workspaceID)
@@ -90,6 +103,9 @@ func VerifyUpload(ctx context.Context, store *repositories.Store, router *routin
 		if err := queries.CreateMediaFile(ctx, storagedbgen.CreateMediaFileParams{
 			ID: id, WorkspaceID: workspaceID, Filename: session.Filename, ContentType: session.ContentType, CreatedBy: reservation.ActorID, SizeBytes: reservation.SizeBytes,
 		}); err != nil {
+			return err
+		}
+		if err := mediaQueue.EnqueueMedia(ctx, tx, workspaceID, id); err != nil {
 			return err
 		}
 		return q.AddAuditLog(ctx, dbgen.AddAuditLogParams{WorkspaceID: workspaceID, ActorID: reservation.ActorID, Action: "storage.verified"})

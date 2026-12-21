@@ -14,6 +14,8 @@ type VerifyUpload struct {
 	river.WorkerDefaults[jobs.VerifyUploadArgs]
 	Store *repositories.Store
 	Storage *routing.Router
+	MediaQueue *jobs.MediaQueue
+	Scanner commands.MalwareScanner
 }
 
 func (w *VerifyUpload) Timeout(_ *river.Job[jobs.VerifyUploadArgs]) time.Duration {
@@ -21,5 +23,5 @@ func (w *VerifyUpload) Timeout(_ *river.Job[jobs.VerifyUploadArgs]) time.Duratio
 }
 
 func (w *VerifyUpload) Work(ctx context.Context, job *river.Job[jobs.VerifyUploadArgs]) error {
-	return commands.VerifyUpload(ctx, w.Store, w.Storage, job.Args.WorkspaceID, job.Args.ReservationID)
+	return commands.VerifyUpload(ctx, w.Store, w.Storage, job.Args.WorkspaceID, job.Args.ReservationID, w.Scanner, w.MediaQueue)
 }

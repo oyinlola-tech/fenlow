@@ -19,6 +19,7 @@ import (
 )
 
 type WorkspaceController struct {
+ Archives *jobs.ArchiveQueue
 	SecureCookies bool
  Gateway *realtime.Gateway
  Store  *repositories.Store

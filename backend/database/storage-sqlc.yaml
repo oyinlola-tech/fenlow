@@ -5,6 +5,8 @@ sql:
       - migrations/001_foundation.sql
       - migrations/007_storage_reservations.sql
       - migrations/008_upload_sessions.sql
+      - migrations/024_media_derivatives.sql
+      - migrations/025_media_archives.sql
     queries: storage_queries
     gen:
       go:

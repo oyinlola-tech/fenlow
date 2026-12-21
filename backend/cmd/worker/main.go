@@ -7,6 +7,7 @@ import (
 	"fenlow/backend/internal/loaders"
 	"fenlow/backend/internal/lib"
 	"fenlow/backend/internal/repositories"
+	"fenlow/backend/internal/scanning"
 	"fenlow/backend/internal/workers"
 	"fmt"
 	"github.com/riverqueue/river"
@@ -51,8 +52,15 @@ func run() error {
 	workersList := river.NewWorkers()
 	river.AddWorker(workersList, &jobs.EmailWorker{Config: config, Pool: pool})
 	river.AddWorker(workersList, &workers.BillingMaintenance{Store: repositories.New(pool)})
+	mediaQueue := &jobs.MediaQueue{}
 	if storage != nil {
-		river.AddWorker(workersList, &workers.VerifyUpload{Store: repositories.New(pool), Storage: storage})
+		socket := os.Getenv("FENLOW_CLAMD_SOCKET")
+		if socket == "" {
+			return fmt.Errorf("FENLOW_CLAMD_SOCKET is required when storage is enabled")
+		}
+		river.AddWorker(workersList, &workers.VerifyUpload{Store: repositories.New(pool), Storage: storage, MediaQueue: mediaQueue, Scanner: scanning.ClamAV{Socket: socket}})
+		river.AddWorker(workersList, &workers.ProcessMedia{Store: repositories.New(pool), Storage: storage})
+		river.AddWorker(workersList, &workers.CreateArchive{Store: repositories.New(pool), Storage: storage})
 	}
 	client, err := river.NewClient(riverpgxv5.New(pool), &river.Config{
 		Queues: map[string]river.QueueConfig{river.QueueDefault: {MaxWorkers: 4}}, Workers: workersList, PeriodicJobs: []*river.PeriodicJob{workers.BillingSchedule()},
@@ -60,6 +68,7 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	mediaQueue.Client = client
 	if err := client.Start(ctx); err != nil {
 		return err
 	}
@@ -69,6 +78,7 @@ func run() error {
 	go workers.EncryptLegacyMessages(ctx, repositories.New(pool), lib.MessageEncryptionKey(config.JobKey))
 	if storage != nil {
 		go workers.RunStorageCleanup(ctx, repositories.New(pool), storage)
+		go workers.RunArchiveCleanup(ctx, repositories.New(pool), storage)
 	}
 	<-ctx.Done()
 	return client.Stop(context.Background())

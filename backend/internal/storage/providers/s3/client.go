@@ -63,7 +63,7 @@ func (c *Client) request(ctx context.Context, method, key string, query url.Valu
 		return nil, err
 	}
 	c.signRequest(request, body, time.Now())
-	if body != "" {
+	if body != "" && method == http.MethodPost {
 		request.Header.Set("Content-Type", "application/xml")
 	}
 	response, err := c.http.Do(request)
