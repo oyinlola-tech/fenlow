@@ -189,10 +189,11 @@ export function useConversation(workspace: string, conversation: string) {
   }, [workspace, conversation, merge, flush, updateCursor, updateQueue]);
 
   const actions = conversationActions({
-    socket,
-    queue,
-    typingSent,
-    readVisible,
+    getSocket: () => socket.current,
+    getQueue: () => queue.current,
+    getTyping: () => typingSent.current,
+    setTyping: (value) => { typingSent.current = value; },
+    setVisible: (value) => { readVisible.current = value; },
     updateQueue,
     updateCursor,
     setMutationError,

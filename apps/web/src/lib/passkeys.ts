@@ -89,7 +89,7 @@ export async function completePasskeyLogin({ options, challenge }: PasskeyLoginC
   return post("/auth/passkey/login/finish", { challenge, credential: serialize(credential) });
 }
 
-export async function usePasskey(
+export async function performPasskey(
   mode: "register" | "remove" | "stepup",
   input: Record<string, string>,
 ) {

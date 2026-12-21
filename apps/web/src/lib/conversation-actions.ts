@@ -8,40 +8,40 @@ export type PendingMessage = {
   state: SendState;
 };
 
-type Ref<T> = { current: T };
-
 export function conversationActions({
-  socket,
-  queue,
-  typingSent,
-  readVisible,
+  getSocket,
+  getQueue,
+  getTyping,
+  setTyping,
+  setVisible,
   updateQueue,
   updateCursor,
   setMutationError,
 }: {
-  socket: Ref<WebSocket | null>;
-  queue: Ref<Map<string, PendingMessage>>;
-  typingSent: Ref<boolean>;
-  readVisible: Ref<boolean>;
+  getSocket: () => WebSocket | null;
+  getQueue: () => Map<string, PendingMessage>;
+  getTyping: () => boolean;
+  setTyping: (value: boolean) => void;
+  setVisible: (value: boolean) => void;
   updateQueue: () => void;
   updateCursor: () => void;
   setMutationError: (value: string) => void;
 }) {
   function send(body: string, replyTo?: string, files?: string[]) {
     const clientId = crypto.randomUUID();
-    queue.current.set(clientId, { clientId, body, replyTo, files, state: "sending" });
+    getQueue().set(clientId, { clientId, body, replyTo, files, state: "sending" });
     updateQueue();
-    sendFrame(socket.current, { type: "typing.stop" });
-    typingSent.current = false;
-    sendFrame(socket.current, { type: "message.send", clientId, body, replyTo, files });
+    sendFrame(getSocket(), { type: "typing.stop" });
+    setTyping(false);
+    sendFrame(getSocket(), { type: "message.send", clientId, body, replyTo, files });
   }
 
   function retry(clientId: string) {
-    const item = queue.current.get(clientId);
+    const item = getQueue().get(clientId);
     if (!item) return;
-    queue.current.set(clientId, { ...item, state: "sending" });
+    getQueue().set(clientId, { ...item, state: "sending" });
     updateQueue();
-    sendFrame(socket.current, {
+    sendFrame(getSocket(), {
       type: "message.send",
       clientId,
       body: item.body,
@@ -52,7 +52,7 @@ export function conversationActions({
 
   function react(messageId: string, reaction: string, add: boolean) {
     setMutationError("");
-    if (!sendFrame(socket.current, { type: "reaction.set", messageId, reaction, add })) {
+    if (!sendFrame(getSocket(), { type: "reaction.set", messageId, reaction, add })) {
       setMutationError("Reconnect before reacting.");
     }
   }
@@ -60,7 +60,7 @@ export function conversationActions({
   function mutate(messageId: string, body: string | null) {
     setMutationError("");
     if (
-      !sendFrame(socket.current, {
+      !sendFrame(getSocket(), {
         type: body === null ? "message.delete" : "message.edit",
         messageId,
         body: body ?? "",
@@ -71,16 +71,16 @@ export function conversationActions({
   }
 
   function setComposerTyping(value: boolean) {
-    if (value && !typingSent.current)
-      typingSent.current = sendFrame(socket.current, { type: "typing.start" });
-    if (!value && typingSent.current) {
-      sendFrame(socket.current, { type: "typing.stop" });
-      typingSent.current = false;
+    if (value && !getTyping())
+      setTyping(sendFrame(getSocket(), { type: "typing.start" }));
+    if (!value && getTyping()) {
+      sendFrame(getSocket(), { type: "typing.stop" });
+      setTyping(false);
     }
   }
 
   function setAtBottom(value: boolean) {
-    readVisible.current = value;
+    setVisible(value);
     if (value) updateCursor();
   }
 

@@ -76,7 +76,7 @@ func testStore(t *testing.T) *repositories.Store {
 		if _, err := admin.Exec(ctx, "DROP SCHEMA "+schema+" CASCADE"); err != nil {
 			t.Error(err)
 		}
-		_ = admin.Close()
+		admin.Close()
 	})
 	if err := database.Migrate(ctx, pool); err != nil {
 		t.Fatal(err)

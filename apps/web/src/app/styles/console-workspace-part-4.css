@@ -1,0 +1,96 @@
+
+.console-lineage-filters input,
+.console-lineage-filters select {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid var(--stroke-hover);
+  border-radius: 8px;
+  background: var(--surface-primary);
+  color: var(--content-primary);
+  font: 400 14px / 1.3 var(--font-sans);
+}
+
+.console-lineage-nodes {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.console-lineage-node {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--stroke-primary);
+  border-radius: 9px;
+  background: var(--surface-secondary);
+}
+
+.console-lineage-node button {
+  display: grid;
+  width: 100%;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--content-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.console-lineage-node strong {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+
+.console-lineage-node small {
+  overflow-wrap: anywhere;
+  color: var(--content-secondary);
+}
+
+.console-lineage-node-kind {
+  color: var(--content-tertiary);
+  font-size: 11px;
+  text-transform: capitalize;
+}
+
+.console-lineage-node.is-source {
+  border-color: var(--stroke-hover);
+  background: var(--surface-primary);
+}
+
+.console-lineage-node.is-related,
+.console-lineage-node.is-selected {
+  border-color: var(--content-secondary);
+}
+
+.console-lineage-node button:focus-visible {
+  outline: 2px solid var(--content-primary);
+  outline-offset: 3px;
+}
+
+.console-lineage-details {
+  display: grid;
+  gap: 6px;
+  padding: 16px;
+  border: 1px solid var(--stroke-primary);
+  border-radius: 9px;
+  background: var(--surface-secondary);
+}
+
+.console-lineage-details h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+
+.console-lineage-details p,
+.console-lineage-details time {
+  overflow-wrap: anywhere;
+  color: var(--content-secondary);
+  font-size: 13px;
+}
+
+.console-lineage-details p {
+  margin: 0;
+}

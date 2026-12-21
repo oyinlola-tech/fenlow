@@ -3,7 +3,7 @@
 import { fenlowFetch } from "../../lib/fenlow-fetch";
 
 import { useState } from "react";
-import { usePasskey } from "../../lib/passkeys";
+import { performPasskey } from "../../lib/passkeys";
 
 const base = `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080"}/v1/auth/security`;
 
@@ -25,7 +25,7 @@ export function SensitiveVerification({
       if (!status.ok) throw new Error();
       const security = (await status.json()) as { passkeyEnabled: boolean };
       if (security.passkeyEnabled) {
-        await usePasskey("stepup", {});
+        await performPasskey("stepup", {});
       } else {
         const response = await fenlowFetch(base + "/verify-sensitive", {
           method: "POST",

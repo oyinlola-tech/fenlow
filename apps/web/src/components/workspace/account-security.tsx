@@ -4,7 +4,7 @@ import { fenlowFetch } from "../../lib/fenlow-fetch";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { usePasskey } from "../../lib/passkeys";
+import { performPasskey } from "../../lib/passkeys";
 import { PasswordFields } from "./password-fields";
 
 const endpoint = `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080"}/v1/auth/security`;
@@ -40,7 +40,7 @@ export function AccountSecurity() {
     setBusy(true);
     setMessage("");
     try {
-      await usePasskey(
+      await performPasskey(
         mode,
         Object.fromEntries(Array.from(data.entries(), ([key, value]) => [key, String(value)])),
       );
@@ -63,7 +63,7 @@ export function AccountSecurity() {
       );
       delete payload.confirmPassword;
       if (passkey && (path === "/authenticator/begin" || path === "/authenticator/disable")) {
-        const result = await usePasskey("stepup", {});
+        const result = await performPasskey("stepup", {});
         payload.proof = result.proof;
       }
       const result = await request(path, payload);
@@ -193,7 +193,7 @@ export function AccountSecurity() {
               if (passkey) {
                 setBusy(true);
                 try {
-                  const result = await usePasskey("stepup", {});
+                  const result = await performPasskey("stepup", {});
                   data.set("proof", result.proof);
                 } catch {
                   setMessage("Passkey verification was cancelled or failed.");

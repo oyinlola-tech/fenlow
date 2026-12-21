@@ -4,15 +4,12 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ResponseError, type Member, type Workspace } from "@fenlow/api-client";
 import { api } from "../../lib/api-client";
-import { Logo } from "../logo";
+import { WorkspaceHeader } from "./workspace-header";
 import { WorkspaceAuthForm } from "./workspace-auth-form";
-import { removeBrowserPush } from "../../lib/notification-settings";
 import { AuthHeader } from "./auth-page";
 import { LibraryContainers } from "./library-containers";
-import { NotificationInbox } from "./notification-inbox";
 import { WorkspaceMessages } from "./workspace-messages";
 import { MediaLibrary } from "./media-library";
-import { ThemeSelect } from "../theme/theme-provider";
 import { WorkspaceHome, type WorkspaceSection } from "./workspace-home";
 import { WorkspaceNavigation, sectionTitles } from "./workspace-navigation";
 import { WorkspaceBilling } from "./workspace-billing";
@@ -125,42 +122,15 @@ export function WorkspaceApp({
       {workspaces === null ? (
         <AuthHeader />
       ) : (
-        <header className="console-header">
-          <Link href="/" aria-label="Fenlow home">
-            <Logo />
-          </Link>
-          <div className="console-account">
-            {current && (
-              <NotificationInbox
-                key={current.id}
-                workspace={current.id}
-                onOpen={(conversation) => {
-                  setNotificationConversation(conversation);
-                  setSection("messages");
-                }}
-              />
-            )}
-            <ThemeSelect />
-            <Link className="console-button" href="/account-security">
-              Account security
-            </Link>
-            {workspaces !== null && (
-              <button
-                className="console-button"
-                onClick={() =>
-                  run(async () => {
-                    await removeBrowserPush().catch(() => undefined);
-                    await api.logout();
-                    setWorkspaces(null);
-                    setSection("overview");
-                  })
-                }
-              >
-                Sign out
-              </button>
-            )}
-          </div>
-        </header>
+        <WorkspaceHeader current={current} onNotification={(conversation) => {
+          setNotificationConversation(conversation);
+          setSection("messages");
+        }} onSignOut={() => run(async () => {
+          await removeBrowserPush().catch(() => undefined);
+          await api.logout();
+          setWorkspaces(null);
+          setSection("overview");
+        })} />
       )}
       {loading ? (
         <div className="console-state">Loading workspace…</div>
