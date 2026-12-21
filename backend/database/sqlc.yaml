@@ -1,0 +1,16 @@
+version: "2"
+sql:
+  - engine: postgresql
+    schema: migrations/001_foundation.sql
+    queries: queries
+    gen:
+      go:
+        package: dbgen
+        out: ../internal/databases/dbgen
+        sql_package: pgx/v5
+        emit_interface: true
+        overrides:
+          - db_type: uuid
+            go_type: github.com/google/uuid.UUID
+          - db_type: timestamptz
+            go_type: time.Time

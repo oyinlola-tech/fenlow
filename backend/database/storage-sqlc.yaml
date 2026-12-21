@@ -1,0 +1,18 @@
+version: "2"
+sql:
+  - engine: postgresql
+    schema:
+      - migrations/001_foundation.sql
+      - migrations/007_storage_reservations.sql
+      - migrations/008_upload_sessions.sql
+    queries: storage_queries
+    gen:
+      go:
+        package: storagedbgen
+        out: ../internal/databases/storagedbgen
+        sql_package: pgx/v5
+        overrides:
+          - db_type: uuid
+            go_type: github.com/google/uuid.UUID
+          - db_type: timestamptz
+            go_type: time.Time

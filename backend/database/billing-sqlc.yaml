@@ -1,0 +1,17 @@
+version: "2"
+sql:
+  - engine: postgresql
+    schema:
+      - migrations/001_foundation.sql
+      - migrations/012_billing.sql
+    queries: billing_queries
+    gen:
+      go:
+        package: billingdbgen
+        out: ../internal/databases/billingdbgen
+        sql_package: pgx/v5
+        overrides:
+          - db_type: uuid
+            go_type: github.com/google/uuid.UUID
+          - db_type: timestamptz
+            go_type: time.Time

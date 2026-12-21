@@ -1,0 +1,31 @@
+package administration
+
+import (
+	"fenlow/backend/internal/configs"
+	"fenlow/backend/internal/jobs"
+	"fenlow/backend/internal/repositories"
+ "github.com/redis/go-redis/v9"
+)
+
+type Service struct {
+	DummyHash string
+	Store *repositories.StaffStore
+	Config configs.StaffConfig
+	Emails jobs.EmailSender
+ Cache *redis.Client
+}
+
+type Principal struct {
+	ID string `json:"id"`
+	Role string `json:"role"`
+	Permissions []string `json:"permissions"`
+}
+
+func (p Principal) Has(permission string) bool {
+	for _, assigned := range p.Permissions {
+		if assigned == permission {
+			return true
+		}
+	}
+	return false
+}

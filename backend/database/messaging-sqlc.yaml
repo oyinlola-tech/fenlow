@@ -1,0 +1,21 @@
+version: "2"
+sql:
+  - engine: postgresql
+    schema:
+      - migrations/001_foundation.sql
+      - migrations/006_messages.sql
+      - migrations/013_message_encryption.sql
+      - migrations/014_conversations.sql
+    queries: messaging_queries
+    gen:
+      go:
+        package: messagingdbgen
+        out: ../internal/databases/messagingdbgen
+        sql_package: pgx/v5
+        overrides:
+          - column: workspace_messages.reply_to
+            go_type: github.com/jackc/pgx/v5/pgtype.UUID
+          - db_type: uuid
+            go_type: github.com/google/uuid.UUID
+          - db_type: timestamptz
+            go_type: time.Time

@@ -1,0 +1,22 @@
+package queries
+
+import (
+	"context"
+	"errors"
+	appErrors "fenlow/backend/internal/errors"
+	"fenlow/backend/internal/lib"
+	"fenlow/backend/internal/repositories"
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+)
+
+func SessionUser(ctx context.Context, store *repositories.Store, token string) (uuid.UUID, error) {
+	if token == "" {
+		return uuid.Nil, appErrors.Unauthenticated
+	}
+	user, err := store.Queries.GetSessionUser(ctx, lib.TokenHash(token))
+	if errors.Is(err, pgx.ErrNoRows) {
+		return uuid.Nil, appErrors.Unauthenticated
+	}
+	return user.ID, err
+}

@@ -1,0 +1,44 @@
+package middleware
+
+import (
+	"net/http"
+	"strings"
+)
+
+func Origin(allowed string, staffOrigins ...string) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			origin := r.Header.Get("Origin")
+			permitted := origin == strings.TrimRight(allowed, "/")
+			if strings.HasPrefix(r.URL.Path, "/v1/admin/") {
+				for _, staffOrigin := range staffOrigins {
+					if origin == staffOrigin {
+						permitted = true
+					}
+				}
+			}
+			if origin != "" && !permitted {
+				http.Error(w, "origin denied", http.StatusForbidden)
+				return
+			}
+			if origin != "" {
+				w.Header().Set("Access-Control-Allow-Origin", origin)
+				w.Header().Set("Access-Control-Allow-Credentials", "true")
+				w.Header().Add("Vary", "Origin")
+				w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Fenlow-Client")
+				w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+			}
+			if r.Method == http.MethodOptions {
+				w.WriteHeader(http.StatusNoContent)
+				return
+			}
+			if r.Method != http.MethodGet && r.Method != http.MethodHead && origin == "" {
+				if _, err := r.Cookie("fenlow_session"); err == nil {
+					http.Error(w, "origin required", http.StatusForbidden)
+					return
+				}
+			}
+			next.ServeHTTP(w, r)
+		})
+	}
+}

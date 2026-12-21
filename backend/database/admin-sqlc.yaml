@@ -1,0 +1,21 @@
+version: "2"
+sql:
+  - engine: postgresql
+    schema:
+      - migrations/001_foundation.sql
+      - migrations/002_staff.sql
+      - migrations/003_support_access.sql
+      - migrations/004_support_notes.sql
+      - sqlc/river_projection.sql
+    queries: admin_queries
+    gen:
+      go:
+        package: admindbgen
+        out: ../internal/databases/admindbgen
+        sql_package: pgx/v5
+        emit_interface: true
+        overrides:
+          - db_type: uuid
+            go_type: github.com/google/uuid.UUID
+          - db_type: timestamptz
+            go_type: time.Time

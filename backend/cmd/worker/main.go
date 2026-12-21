@@ -1,0 +1,75 @@
+package main
+
+import (
+	"context"
+	"fenlow/backend/internal/configs"
+	"fenlow/backend/internal/jobs"
+	"fenlow/backend/internal/loaders"
+	"fenlow/backend/internal/lib"
+	"fenlow/backend/internal/repositories"
+	"fenlow/backend/internal/workers"
+	"fmt"
+	"github.com/riverqueue/river"
+	"github.com/riverqueue/river/riverdriver/riverpgxv5"
+	"log"
+	"os"
+	"os/signal"
+	"syscall"
+)
+
+func main() {
+	if err := run(); err != nil {
+		log.Fatal(err)
+	}
+}
+func run() error {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	config, err := configs.Load()
+	if err != nil {
+		return err
+	}
+	notifications, err := configs.LoadNotifications()
+	if err != nil { return err }
+	if config.SMTPAddress == "" || config.MailFrom == "" {
+		return fmt.Errorf("SMTP_ADDRESS and MAIL_FROM are required")
+	}
+	pool, err := loaders.Database(ctx, config.DatabaseURL)
+	if err != nil {
+		return err
+	}
+	defer pool.Close()
+	cache, err := loaders.Redis(ctx, config.RedisURL)
+	if err != nil { return err }
+	defer func() { _ = cache.Close() }()
+	go workers.RunTrialCampaigns(ctx, repositories.New(pool))
+	go workers.RunMessageOutbox(ctx, repositories.New(pool), cache)
+	storage, err := configs.LoadStorage()
+	if err != nil {
+		return err
+	}
+	workersList := river.NewWorkers()
+	river.AddWorker(workersList, &jobs.EmailWorker{Config: config, Pool: pool})
+	river.AddWorker(workersList, &workers.BillingMaintenance{Store: repositories.New(pool)})
+	if storage != nil {
+		river.AddWorker(workersList, &workers.VerifyUpload{Store: repositories.New(pool), Storage: storage})
+	}
+	client, err := river.NewClient(riverpgxv5.New(pool), &river.Config{
+		Queues: map[string]river.QueueConfig{river.QueueDefault: {MaxWorkers: 4}}, Workers: workersList, PeriodicJobs: []*river.PeriodicJob{workers.BillingSchedule()},
+	})
+	if err != nil {
+		return err
+	}
+	if err := client.Start(ctx); err != nil {
+		return err
+	}
+	notificationStore := repositories.New(pool)
+	notificationStore.MessageKey = lib.MessageEncryptionKey(config.JobKey)
+	go workers.RunNotificationDelivery(ctx, notificationStore, &jobs.EmailQueue{Client: client, Key: config.JobKey}, notifications, config.WebURL)
+	go workers.EncryptLegacyMessages(ctx, repositories.New(pool), lib.MessageEncryptionKey(config.JobKey))
+	if storage != nil {
+		go workers.RunStorageCleanup(ctx, repositories.New(pool), storage)
+	}
+	<-ctx.Done()
+	return client.Stop(context.Background())
+}

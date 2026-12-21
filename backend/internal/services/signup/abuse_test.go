@@ -1,0 +1,34 @@
+package signup
+
+import (
+	"context"
+	"fenlow/backend/internal/configs"
+	"errors"
+	appErrors "fenlow/backend/internal/errors"
+	"github.com/redis/go-redis/v9"
+	"os"
+	"testing"
+	"time"
+)
+
+func TestTemporaryChallengeCooldown(t *testing.T) {
+	url := os.Getenv("REDIS_URL")
+	if url == "" { t.Skip("REDIS_URL is required") }
+	options, err := redis.ParseURL(url)
+	if err != nil { t.Fatal(err) }
+	cache := redis.NewClient(options)
+	defer cache.Close()
+	ctx := context.Background()
+	remote := "192.0.2.243:4000"
+	failures, cooldown := signupKeys(remote)
+	otherFailures, otherCooldown := signupKeys("192.0.2.244:4000")
+	loginFailures, loginChallenge := loginRiskKeys(remote)
+	verificationFailures, verificationCooldown := verificationKeys(remote)
+	defer cache.Del(ctx, failures, cooldown, otherFailures, otherCooldown, loginFailures, loginChallenge, verificationFailures, verificationCooldown)
+	v := Verifier{Cache:cache, Policy:configs.SignupPolicy{FailureLimit:2, FailureWindow:time.Minute, Cooldown:time.Minute}}
+	if err := v.ChallengeFailure(ctx,remote); err != nil { t.Fatal(err) }
+	if err := v.CheckCooldown(ctx,remote); err != nil { t.Fatal(err) }
+	if err := v.ChallengeFailure(ctx,remote); err != nil { t.Fatal(err) }
+	if err := v.CheckCooldown(ctx,"192.0.2.243:5000"); !errors.Is(err,appErrors.LimitReached) { t.Fatalf("expected cooldown: %v",err) }
+	if err := v.CheckCooldown(ctx,"192.0.2.244:4000"); err != nil { t.Fatal(err) }
+}

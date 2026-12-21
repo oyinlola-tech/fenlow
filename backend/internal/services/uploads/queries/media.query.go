@@ -1,0 +1,50 @@
+package queries
+
+import (
+	"context"
+	"errors"
+	"fenlow/backend/internal/constants"
+	"fenlow/backend/internal/databases/storagedbgen"
+	"fenlow/backend/internal/enums"
+	appErrors "fenlow/backend/internal/errors"
+	"fenlow/backend/internal/repositories"
+	"fenlow/backend/internal/services/workspaces"
+	"fenlow/backend/internal/storage/routing"
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+	"time"
+)
+
+func ListMedia(ctx context.Context, store *repositories.Store, workspaceID, actorID uuid.UUID) ([]storagedbgen.MediaFile, error) {
+	if err := workspaces.RequireMembership(ctx, store.Queries, workspaceID, actorID, false); err != nil {
+		return nil, err
+	}
+	return storagedbgen.New(store.Pool).ListMediaFiles(ctx, workspaceID)
+}
+
+func DownloadURL(ctx context.Context, store *repositories.Store, router *routing.Router, workspaceID, actorID, id uuid.UUID) (string, error) {
+	if router == nil {
+		return "", appErrors.Unavailable
+	}
+	if err := workspaces.RequireMembership(ctx, store.Queries, workspaceID, actorID, false); err != nil {
+		return "", err
+	}
+	storage := storagedbgen.New(store.Pool)
+	if _, err := storage.GetMediaFile(ctx, storagedbgen.GetMediaFileParams{WorkspaceID: workspaceID, ID: id}); errors.Is(err, pgx.ErrNoRows) {
+		return "", appErrors.NotFound
+	} else if err != nil {
+		return "", err
+	}
+	reservation, err := storage.GetStorageReservation(ctx, storagedbgen.GetStorageReservationParams{WorkspaceID: workspaceID, ID: id})
+	if err != nil {
+		return "", err
+	}
+	if reservation.Status != "completed" {
+		return "", appErrors.Conflict
+	}
+	client, err := router.For(enums.StorageProvider(reservation.Provider), reservation.Bucket)
+	if err != nil {
+		return "", err
+	}
+	return client.SignGet(reservation.ObjectKey, constants.UploadURLDuration, time.Now())
+}
