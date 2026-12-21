@@ -49,7 +49,7 @@ func RequestAudit(ctx context.Context, service *administration.Service, principa
 	rows, err := service.Store.Pool.Query(ctx, `
 		SELECT row_to_json(a) FROM (
 			SELECT id, source, method, route, actor_id, workspace_id, app_version, platform,
-				origin, hostname, started_at, status, duration_ms, decision, challenge_action, challenge_outcome, auth_outcome
+				origin, hostname, started_at, status, duration_ms, decision, challenge_action, challenge_outcome, auth_outcome, challenge_reason, hostname_validation, rate_limit
 			FROM request_audit
 			WHERE ($1::timestamptz IS NULL OR started_at >= $1)
 			AND ($2::timestamptz IS NULL OR started_at < $2)

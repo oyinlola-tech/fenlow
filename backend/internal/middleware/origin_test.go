@@ -16,6 +16,7 @@ func TestStaffOriginsDoNotAuthorizeCustomerRequests(t *testing.T) {
 		status int
 	}{
 		{"/v1/admin/overview", "tauri://localhost", http.StatusNoContent},
+		{"/v1/admin/overview", "https://web.example", http.StatusForbidden},
 		{"/v1/workspaces", "tauri://localhost", http.StatusForbidden},
 		{"/v1/admin/overview", "https://untrusted.example", http.StatusForbidden},
 		{"/v1/workspaces", "https://web.example", http.StatusNoContent},
@@ -28,5 +29,19 @@ func TestStaffOriginsDoNotAuthorizeCustomerRequests(t *testing.T) {
 		if response.Code != test.status {
 			t.Errorf("%s %s: got %d, want %d", test.path, test.origin, response.Code, test.status)
 		}
+	}
+}
+
+func TestOriginRejectsMismatchedReferer(t *testing.T) {
+	handler := Origin("https://web.example")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	request := httptest.NewRequest(http.MethodGet, "/v1/workspaces", nil)
+	request.Header.Set("Origin", "https://web.example")
+	request.Header.Set("Referer", "https://other.example/page")
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response, request)
+	if response.Code != http.StatusForbidden {
+		t.Fatalf("got %d", response.Code)
 	}
 }

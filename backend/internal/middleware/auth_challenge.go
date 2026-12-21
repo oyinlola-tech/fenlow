@@ -71,11 +71,21 @@ func AuthChallenge(verifier ChallengeVerifier, config configs.RequestSecurity, c
 				err = verifier.VerifyAction(r.Context(), input.Token, action)
 				if err != nil {
 					meta.Challenge, meta.Decision = "failed", "challenge_denied"
+					meta.ChallengeReason = "invalid_token"
+					var reason interface{ Reason() string }
+					if errors.As(err, &reason) {
+						meta.ChallengeReason = reason.Reason()
+					}
+					meta.HostnameValidation = "not_checked"
+					if meta.ChallengeReason == "hostname_mismatch" {
+						meta.HostnameValidation = "failed"
+					}
 					_ = verifier.Record(r.Context(), "challenge_failed")
 					status := http.StatusForbidden
 					if errors.Is(err, appErrors.ErrUnavailable) {
 						status = http.StatusServiceUnavailable
 						meta.Challenge = "unavailable"
+						meta.ChallengeReason = "verification_unavailable"
 					}
 					w.Header().Set("Content-Type", "application/json")
 					w.WriteHeader(status)
@@ -83,6 +93,7 @@ func AuthChallenge(verifier ChallengeVerifier, config configs.RequestSecurity, c
 					return
 				}
 				meta.Challenge, meta.Decision = "passed", "web_challenge"
+				meta.HostnameValidation = "passed"
 			case requestmeta.Mobile, requestmeta.Desktop:
 				meta.Action = "native_attestation"
 				claims, verifyErr := requestmeta.VerifyAttestation(r.Header.Get("X-Fenlow-Attestation"),

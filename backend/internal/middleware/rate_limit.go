@@ -10,6 +10,7 @@ import (
 	"github.com/redis/go-redis/v9"
 
 	"fenlow/backend/internal/lib"
+	"fenlow/backend/internal/requestmeta"
 )
 
 var increment = redis.NewScript(`
@@ -36,15 +37,24 @@ func rateLimit(client *redis.Client, max int64, period time.Duration, scope stri
 			key := "fenlow:rate:" + scope + ":" + hex.EncodeToString(lib.TokenHash(host))
 			count, err := increment.Run(r.Context(), client, []string{key}, int64(period.Seconds())).Int64()
 			if err != nil {
+				if meta := requestmeta.From(r.Context()); meta != nil {
+					meta.RateLimit = "unavailable"
+				}
 				http.Error(w, "service unavailable", http.StatusServiceUnavailable)
 				return
 			}
 			if count > max {
+				if meta := requestmeta.From(r.Context()); meta != nil {
+					meta.RateLimit, meta.Decision = "limited", "rate_limited"
+				}
 				if count == max+1 && onLimit != nil {
 					_ = onLimit(r.Context())
 				}
 				http.Error(w, "too many requests", http.StatusTooManyRequests)
 				return
+			}
+			if meta := requestmeta.From(r.Context()); meta != nil {
+				meta.RateLimit = "passed"
 			}
 			next.ServeHTTP(w, r)
 		})

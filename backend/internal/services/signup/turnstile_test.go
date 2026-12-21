@@ -58,3 +58,25 @@ func TestLoginChallengeRequiresLoginAction(t *testing.T) {
 		t.Fatal("signup challenge accepted for login")
 	}
 }
+
+func TestChallengeFailureReasons(t *testing.T) {
+	cases := []struct {
+		response string
+		reason string
+	}{
+		{`{"success":false}`, "invalid_token"},
+		{`{"success":true,"action":"web_login","hostname":"fenlow.example"}`, "action_mismatch"},
+		{`{"success":true,"action":"web_signup","hostname":"other.example"}`, "hostname_mismatch"},
+	}
+	for _, tc := range cases {
+		v := Verifier{
+			Config: configs.Turnstile{Secret: "test", Hostname: "fenlow.example"},
+			Client: &http.Client{Transport: challengeTransport{body: tc.response}},
+		}
+		err := v.verifyAction(context.Background(), "token", "web_signup")
+		var failure ChallengeError
+		if !errors.As(err, &failure) || failure.Reason() != tc.reason {
+			t.Errorf("expected %s, got %v", tc.reason, err)
+		}
+	}
+}

@@ -40,6 +40,9 @@ type Request struct {
 	Decision     string
 	Action       string
 	Challenge    string
+	ChallengeReason string
+	HostnameValidation string
+	RateLimit string
 }
 
 type key struct{}

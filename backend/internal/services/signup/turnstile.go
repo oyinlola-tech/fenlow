@@ -16,7 +16,17 @@ import (
 	"fenlow/backend/internal/configs"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/repositories"
+	"fenlow/backend/internal/requestmeta"
 )
+
+type ChallengeError struct {
+	Kind string
+	Err error
+}
+
+func (e ChallengeError) Error() string { return e.Err.Error() }
+func (e ChallengeError) Unwrap() error { return e.Err }
+func (e ChallengeError) Reason() string { return e.Kind }
 
 type Verifier struct {
 	Config configs.Turnstile
@@ -39,13 +49,17 @@ func (v *Verifier) VerifyAction(ctx context.Context, token, action string) error
 		return err
 	}
 	if tag.RowsAffected() != 1 {
-		return appErrors.ErrInvalid
+		return ChallengeError{Kind: "replayed", Err: appErrors.ErrInvalid}
 	}
 	return nil
 }
 
 func (v *Verifier) Record(ctx context.Context, outcome string) error {
-	_, err := v.Store.Pool.Exec(ctx, "INSERT INTO signup_security_events(outcome,correlation_id) VALUES ($1,$2)", outcome, chimiddleware.GetReqID(ctx))
+	id := chimiddleware.GetReqID(ctx)
+	if meta := requestmeta.From(ctx); meta != nil {
+		id = meta.ID
+	}
+	_, err := v.Store.Pool.Exec(ctx, "INSERT INTO signup_security_events(outcome,correlation_id) VALUES ($1,$2)", outcome, id)
 	return err
 }
 
@@ -85,8 +99,14 @@ func (v *Verifier) verifyAction(ctx context.Context, token, action string) error
 			return appErrors.ErrUnavailable
 		}
 	}
-	if !result.Success || result.Action != action || !strings.EqualFold(result.Hostname, v.Config.Hostname) {
-		return appErrors.ErrInvalid
+	if !result.Success {
+		return ChallengeError{Kind: "invalid_token", Err: appErrors.ErrInvalid}
+	}
+	if result.Action != action {
+		return ChallengeError{Kind: "action_mismatch", Err: appErrors.ErrInvalid}
+	}
+	if !strings.EqualFold(result.Hostname, v.Config.Hostname) {
+		return ChallengeError{Kind: "hostname_mismatch", Err: appErrors.ErrInvalid}
 	}
 	return nil
 }
