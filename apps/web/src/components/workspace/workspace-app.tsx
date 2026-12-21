@@ -139,7 +139,14 @@ export function WorkspaceApp({ initialMode = "login", authOnly = false }: { init
                     if (authOnly) { window.location.assign("/workspace"); return; }
                     await refresh();
                   } catch (error) {
-                    if (error instanceof LoginPasskeyRequired) throw new Error("This browser is unfamiliar. Sign in with your passkey to verify your identity.");
+                    if (error instanceof LoginPasskeyRequired) {
+                      await usePasskey("login", { email, password, code: String(data.get("code") ?? "") });
+                      setMfaRequired(false);
+                      setLoginChallenge(false);
+                      if (authOnly) { window.location.assign("/workspace"); return; }
+                      await refresh();
+                      return;
+                    }
                     if (error instanceof LoginMFARequired) {
                       setMfaRequired(true);
                       throw new Error("Enter the code from your authenticator app to continue.");
@@ -164,16 +171,6 @@ export function WorkspaceApp({ initialMode = "login", authOnly = false }: { init
               {(mode === "register" || loginChallenge) && <SignupChallenge onToken={setChallenge} reset={challengeReset}
                 action={mode === "register" ? "signup" : "login"} />}
               <button className="console-button is-primary" disabled={busy || ((mode === "register" || loginChallenge) && !challenge)}>{mode === "login" ? "Sign in" : "Register"}</button>
-              {mode === "login" && <button type="button" className="console-button" disabled={busy} onClick={(event) => {
-                const email = event.currentTarget.form?.elements.namedItem("email");
-                if (!(email instanceof HTMLInputElement) || !email.reportValidity()) return;
-                void run(async () => {
-                  await usePasskey("login", { email: email.value });
-                  setMfaRequired(false);
-                  if (authOnly) { window.location.assign("/workspace"); return; }
-                  await refresh();
-                });
-              }}>Sign in with a passkey</button>}
             </form>
             {mode === "login" && <nav className="auth-recovery-links" aria-label="Account recovery">
               <Link className="console-text-button" href="/forgot-password">Forgot password?</Link>

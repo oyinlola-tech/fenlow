@@ -93,7 +93,7 @@ func (a *Auth) BeginPasskeyRegistration(ctx context.Context, id uuid.UUID, passw
 	return options, token, err
 }
 
-func (a *Auth) BeginPasskeyLogin(ctx context.Context, email string) (any, string, error) {
+func (a *Auth) BeginPasskeyLogin(ctx context.Context, email, password, code string) (any, string, error) {
 	rp, err := a.relyingParty()
 	if err != nil { return nil, "", err }
 	var options any
@@ -101,6 +101,12 @@ func (a *Auth) BeginPasskeyLogin(ctx context.Context, email string) (any, string
 	err = a.Store.Transaction(ctx, func(q *dbgen.Queries, tx pgx.Tx) error {
 		user, err := q.GetUserByEmail(ctx, strings.ToLower(strings.TrimSpace(email)))
 		if err != nil || !user.VerifiedAt.Valid { return appErrors.Unauthenticated }
+		if _, err := a.lockCustomer(ctx, q, tx, user.ID, password); err != nil { return err }
+		var totp bool
+		if err := tx.QueryRow(ctx, "SELECT EXISTS(SELECT 1 FROM customer_totp WHERE user_id=$1 AND confirmed)", user.ID).Scan(&totp); err != nil { return err }
+		if totp {
+			if err := a.verifyCustomerMFA(ctx, tx, user.ID, code); err != nil { return err }
+		}
 		u, err := loadPasskeyUser(ctx, tx, user.ID)
 		if err != nil || len(u.credentials) == 0 { return appErrors.Unauthenticated }
 		assertion, session, err := rp.BeginLogin(u, webauthn.WithUserVerification(protocol.VerificationRequired))

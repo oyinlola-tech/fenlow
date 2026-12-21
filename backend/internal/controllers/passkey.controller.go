@@ -40,9 +40,9 @@ func (c *AuthController) FinishPasskeyRegistration(w http.ResponseWriter, r *htt
 }
 
 func (c *AuthController) BeginPasskeyLogin(w http.ResponseWriter, r *http.Request) {
-	var input struct { Email string `json:"email"` }
+	var input struct { Email string `json:"email"`; Password string `json:"password"`; Code string `json:"code"` }
 	if !decode(w, r, &input) { return }
-	options, challenge, err := c.Auth.BeginPasskeyLogin(r.Context(), input.Email)
+	options, challenge, err := c.Auth.BeginPasskeyLogin(r.Context(), input.Email, input.Password, input.Code)
 	if err != nil { fail(w, err); return }
 	w.Header().Set("Cache-Control", "no-store")
 	respond(w, http.StatusOK, map[string]any{"options": options, "challenge": challenge})
@@ -91,7 +91,7 @@ func (c *AuthController) BeginPasskeyStepUp(w http.ResponseWriter, r *http.Reque
 func (c *AuthController) FinishPasskeyStepUp(w http.ResponseWriter, r *http.Request) {
 	var input passkeyFinish
 	if !decode(w, r, &input) { return }
-	proof, err := c.Auth.FinishPasskeyStepUp(r.Context(), middleware.UserID(r.Context()), input.Challenge, input.request(r))
+	proof, err := c.Auth.FinishPasskeyStepUp(r.Context(), middleware.UserID(r.Context()), input.Challenge, middleware.SessionToken(r), input.request(r))
 	if err != nil { fail(w, err); return }
 	w.Header().Set("Cache-Control", "no-store")
 	respond(w, http.StatusOK, map[string]string{"proof": proof})

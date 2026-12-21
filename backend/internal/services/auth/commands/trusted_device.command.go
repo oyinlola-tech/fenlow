@@ -16,6 +16,9 @@ func (a *Auth) verifyLoginDevice(ctx context.Context, tx pgx.Tx, id uuid.UUID, c
 	var passkey, totp bool
 	if err := tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM customer_passkeys WHERE user_id=$1),
 		EXISTS(SELECT 1 FROM customer_totp WHERE user_id=$1 AND confirmed)`, id).Scan(&passkey, &totp); err != nil { return err }
+	if totp {
+		if err := a.verifyCustomerMFA(ctx, tx, id, code); err != nil { return err }
+	}
 	if passkey {
 		var trusted bool
 		if device != "" && len(device) <= 256 {
@@ -23,7 +26,6 @@ func (a *Auth) verifyLoginDevice(ctx context.Context, tx pgx.Tx, id uuid.UUID, c
 		}
 		if !trusted { return appErrors.PasskeyRequired }
 	}
-	if totp { return a.verifyCustomerMFA(ctx, tx, id, code) }
 	return nil
 }
 
