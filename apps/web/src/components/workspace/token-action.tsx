@@ -12,7 +12,10 @@ export function TokenAction({ kind }: { kind: "verify" | "invite" }) {
   useEffect(() => { setHasToken(Boolean(new URLSearchParams(window.location.search).get("token"))); }, []);
   return <div className="console-auth"><AuthBrand /><section className="console-auth-card">
     <p className="console-kicker">Fenlow</p><h1>{kind === "verify" ? "Verify email" : "Accept invitation"}</h1>
-    {kind === "verify" && !hasToken && <EmailCodeVerification />}
+    {kind === "verify" && !hasToken && <>
+      <p className="console-muted">Enter the six-digit code sent to your email address.</p>
+      <EmailCodeVerification />
+    </>}
     {(kind === "invite" || hasToken) && <form className="console-form" onSubmit={async (event) => {
       event.preventDefault(); setBusy(true);
       const token = new URLSearchParams(window.location.search).get("token") ?? "";

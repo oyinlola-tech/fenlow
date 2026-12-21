@@ -129,8 +129,8 @@ export function WorkspaceApp({ initialMode = "login", authOnly = false }: { init
                   } finally {
                     setChallenge(""); setChallengeReset((value) => value + 1);
                   }
-                  setMessage("Check your email to verify your account.");
-                  setMode("login");
+                  try { sessionStorage.setItem("fenlow-verification-email", email); } catch {}
+                  window.location.assign("/verify-email");
                 } else {
                   try {
                     await signIn(email, password, loginChallenge ? challenge : undefined, String(data.get("code") ?? ""));
@@ -182,7 +182,6 @@ export function WorkspaceApp({ initialMode = "login", authOnly = false }: { init
               {mode === "login" ? "Create an account" : "Back to sign in"}
             </Link></div>
             {message && <p className="console-message is-error" role="status">{message}</p>}
-            {message === "Check your email to verify your account." && <Link className="console-text-button" href="/verify-email">Enter verification code</Link>}
           </section>
         </div>
       ) : <div className={`console-layout workspace-layout ${collapsed ? "is-collapsed" : ""}`}>

@@ -20,7 +20,7 @@ var emailTemplate = template.Must(template.New("fenlow").Parse(`<!doctype html>
 <body style="margin:0;background:#f3f0eb;color:#211f1d;font-family:Arial,sans-serif">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f3f0eb"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background:#ffffff;border:1px solid #ded9d2;border-radius:16px">
-<tr><td style="padding:28px 32px;border-bottom:1px solid #ded9d2;font-size:25px;font-weight:700;letter-spacing:-1px;color:#211f1d"><span style="color:#e9583d">◆</span> fenlow</td></tr>
+<tr><td style="padding:28px 32px;border-bottom:1px solid #ded9d2;font-size:25px;font-weight:700;letter-spacing:-1px;color:#211f1d"><span style="color:#e9583d">F</span> fenlow</td></tr>
 <tr><td style="padding:32px">
 <p style="margin:0 0 12px;color:#aa402d;font-size:11px;font-weight:700;letter-spacing:2px">FENLOW</p>
 <h1 style="margin:0 0 20px;font-family:Georgia,serif;font-size:34px;line-height:1.15;font-weight:400">{{.Subject}}</h1>
@@ -28,10 +28,12 @@ var emailTemplate = template.Must(template.New("fenlow").Parse(`<!doctype html>
 {{if .ActionURL}}<p style="margin:24px 0"><a href="{{.ActionURL}}" style="display:inline-block;padding:13px 22px;background:#e9583d;color:#171310;text-decoration:none;border-radius:8px;font-weight:700">{{.ActionLabel}}</a></p>
 <p style="font-size:13px;line-height:1.5;color:#625d57;overflow-wrap:anywhere">If the button does not work, open this link<br><a href="{{.ActionURL}}" style="color:#aa402d">{{.ActionURL}}</a></p>{{end}}
 </td></tr>
-<tr><td style="padding:22px 32px;background:#f8f5f0;border-top:1px solid #ded9d2;color:#625d57;font-size:13px;line-height:1.6">
-<strong style="color:#211f1d">Fenlow</strong><br>Original media, shared simply.<br>
-{{if .HomeURL}}<a href="{{.HomeURL}}" style="color:#aa402d">Visit Fenlow</a><br>{{end}}
-This is a transactional message from Fenlow. If you did not expect it, you can ignore it.
+<tr><td style="padding:22px 32px;background:#f2683f;border-top:1px solid #ded9d2;color:#211f1d;font-size:13px;line-height:1.6">
+<strong style="font-size:20px;letter-spacing:-1px">fenlow</strong><br>Original media, shared simply.<br>
+{{if .HomeURL}}<a href="{{.HomeURL}}/product" style="color:#211f1d">Product</a> &nbsp;·&nbsp;
+<a href="{{.HomeURL}}/product/sharing" style="color:#211f1d">Sharing</a> &nbsp;·&nbsp;
+<a href="{{.HomeURL}}/account-security" style="color:#211f1d">Account security</a><br>{{end}}
+This is a transactional message from Fenlow. If you did not expect it, review your account security.
 </td></tr></table></td></tr></table></body></html>`))
 
 func renderEmail(message EmailMessage, webURL string) (string, error) {

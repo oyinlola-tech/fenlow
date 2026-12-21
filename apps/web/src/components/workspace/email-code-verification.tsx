@@ -1,11 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export function EmailCodeVerification() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [email, setEmail] = useState("");
+  useEffect(() => {
+    try {
+      setEmail(sessionStorage.getItem("fenlow-verification-email") ?? "");
+      sessionStorage.removeItem("fenlow-verification-email");
+    } catch {}
+  }, []);
 
   return <form className="console-form" onSubmit={async (event) => {
     event.preventDefault();
@@ -21,7 +28,7 @@ export function EmailCodeVerification() {
     } catch { setMessage("The code could not be verified. Request a new email if it has expired."); }
     finally { setBusy(false); }
   }}>
-    <label>Email address<input type="email" name="email" autoComplete="email" required /></label>
+    <label>Email address<input type="email" name="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required /></label>
     <label>Verification code<input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required /></label>
     <button className="console-button is-primary" disabled={busy}>Verify email</button>
     {message && <p role="status">{message}</p>}
