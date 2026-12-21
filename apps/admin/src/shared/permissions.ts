@@ -1,0 +1,22 @@
+export const staffPermissions = {
+  trialsRead: "trials.read",
+  trialsManage: "trials.manage",
+  usersRead: "users.read",
+  workspacesRead: "workspaces.read",
+  operationsRead: "operations.read",
+  adminsRead: "admins.read",
+  adminsManage: "admins.manage",
+  auditRead: "audit.read",
+  supportAccess: "support.access_customer_view",
+  supportRead: "support.read",
+  supportRespond: "support.respond",
+} as const;
+
+export const staffRoles = [
+  "admin",
+  "super_admin",
+  "support_agent",
+  "operations_agent",
+  "billing_administrator",
+  "auditor",
+] as const;

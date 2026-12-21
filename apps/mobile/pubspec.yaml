@@ -1,0 +1,25 @@
+name: fenlow_mobile
+description: Fenlow workspace mobile application
+publish_to: none
+version: 0.1.0+1
+environment:
+  sdk: ^3.14.0
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+  flutter_riverpod: ^3.0.0
+  go_router: ^17.0.0
+  dio: ^5.7.0
+  flutter_secure_storage: ^10.0.0
+  background_downloader: 9.8.1
+  file_picker: ^13.6.3
+  crypto: ^3.0.6
+  fenlow_api_client:
+    path: ../../packages/dart-api-client
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+flutter:
+  uses-material-design: true
