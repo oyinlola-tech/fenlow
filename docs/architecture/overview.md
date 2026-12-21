@@ -50,10 +50,10 @@ See [the updated architecture plan](master-plan.md) and [staff access](../securi
 
 ## Library organization
 
-The library API manages workspace-scoped folders and collections. Members can list them, while owners, administrators and editors can create, rename and delete them. The web workspace exposes these operations. Media attachment, transfers and delivery remain separate implementation phases.
+The library API manages workspace-scoped folders and collections. Members can list them, while owners, administrators and editors can create, rename and delete them. Upload verification, media derivatives, archives and scoped guest delivery use separate services. The storage reconciliation worker checks completed objects against their recorded provider size.
 
 ## Messaging
 
 The web workspace connects to an authenticated conversation WebSocket gateway. Membership is checked on connection and during message handling. PostgreSQL stores messages, sequence numbers, cursors and transactional outbox events. A worker publishes events to Redis for connected gateways. Clients synchronize history after reconnecting. Typing and presence use ephemeral events.
 
-Message bodies currently use server-managed encryption. End-to-end encryption, native mobile messaging, durable offline queues, attachment messages, reactions and notification delivery require further implementation. See [the encryption decision](messaging-encryption-decision.md) and the [realtime flow](realtime-messaging.mmd).
+Web and mobile messaging use the conversation API and realtime connections. Message mutations, reactions, attachments and durable notification records are handled by the messaging services. The notification worker supports configured browser push and delayed email delivery. Message bodies use server-managed encryption. End-to-end encryption and independent security review remain pending. See [the encryption decision](messaging-encryption-decision.md) and the [realtime flow](realtime-messaging.mmd).

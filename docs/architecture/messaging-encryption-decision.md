@@ -28,4 +28,4 @@ Before release, validate browser and Flutter interoperability, device changes, g
 
 ## Notifications
 
-In-app notifications contain identifiers and timestamps, not message bodies. The outbox publishes user-scoped notification events after message persistence. The gateway rechecks session and conversation access before forwarding. Clients reload the durable inbox on reconnect. External push and email delivery remain pending.
+In-app notifications contain identifiers and timestamps, not message bodies. The outbox publishes user-scoped notification events after message persistence. The gateway rechecks session and conversation access before forwarding. Clients reload the durable inbox on reconnect. The worker supports delayed email and browser push when configured. Native push delivery requires separate platform integration and validation.

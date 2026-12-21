@@ -44,3 +44,16 @@ GitHub CI checks the Flutter color mapping and font copies against the web sourc
 
 
 The mobile Flutter check captures the actual sign-in screen in light, dark and both system brightness settings at phone and tablet widths. The GitHub artifact is named `mobile-auth-visuals`. Web and admin browser screenshots are available in the `signup-browser-screenshots` artifact. Web captures include the landing page, login, workspace, guest delivery and upload at phone and desktop widths. Review the images for contrast, clipping and visual hierarchy before accepting a design change. These checks cover representative screens and do not replace review of every screen or physical devices.
+
+## Component reference
+
+| Pattern | Web reference | Shared use |
+| --- | --- | --- |
+| Surfaces and text | `packages/design-system/tokens.css` | Admin imports CSS; Flutter maps values in `fenlow_colors.dart` |
+| Type hierarchy | `apps/web/src/app/styles/tokens.css` | Admin imports shared fonts; Flutter applies `fenlow_theme.dart` |
+| Buttons | `buttons.css` and `console-auth-part-1.css` | Admin uses workspace-sized controls and semantic states |
+| Inputs and feedback | `console-auth-part-1.css` | Admin uses shared surface, stroke, text and status tokens |
+| Brand and theme selection | `packages/design-system/src` | Web and admin share React components; Flutter uses `fenlow_brand.dart` |
+| Authentication artwork | `apps/web/src/components/workspace/auth-brand.tsx` | Admin uses the same media artwork |
+
+Keep the landing header, hero, editorial sections and footer composition intact. For new workspace screens, inspect the existing workspace controls and use the corresponding semantic tokens for focus, disabled, success and error states. Native controls should preserve platform accessibility and navigation conventions.

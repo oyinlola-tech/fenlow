@@ -18,16 +18,29 @@ textarea {
 
 button {
   border: 1px solid transparent;
-  border-radius: 10px;
-  padding: 10px 15px;
-  background: var(--accent-500);
+  border-radius: 8px;
+  min-height: 40px;
+  padding: 9px 14px;
+  background: var(--accent-600);
   color: var(--primary-foreground);
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color 160ms var(--ease), border-color 160ms var(--ease);
   cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: var(--accent-700);
 }
 
 button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+button.secondary:hover:not(:disabled),
+button.selected:hover:not(:disabled) {
+  background: var(--surface-tertiary);
 }
 
 button:focus-visible,
@@ -248,23 +261,6 @@ textarea {
 .admin-brand > span:last-child:not(.logo) {
   color: var(--content-secondary);
   font: 500 13px / 1.4 var(--font-mono);
-}
-
-button {
-  border-radius: 8px;
-  font-weight: 600;
-  transition:
-    background-color 160ms var(--ease),
-    border-color 160ms var(--ease);
-}
-
-button:hover:not(:disabled) {
-  background: var(--accent-600);
-}
-
-button.secondary:hover:not(:disabled),
-button.selected:hover:not(:disabled) {
-  background: var(--surface-tertiary);
 }
 
 button.selected {
