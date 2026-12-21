@@ -12,7 +12,7 @@ func TestObjectReconciliationOutcome(t *testing.T) {
 	cases := []struct {
 		name string
 		size int64
-		err error
+		err  error
 		want string
 	}{
 		{"matching", 42, nil, "matched"},

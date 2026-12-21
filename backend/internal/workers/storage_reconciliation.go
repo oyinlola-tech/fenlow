@@ -20,7 +20,7 @@ import (
 
 type StorageReconciliation struct {
 	river.WorkerDefaults[jobs.StorageReconciliationArgs]
-	Store *repositories.Store
+	Store   *repositories.Store
 	Storage *routing.Router
 }
 
@@ -52,7 +52,7 @@ func (w *StorageReconciliation) Work(ctx context.Context, _ *river.Job[jobs.Stor
 	now := time.Now().UTC()
 	queries := storagedbgen.New(w.Store.Pool)
 	candidates, err := queries.ListStorageReconciliationCandidates(ctx, storagedbgen.ListStorageReconciliationCandidatesParams{
-		RetryBefore: now.Add(-constants.StorageReconciliationInterval),
+		RetryBefore:   now.Add(-constants.StorageReconciliationInterval),
 		RecheckBefore: now.Add(-constants.StorageRecheckInterval),
 	})
 	if err != nil {
