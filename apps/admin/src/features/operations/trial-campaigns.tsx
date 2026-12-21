@@ -1,3 +1,4 @@
+import { staffFetch } from "../../shared/fenlow-fetch";
 import { useCallback, useEffect, useState } from "react";
 import { ProofForm } from "../../shared/proof-form";
 
@@ -13,7 +14,7 @@ type Campaign = {
 async function request(token: string, path = "", body?: unknown, review = false) {
   const base = import.meta.env.VITE_FENLOW_API_URL as string | undefined;
   if (!base) throw new Error("API unavailable");
-  const response = await fetch(`${base}/v1/admin/${review ? "signup-reviews" : "trial-campaigns"}${path}`, {
+  const response = await staffFetch(`${base}/v1/admin/${review ? "signup-reviews" : "trial-campaigns"}${path}`, {
     method: body ? "POST" : "GET",
     headers: { Authorization: `Bearer ${token}`, ...(body ? { "Content-Type": "application/json" } : {}) },
     body: body ? JSON.stringify(body) : undefined,

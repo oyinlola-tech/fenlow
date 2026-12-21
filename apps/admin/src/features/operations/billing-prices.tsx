@@ -1,3 +1,4 @@
+import { staffFetch } from "../../shared/fenlow-fetch";
 import { useCallback, useEffect, useState } from "react";
 import { ProofForm } from "../../shared/proof-form";
 
@@ -6,7 +7,7 @@ type Price = { currency: string; rateMinorPerGb: number | null };
 async function pricesRequest(token: string, body?: unknown): Promise<Price[] | undefined> {
   const base = import.meta.env.VITE_FENLOW_API_URL as string | undefined;
   if (!base) throw new Error("API unavailable");
-  const response = await fetch(`${base}/v1/admin/billing-prices`, {
+  const response = await staffFetch(`${base}/v1/admin/billing-prices`, {
     method: body ? "POST" : "GET",
     headers: { Authorization: `Bearer ${token}`, ...(body ? { "Content-Type": "application/json" } : {}) },
     body: body ? JSON.stringify(body) : undefined,

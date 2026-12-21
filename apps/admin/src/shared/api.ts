@@ -1,3 +1,4 @@
+import { staffFetch } from "./fenlow-fetch";
 import { Configuration, DefaultApi } from "@fenlow/admin-api-client";
 
 export function createStaffApi(token?: string) {
@@ -8,7 +9,7 @@ export function createStaffApi(token?: string) {
     credentials: "omit",
     accessToken: () => token ?? "",
     fetchApi: async (url, options) => {
-      const response = await fetch(url, options);
+      const response = await staffFetch(url, options);
       if (response.status === 401 && token) window.dispatchEvent(new Event("fenlow-staff-expired"));
       return response;
     },

@@ -1,3 +1,4 @@
+import { RequestAudit } from "./request-audit";
 import { useMemo, useState } from "react";
 import { createStaffApi } from "../../shared/api";
 import type { StaffSession } from "../../shared/session";
@@ -12,7 +13,7 @@ import { TrialCampaigns } from "./trial-campaigns";
 import { BillingPrices } from "./billing-prices";
 import { SupportBanner } from "./support-banner";
 
-type Page = "overview" | "customers" | "staff" | "audit" | "health" | "trials" | "pricing";
+type Page = "overview" | "customers" | "staff" | "audit" | "health" | "trials" | "pricing" | "requests";
 
 export function OperationsWorkspace({ session }: { session: StaffSession }) {
   const [page, setPage] = useState<Page>("overview");
@@ -23,6 +24,7 @@ export function OperationsWorkspace({ session }: { session: StaffSession }) {
     { id: "overview", label: "Platform overview", permissions: [permission.operationsRead] },
     { id: "customers", label: "Customer search", permissions: [permission.usersRead, permission.workspacesRead] },
     { id: "staff", label: "Staff and permissions", permissions: [permission.adminsRead] },
+    { id: "requests", label: "Request security", permissions: [permission.requestsRead] },
     { id: "audit", label: "Audit logs", permissions: [permission.auditRead] },
     { id: "health", label: "System health", permissions: [permission.operationsRead] },
     { id: "trials", label: "Trial campaigns", permissions: [permission.trialsRead] },
@@ -44,6 +46,7 @@ export function OperationsWorkspace({ session }: { session: StaffSession }) {
         {current === "overview" && <Overview api={api} />}
         {current === "customers" && <CustomerSearch api={api} permissions={permissions} onSupport={setSupport} />}
         {current === "staff" && <StaffDirectory api={api} permissions={permissions} actor={session.principal.id} superAdmin={session.principal.role === "super_admin"} />}
+        {current === "requests" && <RequestAudit token={session.token} identifiers={permissions.includes(permission.requestIdentifiers)} />}
         {current === "audit" && <AuditLog api={api} />}
         {current === "health" && <SystemHealth api={api} />}
         {current === "trials" && <TrialCampaigns token={session.token} manage={permissions.includes(permission.trialsManage)} />}
