@@ -64,7 +64,10 @@ func run() error {
 	river.AddWorker(workersList, &jobs.EmailWorker{Config: config, Pool: pool})
 	river.AddWorker(workersList, &workers.BillingMaintenance{Store: repositories.New(pool)})
 	mediaQueue := &jobs.MediaQueue{}
+	periodicJobs := []*river.PeriodicJob{workers.BillingSchedule()}
 	if storage != nil {
+		periodicJobs = append(periodicJobs, workers.ReconciliationSchedule())
+		river.AddWorker(workersList, &workers.StorageReconciliation{Store: repositories.New(pool), Storage: storage})
 		socket := os.Getenv("FENLOW_CLAMD_SOCKET")
 		if socket == "" {
 			return fmt.Errorf("FENLOW_CLAMD_SOCKET is required when storage is enabled")
@@ -74,7 +77,7 @@ func run() error {
 		river.AddWorker(workersList, &workers.CreateArchive{Store: repositories.New(pool), Storage: storage})
 	}
 	client, err := river.NewClient(riverpgxv5.New(pool), &river.Config{
-		Queues: map[string]river.QueueConfig{river.QueueDefault: {MaxWorkers: 4}}, Workers: workersList, PeriodicJobs: []*river.PeriodicJob{workers.BillingSchedule()},
+		Queues: map[string]river.QueueConfig{river.QueueDefault: {MaxWorkers: 4}}, Workers: workersList, PeriodicJobs: periodicJobs,
 	})
 	if err != nil {
 		return err

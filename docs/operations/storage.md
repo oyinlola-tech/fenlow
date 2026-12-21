@@ -9,3 +9,7 @@ Uploads reserve quota before issuing short-lived multipart URLs. The worker stre
 Guest upload requests have independent file and byte limits. Their creator must retain workspace management access. The creator is recorded as the sponsor for quota and audit attribution. Guest links expose no workspace membership or other files.
 
 Delivery links can be revoked for new requests. Previously issued signed URLs remain valid until their expiry. Provider access, CORS and multipart behavior require verification against both providers in a dedicated sandbox.
+
+The reconciliation worker periodically checks completed reservations against the recorded provider and bucket using HEAD. It stores the latest outcome and observed size in `storage_reconciliation_checks`. Matched objects are checked again after 24 hours. Unavailable checks are retried after 15 minutes. A missing object or size mismatch produces a warning with the reservation and workspace IDs.
+
+Investigate discrepancies against the provider and upload audit records before taking corrective action. Reconciliation never deletes objects or changes quota. HEAD checks size only and does not establish checksum integrity. The upload verification worker performs the initial content checksum check.

@@ -138,6 +138,18 @@ func (c *Client) Open(ctx context.Context, key string) (io.ReadCloser, int64, er
 	return response.Body, response.ContentLength, nil
 }
 
+func (c *Client) ObjectSize(ctx context.Context, key string) (int64, error) {
+	response, err := c.request(ctx, http.MethodHead, key, nil, "")
+	if err != nil {
+		return 0, err
+	}
+	defer closeResponse(response)
+	if response.ContentLength < 0 {
+		return 0, ErrInvalid
+	}
+	return response.ContentLength, nil
+}
+
 func (c *Client) ObjectExists(ctx context.Context, key string, size int64) bool {
 	response, err := c.request(ctx, http.MethodHead, key, nil, "")
 	if err != nil {

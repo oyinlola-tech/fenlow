@@ -8,10 +8,10 @@ Support sessions bind an operator to one workspace and expire after 15 minutes. 
 
 River owns its tables and migrations. The SQLC-only river_projection.sql describes the state column used by the health query. It is never executed as a migration.
 
-Storage, billing and media tables remain future work.
+Storage, media, billing, messaging and security data are maintained by versioned migrations. Provider credentials and encryption keys remain outside these tables.
 
-Library folders and collections currently use workspace-scoped containers. Names are unique within each workspace and kind, ignoring case. Changes require an owner, administrator or editor and write an audit entry in the same transaction. Media membership and nested folders remain pending.
+Library folders and collections use workspace-scoped containers. Names are unique within each workspace and kind, ignoring case. Changes require an owner, administrator or editor and write an audit entry in the same transaction.
 
 Workspace messages use a sender-scoped client ID for safe retries. The latest 100 messages are returned in reverse chronological order. Only current workspace members can read or send messages.
 
-Storage reservations record provider placement, byte size, SHA-256 checksum and expiry. Workspace row locks serialize quota checks. The current limit is the trial allowance, and expired trials cannot reserve more capacity. Reservations do not yet authorize uploads or create media records.
+Storage reservations record provider placement, byte size, SHA-256 checksum and expiry. Workspace row locks serialize quota checks. Upload verification publishes accepted media. The reconciliation table records the latest provider size check for each completed reservation.
