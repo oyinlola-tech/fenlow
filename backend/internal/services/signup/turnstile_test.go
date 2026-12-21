@@ -19,10 +19,10 @@ func (t challengeTransport) RoundTrip(r *http.Request) (*http.Response, error) {
 
 func TestChallengeValidation(t *testing.T) {
 	cases := []struct { name, response string; networkError, valid bool }{
-		{"valid", `{"success":true,"action":"signup","hostname":"fenlow.example"}`, false, true},
+		{"valid", `{"success":true,"action":"web_signup","hostname":"fenlow.example"}`, false, true},
 		{"expired", `{"success":false,"error-codes":["timeout-or-duplicate"]}`, false, false},
-		{"wrong action", `{"success":true,"action":"login","hostname":"fenlow.example"}`, false, false},
-		{"wrong hostname", `{"success":true,"action":"signup","hostname":"other.example"}`, false, false},
+		{"wrong action", `{"success":true,"action":"web_login","hostname":"fenlow.example"}`, false, false},
+		{"wrong hostname", `{"success":true,"action":"web_signup","hostname":"other.example"}`, false, false},
 		{"network failure", "", true, false},
 	}
 	for _, tc := range cases {
@@ -30,7 +30,7 @@ func TestChallengeValidation(t *testing.T) {
 			transport := challengeTransport{body: tc.response}
 			if tc.networkError { transport.err = errors.New("unavailable") }
 			v := Verifier{Config: configs.Turnstile{Secret:"test",Hostname:"fenlow.example"}, Client:&http.Client{Transport:transport}}
-			err := v.verifyChallenge(context.Background(),"token")
+			err := v.verifyAction(context.Background(), "token", "web_signup")
 			if (err == nil) != tc.valid { t.Fatalf("valid=%v error=%v", tc.valid,err) }
 		})
 	}
@@ -39,9 +39,9 @@ func TestChallengeValidation(t *testing.T) {
 func TestLoginChallengeRequiresLoginAction(t *testing.T) {
 	v := Verifier{
 		Config: configs.Turnstile{Secret: "test", Hostname: "fenlow.example"},
-		Client: &http.Client{Transport: challengeTransport{body: `{"success":true,"action":"signup","hostname":"fenlow.example"}`}},
+		Client: &http.Client{Transport: challengeTransport{body: `{"success":true,"action":"web_signup","hostname":"fenlow.example"}`}},
 	}
-	if err := v.verifyAction(context.Background(), "token", "login"); err == nil {
+	if err := v.verifyAction(context.Background(), "token", "web_login"); err == nil {
 		t.Fatal("signup challenge accepted for login")
 	}
 }

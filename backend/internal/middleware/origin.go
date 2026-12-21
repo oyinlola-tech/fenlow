@@ -25,7 +25,8 @@ func Origin(allowed string, staffOrigins ...string) func(http.Handler) http.Hand
 				w.Header().Set("Access-Control-Allow-Origin", origin)
 				w.Header().Set("Access-Control-Allow-Credentials", "true")
 				w.Header().Add("Vary", "Origin")
-				w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Fenlow-Client")
+				w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Fenlow-Client, X-Fenlow-App-Version, X-Fenlow-Platform, X-Fenlow-Request-ID, X-Fenlow-Device-ID, X-Fenlow-Attestation")
+				w.Header().Set("Access-Control-Expose-Headers", "X-Fenlow-Request-ID")
 				w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
 			}
 			if r.Method == http.MethodOptions {

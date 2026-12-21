@@ -7,6 +7,7 @@ import (
 	"net/http"
 
 	"fenlow/backend/internal/constants"
+ "fenlow/backend/internal/requestmeta"
 	"fenlow/backend/internal/middleware"
 	"fenlow/backend/internal/services/auth/commands"
 )
@@ -39,22 +40,13 @@ func (c *AuthController) FinishPasskeyRegistration(w http.ResponseWriter, r *htt
 	respond(w, http.StatusNoContent, nil)
 }
 
-func (c *AuthController) BeginPasskeyLogin(w http.ResponseWriter, r *http.Request) {
-	var input struct { Email string `json:"email"`; Password string `json:"password"`; Code string `json:"code"` }
-	if !decode(w, r, &input) { return }
-	options, challenge, err := c.Auth.BeginPasskeyLogin(r.Context(), input.Email, input.Password, input.Code)
-	if err != nil { fail(w, err); return }
-	w.Header().Set("Cache-Control", "no-store")
-	respond(w, http.StatusOK, map[string]any{"options": options, "challenge": challenge})
-}
-
 func (c *AuthController) FinishPasskeyLogin(w http.ResponseWriter, r *http.Request) {
 	var input passkeyFinish
 	if !decode(w, r, &input) { return }
 	token, device, err := c.Auth.FinishPasskeyLogin(r.Context(), input.Challenge, input.request(r))
 	if err != nil { fail(w, err); return }
 	http.SetCookie(w, &http.Cookie{Name: "fenlow_trusted_device", Value: device, Path: "/", HttpOnly: true, Secure: c.SecureCookies, SameSite: http.SameSiteLaxMode, MaxAge: int(commands.TrustedDeviceDuration.Seconds())})
-	if r.Header.Get("X-Fenlow-Client") == "mobile" {
+	if meta := requestmeta.From(r.Context()); meta != nil && (meta.Source == requestmeta.Mobile || meta.Source == requestmeta.Desktop) && meta.Decision == "native_attestation" {
 		respond(w, http.StatusOK, map[string]string{"token": token})
 		return
 	}

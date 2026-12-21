@@ -13,6 +13,7 @@ type LoginRequest struct {
 	Password string `json:"password"`
 }
 type TokenRequest struct {
+ TurnstileToken string `json:"turnstileToken"`
 	Token string `json:"token"`
 }
 type WorkspaceRequest struct {

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fenlow/backend/internal/repositories"
 	"fenlow/backend/internal/services/auth/queries"
+	"fenlow/backend/internal/requestmeta"
 	"github.com/google/uuid"
 	"net/http"
 	"strings"
@@ -24,6 +25,7 @@ func Session(store *repositories.Store) func(http.Handler) http.Handler {
 				http.Error(w, "authentication required", http.StatusUnauthorized)
 				return
 			}
+			if meta := requestmeta.From(r.Context()); meta != nil { meta.Actor = id }
 			next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), userKey{}, id)))
 		})
 	}

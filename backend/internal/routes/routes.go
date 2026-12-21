@@ -2,6 +2,7 @@ package routes
 
 import (
 	"fenlow/backend/internal/controllers"
+	"fenlow/backend/internal/configs"
 	"fenlow/backend/internal/middleware"
 	"fenlow/backend/internal/repositories"
 	"github.com/go-chi/chi/v5"
@@ -12,11 +13,14 @@ import (
 	"time"
 )
 
-func New(auth *controllers.AuthController, workspace *controllers.WorkspaceController, store *repositories.Store, redisClient *redis.Client, webURL string, staff *controllers.StaffController, staffOrigins []string, billing *controllers.BillingController, proxies []netip.Prefix) http.Handler {
+func New(auth *controllers.AuthController, workspace *controllers.WorkspaceController, store *repositories.Store, redisClient *redis.Client, webURL string, staff *controllers.StaffController, staffOrigins []string, billing *controllers.BillingController, proxies []netip.Prefix, security configs.RequestSecurity) http.Handler {
 	router := chi.NewRouter()
 	router.Use(middleware.TrustedProxies(proxies))
+	router.Use(middleware.RequestAudit(store, security))
 	router.Use(chimiddleware.RequestID, chimiddleware.Recoverer, middleware.HTTPTimeout(30*time.Second))
 	router.Use(middleware.Origin(webURL, staffOrigins...))
+	router.Use(middleware.AuthRateLimit(redisClient, security.AuthAttempts))
+ router.Use(middleware.AuthChallenge(auth.Signup, security, redisClient))
 	router.Get("/health", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusOK) })
 	if staff != nil {
 		router.Route("/v1/admin", func(r chi.Router) {
@@ -38,6 +42,8 @@ func New(auth *controllers.AuthController, workspace *controllers.WorkspaceContr
 			r.Post("/support/{id}/notes", staff.SupportNotes)
 			r.Get("/search", staff.Search)
 			r.Get("/audit", staff.Audit)
+ r.Get("/requests", staff.RequestAudit)
+ r.Post("/requests/search", staff.RequestAudit)
 			r.Get("/trial-campaigns", staff.TrialCampaigns)
 			r.Post("/trial-campaigns", staff.TrialCampaigns)
 			r.Post("/trial-campaigns/{id}/{action}", staff.TrialCampaigns)
@@ -52,8 +58,10 @@ func New(auth *controllers.AuthController, workspace *controllers.WorkspaceContr
 			r.Post("/auth/register", auth.Register)
 			r.Post("/auth/verify", auth.Verify)
 			r.Post("/auth/verify-code", auth.VerifyEmailCode)
+			r.Post("/auth/password/forgot", auth.RequestPasswordReset)
+			r.Post("/auth/password/reset", auth.ResetPassword)
+			r.Post("/auth/verification/resend", auth.ResendVerification)
 			r.Post("/auth/login", auth.Login)
-			r.Post("/auth/passkey/login/begin", auth.BeginPasskeyLogin)
 			r.Post("/auth/passkey/login/finish", auth.FinishPasskeyLogin)
 		})
 		r.Group(func(r chi.Router) {

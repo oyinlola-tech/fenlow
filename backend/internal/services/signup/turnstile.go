@@ -24,10 +24,6 @@ type Verifier struct {
  Cache *redis.Client
 }
 
-func (v *Verifier) Verify(ctx context.Context, token string) error {
-	return v.VerifyAction(ctx, token, "signup")
-}
-
 func (v *Verifier) VerifyAction(ctx context.Context, token, action string) error {
 	if token == "" || len(token) > 2048 || v.Config.Secret == "" || v.Config.Hostname == "" {
 		return appErrors.Invalid
@@ -43,10 +39,6 @@ func (v *Verifier) VerifyAction(ctx context.Context, token, action string) error
 func (v *Verifier) Record(ctx context.Context, outcome string) error {
 	_, err := v.Store.Pool.Exec(ctx, "INSERT INTO signup_security_events(outcome,correlation_id) VALUES ($1,$2)", outcome, chimiddleware.GetReqID(ctx))
 	return err
-}
-
-func (v *Verifier) verifyChallenge(ctx context.Context, token string) error {
-	return v.verifyAction(ctx, token, "signup")
 }
 
 func (v *Verifier) verifyAction(ctx context.Context, token, action string) error {

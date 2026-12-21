@@ -43,7 +43,10 @@ func run() error {
 	cache, err := loaders.Redis(ctx, config.RedisURL)
 	if err != nil { return err }
 	defer func() { _ = cache.Close() }()
-	go workers.RunTrialCampaigns(ctx, repositories.New(pool))
+	retention, err := configs.RequestAuditRetention()
+ if err != nil { return err }
+ go workers.RunRequestAuditRetention(ctx, repositories.New(pool), retention)
+ go workers.RunTrialCampaigns(ctx, repositories.New(pool))
 	go workers.RunMessageOutbox(ctx, repositories.New(pool), cache)
 	storage, err := configs.LoadStorage()
 	if err != nil {

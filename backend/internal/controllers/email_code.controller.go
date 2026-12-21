@@ -13,7 +13,7 @@ func (c *AuthController) VerifyEmailCode(w http.ResponseWriter, r *http.Request)
 		fail(w, err)
 		return
 	}
-	var input struct { Email string `json:"email"`; Code string `json:"code"` }
+	var input struct { TurnstileToken string `json:"turnstileToken"`; Email string `json:"email"`; Code string `json:"code"` }
 	if !decode(w, r, &input) { return }
 	if err := c.Auth.VerifyEmailCode(r.Context(), input.Email, input.Code); err != nil {
 		if errors.Is(err, appErrors.Invalid) {

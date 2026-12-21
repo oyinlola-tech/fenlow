@@ -22,6 +22,8 @@ const (
 	SuperAdminsCreate = "super_admins.create"
 	SuperAdminsManage = "super_admins.manage"
 	AuditRead = "audit.read"
+ RequestsRead = "security.requests.read"
+ RequestsIdentifiers = "security.requests.identifiers"
 	OperationsRead = "operations.read"
 )
 

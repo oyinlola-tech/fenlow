@@ -1,6 +1,7 @@
 package controllers
 
 import (
+	"fenlow/backend/internal/requestmeta"
 	"fenlow/backend/internal/dtos"
 	"fenlow/backend/internal/enums"
 	appErrors "fenlow/backend/internal/errors"
@@ -30,6 +31,9 @@ func (c *StaffController) principal(w http.ResponseWriter, r *http.Request) (adm
 	if err != nil {
 		fail(w, err)
 		return administration.Principal{}, false
+	}
+	if meta := requestmeta.From(r.Context()); meta != nil {
+		meta.Actor, _ = uuid.Parse(principal.ID)
 	}
 	return principal, true
 }

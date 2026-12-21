@@ -88,7 +88,9 @@ func run() error {
 	}
 	proxies, err := configs.LoadTrustedProxies()
 	if err != nil { return err }
-	server := &http.Server{Addr: config.Address, Handler: routes.New(auth, workspace, store, cache, config.WebURL, staff, staffConfig.Origins, billingController, proxies), ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 60 * time.Second}
+	security, err := configs.LoadRequestSecurity()
+	if err != nil { return err }
+	server := &http.Server{Addr: config.Address, Handler: routes.New(auth, workspace, store, cache, config.WebURL, staff, staffConfig.Origins, billingController, proxies, security), ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 60 * time.Second}
 	done := make(chan error, 1)
 	go func() { done <- server.ListenAndServe() }()
 	select {
