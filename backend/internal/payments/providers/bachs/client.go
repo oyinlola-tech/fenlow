@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+ "net/url"
 	"strings"
 	"time"
 )
@@ -48,7 +49,7 @@ func (c *Client) CreateCheckout(ctx context.Context, input payments.CheckoutRequ
 		return payments.Checkout{}, ErrInvalid
 	}
 	payload := map[string]any{
-		"ui_mode": "embedded", "pricing": map[string]string{
+		"pricing": map[string]string{
 			"currency": input.Currency, "amount": fmt.Sprintf("%d.%02d", input.AmountMinor/100, input.AmountMinor%100),
 		},
 		"success_url": input.SuccessURL, "reference": input.Reference,
@@ -69,18 +70,17 @@ func (c *Client) CreateCheckout(ctx context.Context, input payments.CheckoutRequ
 	}
 	var result struct {
 		ID string `json:"checkout_id"`
-		Secret string `json:"client_secret"`
+		URL string `json:"checkout_url"`
 		Reference string `json:"reference"`
-		Currency string `json:"currency"`
-		Amount string `json:"amount"`
 	}
 	if err := json.NewDecoder(io.LimitReader(response.Body, 1<<20)).Decode(&result); err != nil {
 		return payments.Checkout{}, err
 	}
-	amount, err := minorUnits(result.Amount)
-	if err != nil || result.ID == "" || result.Secret == "" || result.Reference != input.Reference ||
-		result.Currency != input.Currency || amount != input.AmountMinor {
+	target, err := url.Parse(result.URL)
+	if err != nil || target.Scheme != "https" || target.User != nil ||
+		(target.Host != "checkout.bachs.io" && !(c.sandbox && target.Host == "sandbox-checkout.bachs.io")) ||
+		result.ID == "" || result.Reference != input.Reference {
 		return payments.Checkout{}, ErrInvalid
 	}
-	return payments.Checkout{ID: result.ID, ClientSecret: result.Secret, Sandbox: c.sandbox}, nil
+	return payments.Checkout{ID: result.ID, URL: target.String(), Sandbox: c.sandbox}, nil
 }

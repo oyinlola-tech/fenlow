@@ -15,7 +15,7 @@ type CheckoutRequest struct {
 
 type Checkout struct {
 	ID string
-	ClientSecret string
+	URL string
 	Sandbox bool
 }
 

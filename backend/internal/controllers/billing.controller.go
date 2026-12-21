@@ -32,7 +32,7 @@ func (c *BillingController) Checkout(w http.ResponseWriter, r *http.Request) {
 	if !decode(w, r, &input) { return }
 	result, err := commands.CreateCheckout(r.Context(), c.Service, id, middleware.UserID(r.Context()), input.Purpose)
 	if err != nil { fail(w, err); return }
-	respond(w, http.StatusCreated, map[string]any{"clientSecret": result.ClientSecret, "sandbox": result.Sandbox})
+	respond(w, http.StatusCreated, map[string]any{"url": result.URL, "sandbox": result.Sandbox})
 }
 
 func (c *BillingController) Webhook(w http.ResponseWriter, r *http.Request) {

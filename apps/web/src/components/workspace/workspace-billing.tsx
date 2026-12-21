@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { workspaceRequest } from "../../lib/workspace-http";
+import { BillingCheckout } from "./billing-checkout";
 import { formatBytes } from "./workspace-home";
 
 type Billing = {
@@ -31,6 +32,8 @@ export function WorkspaceBilling({ workspaceId, owner }: { workspaceId: string; 
       {data.trialUntil && <p>Trial ends {new Date(data.trialUntil).toLocaleDateString()}</p>}
       {data.paidUntil && <p>Paid until {new Date(data.paidUntil).toLocaleDateString()}</p>}
       {!data.enabled && <p className="console-muted">Payments are currently unavailable.</p>}
+      {data.enabled && data.mode !== "payg" && <BillingCheckout workspaceId={workspaceId} purpose="fixed" />}
+      {data.enabled && data.mode !== "fixed" && <BillingCheckout workspaceId={workspaceId} purpose="topup" />}
     </section>
     <section className="console-record-section"><h2>Invoices</h2>
       {!data.invoices.length && <p className="console-muted">No invoices yet.</p>}
