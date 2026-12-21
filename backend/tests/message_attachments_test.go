@@ -32,12 +32,16 @@ func TestMessageAttachmentsStayWithinWorkspace(t *testing.T) {
 	otherUser, err := store.Queries.CreateUser(ctx, dbgen.CreateUserParams{
 		Email: "other-attachments@example.test", PasswordHash: "unused", DisplayName: "Other",
 	})
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	other, err := createTrialWorkspace(ctx, store, otherUser.ID, "Other Studio")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := store.Queries.AddMember(ctx, dbgen.AddMemberParams{WorkspaceID: other.ID, UserID: user.ID, Role: "editor"}); err != nil { t.Fatal(err) }
+	if err := store.Queries.AddMember(ctx, dbgen.AddMemberParams{WorkspaceID: other.ID, UserID: user.ID, Role: "editor"}); err != nil {
+		t.Fatal(err)
+	}
 	file := uuid.New()
 	_, err = store.Pool.Exec(ctx, `INSERT INTO storage_reservations
 		(id, workspace_id, actor_id, provider, bucket, object_key, size_bytes, checksum, status, expires_at)

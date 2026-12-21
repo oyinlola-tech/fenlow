@@ -246,7 +246,13 @@ export function WorkspaceApp({
                 canManage={["owner", "administrator", "editor"].includes(current.role)}
               />
             ) : (
-              <WorkspaceMembers members={members} workspace={current} busy={busy} run={run} onMessage={setMessage} />
+              <WorkspaceMembers
+                members={members}
+                workspace={current}
+                busy={busy}
+                run={run}
+                onMessage={setMessage}
+              />
             )}
           </main>
         </div>
