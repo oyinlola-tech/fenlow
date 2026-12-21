@@ -1,4 +1,5 @@
 import 'client_metadata.dart';
+import 'android_integrity.dart';
 
 import 'package:dio/dio.dart';
 import 'package:fenlow_api_client/fenlow_api_client.dart';
@@ -27,8 +28,14 @@ class FenlowSession {
     );
     client.dio.interceptors.add(
       InterceptorsWrapper(
-        onRequest: (options, handler) {
+        onRequest: (options, handler) async {
           options.headers.addAll(fenlowClientMetadata());
+          try {
+            await addAndroidIntegrity(options);
+          } on Exception catch (error) {
+            handler.reject(DioException(requestOptions: options, error: error));
+            return;
+          }
           handler.next(options);
         },
       ),
