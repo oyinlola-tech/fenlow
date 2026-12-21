@@ -3,7 +3,7 @@ package middleware
 import (
 	"net/http"
 	"net/http/httptest"
-	"net/netip
+	"net/netip"
 	"testing"
 )
 
