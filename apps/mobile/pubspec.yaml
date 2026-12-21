@@ -29,23 +29,11 @@ flutter:
     - assets/fonts/geistmono-OFL.txt
   fonts:
     - family: Inter Tight
-      assets:
-    - assets/fonts/intertight-OFL.txt
-    - assets/fonts/newsreader-OFL.txt
-    - assets/fonts/geistmono-OFL.txt
-  fonts:
+      fonts:
         - asset: assets/fonts/InterTight.ttf
     - family: Newsreader
-      assets:
-    - assets/fonts/intertight-OFL.txt
-    - assets/fonts/newsreader-OFL.txt
-    - assets/fonts/geistmono-OFL.txt
-  fonts:
+      fonts:
         - asset: assets/fonts/Newsreader.ttf
     - family: Geist Mono
-      assets:
-    - assets/fonts/intertight-OFL.txt
-    - assets/fonts/newsreader-OFL.txt
-    - assets/fonts/geistmono-OFL.txt
-  fonts:
+      fonts:
         - asset: assets/fonts/GeistMono.ttf
