@@ -278,3 +278,8 @@
   .editorial-visual, .link-cards { grid-template-columns: 1fr; }
   .editorial-visual-image img { height: auto; min-height: 0; }
 }
+
+.media-result-icon { overflow: hidden; }
+.media-result-icon img { width: 100%; height: 120px; object-fit: cover; }
+.is-list .media-result-icon img { height: 40px; }
+.activity-detail video { max-width: 100%; }
