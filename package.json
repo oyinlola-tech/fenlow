@@ -1,0 +1,13 @@
+{
+  "name": "fenlow",
+  "private": true,
+  "packageManager": "pnpm@11.24.0",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "format:check": "turbo run format:check"
+  },
+  "devDependencies": { "turbo": "^2.5.0" }
+}

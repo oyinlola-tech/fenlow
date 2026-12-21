@@ -1,0 +1,15 @@
+flowchart TD
+  subgraph Current server-managed encryption
+    A[Sender device] --> T[TLS in production]
+    T --> S[Authorized backend]
+    S --> E[Server encryption with managed application key]
+    E --> P[(Encrypted message storage)]
+    P --> D[Server decryption after authorization]
+    D --> R[Recipient over TLS]
+  end
+  subgraph Proposed E2EE pending review
+    X[Sender device encryption] -.-> Y[Ciphertext relay and storage]
+    Y -.-> Z[Recipient device decryption]
+    K[Device identities and group epochs] -.-> X
+    K -.-> Z
+  end

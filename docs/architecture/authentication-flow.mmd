@@ -1,0 +1,12 @@
+flowchart TD
+  A[Web, mobile or admin] --> B[Authentication API]
+  B --> C[Validate credentials]
+  C --> D{Account and session domain}
+  D -->|Customer| E[Verify email and create customer session]
+  D -->|Staff| F[Verify enrolled MFA]
+  F --> G[Create staff session]
+  E --> H[Workspace permission checks]
+  G --> I[Staff permission checks]
+  H --> J[Authorized operation]
+  I --> J
+  K[Logout or revocation] --> L[Revoke matching session]

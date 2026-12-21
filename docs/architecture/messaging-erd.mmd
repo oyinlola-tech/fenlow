@@ -1,0 +1,28 @@
+erDiagram
+  WORKSPACES ||--o{ CONVERSATIONS : owns
+  CONVERSATIONS ||--o{ CONVERSATION_MEMBERS : includes
+  USERS ||--o{ CONVERSATION_MEMBERS : joins
+  CONVERSATIONS ||--o{ WORKSPACE_MESSAGES : contains
+  USERS ||--o{ WORKSPACE_MESSAGES : sends
+  CONVERSATIONS ||--o{ CONVERSATION_CURSORS : tracks
+  USERS ||--o{ CONVERSATION_CURSORS : maintains
+  WORKSPACE_MESSAGES ||--o{ MESSAGE_OUTBOX : publishes
+  CONVERSATIONS {
+    uuid id PK
+    uuid workspace_id FK
+    bigint next_sequence
+  }
+  WORKSPACE_MESSAGES {
+    uuid id PK
+    uuid conversation_id FK
+    bigint sequence
+    text body
+    boolean encrypted
+  }
+  WORKSPACE_MESSAGES ||--o{ MESSAGE_REACTIONS : receives
+  USERS ||--o{ MESSAGE_REACTIONS : adds
+  WORKSPACE_MESSAGES ||--o{ MESSAGE_ATTACHMENTS : references
+  MEDIA_FILES ||--o{ MESSAGE_ATTACHMENTS : linked
+  WORKSPACE_MESSAGES ||--o{ MESSAGE_NOTIFICATIONS : generates
+  USERS ||--o{ MESSAGE_NOTIFICATIONS : receives
+  CONVERSATIONS ||--o{ CONVERSATION_NOTIFICATION_PREFERENCES : configures

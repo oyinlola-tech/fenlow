@@ -1,0 +1,12 @@
+{
+  "name": "@fenlow/design-system",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens.css": "./tokens.css"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  }
+}

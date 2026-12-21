@@ -1,0 +1,11 @@
+flowchart TD
+  W[Next.js web] --> API[Go API]
+  M[Flutter mobile] --> API
+  A[Tauri admin] --> API
+  API --> C[Customer sessions and workspace permissions]
+  API --> S[Staff sessions and permissions]
+  C --> DB[(PostgreSQL)]
+  S --> DB
+  S --> L[Immutable staff audit]
+  L --> DB
+  DB --> R[River worker]

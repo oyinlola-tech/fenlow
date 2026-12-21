@@ -1,0 +1,17 @@
+.openapi-generator-ignore
+apis/DefaultApi.ts
+apis/index.ts
+index.ts
+models/InviteRequest.ts
+models/LoginRequest.ts
+models/LoginResponse.ts
+models/Member.ts
+models/ModelError.ts
+models/RegisterRequest.ts
+models/RegistrationResponse.ts
+models/RoleRequest.ts
+models/TokenRequest.ts
+models/Workspace.ts
+models/WorkspaceRequest.ts
+models/index.ts
+runtime.ts
