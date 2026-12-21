@@ -1,0 +1,100 @@
+.gallery-nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.gallery-nav-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--stroke-primary);
+  border-radius: 999px;
+  background: var(--surface-secondary);
+  color: var(--content-primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.gallery-nav-trigger:hover,
+.gallery-nav-trigger[aria-expanded="true"] {
+  border-color: var(--accent-500);
+}
+
+.gallery-nav-panel {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  width: 310px;
+  padding: 14px;
+  border: 1px solid var(--stroke-primary);
+  border-radius: 20px;
+  background: var(--surface-primary);
+  color: var(--content-primary);
+  box-shadow: 0 18px 55px rgb(20 15 12 / .18);
+  animation: gallery-menu-in .18s ease-out;
+}
+
+.gallery-nav-label {
+  padding: 6px 8px 12px;
+  color: var(--content-secondary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.gallery-nav-link {
+  display: grid;
+  grid-template-columns: 25px 1fr 54px;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  border-bottom: 1px solid var(--stroke-primary);
+  border-radius: 6px;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.gallery-nav-link:hover,
+.gallery-nav-link:focus-visible {
+  background: var(--surface-secondary);
+}
+
+.gallery-nav-number {
+  color: var(--content-secondary);
+  font: 11px var(--font-mono);
+}
+
+.gallery-nav-link img {
+  width: 54px;
+  height: 34px;
+  border-radius: 5px;
+  object-fit: cover;
+}
+
+.gallery-nav-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: #b83d24;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.gallery-nav-cta:hover { background: #98321e; }
+
+@keyframes gallery-menu-in {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery-nav-panel { animation: none; }
+}

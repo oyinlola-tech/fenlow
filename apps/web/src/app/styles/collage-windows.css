@@ -1,0 +1,157 @@
+.win {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 0.5px solid var(--stroke-primary);
+  border-radius: calc(var(--u) * 20);
+  box-shadow: 0 calc(var(--u) * 25) calc(var(--u) * 50) calc(var(--u) * -12) rgb(0 0 0 / 0.25);
+  text-align: left;
+  letter-spacing: 0;
+}
+
+.win svg {
+  width: calc(var(--u) * 14);
+  height: calc(var(--u) * 14);
+  flex: none;
+}
+
+.win-light {
+  background: #f1ebe2;
+}
+
+.win-dark {
+  background: #1c1c22;
+  border-color: rgb(255 255 255 / 0.08);
+}
+
+.win-chrome {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 6.2);
+  height: calc(var(--u) * 28);
+  padding-inline: calc(var(--u) * 12);
+}
+
+.tl {
+  width: calc(var(--u) * 9.31);
+  height: calc(var(--u) * 9.31);
+  border-radius: 50%;
+}
+
+.tl-r {
+  background: #ff5f57;
+}
+
+.tl-y {
+  background: #febc2e;
+}
+
+.tl-g {
+  background: #28c840;
+}
+
+.win-body {
+  position: absolute;
+  inset: calc(var(--u) * 28) calc(var(--u) * 4) calc(var(--u) * 4);
+  overflow: hidden;
+  border-radius: calc(var(--u) * 16);
+  background: #fff;
+}
+
+.phone {
+  position: absolute;
+  inset: 0;
+  padding: calc(var(--u) * 8);
+  border-radius: calc(var(--u) * 48);
+  background: #111113;
+  box-shadow: 0 calc(var(--u) * 30) calc(var(--u) * 60) calc(var(--u) * -16) rgb(0 0 0 / 0.4);
+}
+
+.phone-screen {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: calc(var(--u) * 40);
+  background: #fff;
+  font-size: calc(var(--u) * 13);
+  text-align: center;
+}
+
+.phone-status,
+.phone-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: calc(var(--u) * 26);
+  font-weight: 600;
+}
+
+.phone-status {
+  height: calc(var(--u) * 46);
+}
+
+.phone-island {
+  width: calc(var(--u) * 86);
+  height: calc(var(--u) * 26);
+  border-radius: 999px;
+  background: #111113;
+}
+
+.phone-signal {
+  width: calc(var(--u) * 24);
+  height: calc(var(--u) * 10);
+  border-radius: calc(var(--u) * 3);
+  background: #111113;
+}
+
+.phone-header {
+  height: calc(var(--u) * 40);
+  padding-inline: calc(var(--u) * 16);
+  border-bottom: 1px solid var(--stroke-primary);
+}
+
+.phone-center {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 14);
+  padding: calc(var(--u) * 16);
+  font-size: calc(var(--u) * 16);
+  font-weight: 500;
+}
+
+.phone-mark {
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 34);
+  height: calc(var(--u) * 34);
+  border-radius: 50%;
+  background: var(--accent-500);
+}
+
+.phone-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(var(--u) * 6);
+}
+
+.phone-chips span {
+  padding: calc(var(--u) * 5) calc(var(--u) * 10);
+  border-radius: 999px;
+  background: var(--surface-secondary);
+  font-size: calc(var(--u) * 11);
+  font-weight: 400;
+}
+
+.phone-input {
+  margin: 0 calc(var(--u) * 14) calc(var(--u) * 22);
+  padding: calc(var(--u) * 12) calc(var(--u) * 16);
+  border: 1px solid var(--stroke-primary);
+  border-radius: 999px;
+  color: var(--content-tertiary);
+  text-align: left;
+}

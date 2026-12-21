@@ -1,0 +1,56 @@
+.landing-guide {
+  background: var(--surface-secondary);
+  padding: clamp(48px, 8vw, 120px) 20px;
+}
+
+.landing-guide-inner {
+  max-width: var(--section);
+  margin-inline: auto;
+}
+
+.landing-guide h2 {
+  font: 400 clamp(34px, 5vw, 58px) / 1.1 var(--font-serif);
+  margin-bottom: 24px;
+}
+
+.landing-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+  gap: 16px;
+  margin-bottom: 64px;
+}
+
+.landing-guide-grid article, .landing-questions details {
+  padding: 22px;
+  border: 1px solid var(--stroke-primary);
+  border-radius: 16px;
+  background: var(--surface-primary);
+}
+
+.landing-guide-grid article span {
+  color: var(--accent-700);
+  font-family: var(--font-mono);
+}
+
+.landing-guide-grid h3 {
+  margin-block: 12px 8px;
+}
+
+.landing-guide p {
+  color: var(--content-secondary);
+}
+
+.landing-questions {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.landing-questions summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.landing-questions p {
+  margin-top: 10px;
+}

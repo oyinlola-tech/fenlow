@@ -1,0 +1,92 @@
+.console-auth:has(.auth-brand) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  padding: 0;
+  gap: 0;
+}
+
+.auth-brand {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 36px;
+  padding: clamp(28px, 5vw, 80px);
+  background: var(--surface-primary);
+  border-right: 1px solid var(--stroke-primary);
+  color: var(--content-primary);
+}
+
+.auth-brand h2 {
+  max-width: 520px;
+  font: 400 clamp(36px, 4vw, 64px)/1.06 var(--font-serif);
+  letter-spacing: -0.035em;
+}
+
+.auth-brand p {
+  margin-top: 16px;
+  max-width: 420px;
+  color: var(--content-secondary);
+}
+
+.console-auth:has(.auth-brand) .console-auth-card {
+  align-self: center;
+  justify-self: center;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+.auth-art {
+  position: relative;
+  width: min(100%, 420px);
+  aspect-ratio: 1.15;
+  align-self: center;
+}
+
+.auth-art-sheet {
+  position: absolute;
+  border: 1px solid var(--stroke-primary);
+  border-radius: 18px;
+  background: var(--surface-secondary);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.12);
+}
+
+.auth-art-back {
+  inset: 12% 15% 13% 15%;
+  transform: rotate(-10deg);
+  background: var(--surface-secondary) url("/media/studio-portrait-nav.webp") center / cover;
+}
+
+.auth-art-front {
+  inset: 10% 12% 12% 18%;
+  padding: 12px;
+  transform: rotate(5deg);
+}
+
+.auth-art-image {
+  height: 76%;
+  border-radius: 10px;
+  background: var(--stage-glow) url("/media/coastal-film-nav.webp") center / cover;
+}
+
+.auth-art-lines { display: grid; gap: 8px; padding: 16px 4px; }
+.auth-art-lines i { height: 7px; border-radius: 8px; background: var(--stroke-hover); width: 55%; }
+.auth-art-lines i + i { width: 34%; }
+.auth-art-note {
+  position: absolute;
+  bottom: 5%;
+  left: 3%;
+  padding: 10px 14px;
+  border: 1px solid var(--stroke-primary);
+  border-radius: 12px;
+  background: var(--surface-primary);
+  color: var(--content-primary);
+  font-size: 14px;
+}
+.auth-art-note span { color: var(--accent-500); }
+
+@media (max-width: 800px) {
+  .console-auth:has(.auth-brand) { grid-template-columns: 1fr; padding: 20px; }
+  .auth-brand { padding: 16px; border: 0; }
+  .auth-brand .auth-art, .auth-brand > div:last-child { display: none; }
+}

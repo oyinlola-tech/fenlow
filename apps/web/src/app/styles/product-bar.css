@@ -1,0 +1,41 @@
+.product-bar-sticky {
+  position: sticky;
+  top: 80px;
+  z-index: 40;
+  height: 0;
+}
+
+.product-bar {
+  position: absolute;
+  inset: 0 calc(50% - 50vw) auto;
+  background: color-mix(in srgb, var(--surface-primary) 90%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-8px);
+  transition:
+    opacity 0.3s var(--ease),
+    transform 0.3s var(--ease);
+}
+
+.product-bar[data-visible="true"] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+
+.product-bar-nav {
+  display: flex;
+  max-width: var(--shell);
+  margin-inline: auto;
+}
+
+.product-bar-nav a {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding-top: 20px;
+}

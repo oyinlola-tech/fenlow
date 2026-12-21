@@ -1,0 +1,216 @@
+.platform {
+  padding-top: 160px;
+  text-align: center;
+}
+
+.platform-title {
+  max-width: 1000px;
+  margin: 0 auto 72px;
+  padding-inline: 16px;
+}
+
+.platform-container {
+  container-type: inline-size;
+  width: 100%;
+  padding-inline: 16px;
+}
+
+.platform-stage {
+  --p: min(calc(100cqw / 1192), 1px);
+  position: relative;
+  width: calc(var(--p) * 1192);
+  height: calc(var(--p) * 640);
+  margin-inline: auto;
+  overflow: hidden;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.orb-outer {
+  background: linear-gradient(to bottom, #f3ede4, #faf7f2 70%);
+  border: 1px solid #ede5d8;
+}
+
+.orb-white {
+  background: var(--surface-primary);
+  border: 1px solid #ede5d8;
+}
+
+.orb-spokes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #ede5d8;
+  stroke-width: 1.5;
+}
+
+.orb-ops {
+  background: var(--accent-100);
+}
+
+.orb-orbit {
+  border: 1px solid var(--accent-400);
+}
+
+.orb-core {
+  background: var(--accent-500);
+}
+
+.orb-node-inner {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--p) * 10);
+  transform: translate(-50%, -50%);
+}
+
+.orb-node-icon {
+  display: grid;
+  place-items: center;
+  border-radius: calc(var(--p) * 6);
+  transition: transform 0.2s var(--ease);
+}
+
+.orb-node:hover .orb-node-icon {
+  transform: scale(1.08);
+}
+
+.orb-node-icon svg {
+  width: calc(var(--p) * 18);
+  height: calc(var(--p) * 18);
+  color: var(--accent-500);
+}
+
+.orb-node-label {
+  font-size: calc(var(--p) * 15);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.is-interface .orb-node-icon {
+  width: calc(var(--p) * 38);
+  height: calc(var(--p) * 38);
+  background: var(--surface-primary);
+  border: 1px solid var(--stroke-primary);
+}
+
+.is-interface .orb-node-inner {
+  transform: translate(-50%, -30%);
+}
+
+.is-core .orb-node-icon {
+  width: calc(var(--p) * 50);
+  height: calc(var(--p) * 50);
+  background: var(--surface-secondary);
+}
+
+.is-core .orb-node-label {
+  font-size: calc(var(--p) * 17);
+}
+
+.is-ops .orb-node-icon {
+  width: calc(var(--p) * 34);
+  height: calc(var(--p) * 34);
+  border-radius: 50%;
+  background: var(--surface-primary);
+  box-shadow: 0 0 0 calc(var(--p) * 5) rgb(255 255 255 / 0.5);
+}
+
+.is-ops .orb-node-icon svg {
+  width: calc(var(--p) * 15);
+  height: calc(var(--p) * 15);
+}
+
+.is-ops .orb-node-label {
+  position: absolute;
+  top: 110%;
+  padding: calc(var(--p) * 3) calc(var(--p) * 8);
+  border-radius: calc(var(--p) * 6);
+  background: var(--content-primary);
+  color: #fff;
+  font-size: calc(var(--p) * 12);
+  opacity: 0;
+  transition: opacity 0.2s var(--ease);
+}
+
+.is-ops:hover .orb-node-label,
+.is-ops:focus-visible .orb-node-label {
+  opacity: 1;
+}
+
+.orb-ops-copy {
+  position: absolute;
+  width: calc(var(--p) * 220);
+  transform: translate(-50%, -50%);
+}
+
+.orb-ops-label {
+  color: var(--accent-500);
+  font-size: calc(var(--p) * 16);
+  font-weight: 500;
+}
+
+.orb-ops-body {
+  font-size: calc(var(--p) * 13);
+}
+
+.orb-registry {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--p) * 6);
+  color: #fff;
+  font-size: calc(var(--p) * 15);
+  font-weight: 500;
+  transform: translate(-50%, -50%);
+}
+
+.orb-registry svg {
+  width: calc(var(--p) * 40);
+  height: calc(var(--p) * 40);
+}
+
+.orb-marquee {
+  position: absolute;
+  left: calc(var(--p) * 406);
+  top: calc(var(--p) * 548);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--p) * 10);
+  width: calc(var(--p) * 380);
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 25%, #000 75%, transparent);
+}
+
+.orb-marquee-row {
+  display: flex;
+  gap: calc(var(--p) * 8);
+  width: max-content;
+  animation: marquee 28s linear infinite;
+}
+
+.orb-marquee-row[data-reverse="true"] {
+  animation-direction: reverse;
+}
+
+.orb-marquee-row span {
+  padding: calc(var(--p) * 8) calc(var(--p) * 12);
+  border-radius: calc(var(--p) * 6);
+  background: rgb(255 255 255 / 0.16);
+  color: #fff;
+  font-size: calc(var(--p) * 13);
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}

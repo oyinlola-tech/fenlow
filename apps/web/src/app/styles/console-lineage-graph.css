@@ -1,0 +1,113 @@
+.console-lineage-graph-section {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.console-lineage-graph-section > p {
+  margin: 0;
+}
+
+.console-lineage-graph-scroll {
+  max-width: 100%;
+  overflow: auto;
+  border: 1px solid var(--stroke-primary);
+  border-radius: 9px;
+  background: var(--surface-primary);
+  scrollbar-color: var(--stroke-hover) transparent;
+}
+
+.console-lineage-graph-scroll:focus-visible {
+  outline: 2px solid var(--content-primary);
+  outline-offset: 2px;
+}
+
+.console-lineage-graph {
+  position: relative;
+  min-width: 100%;
+  background-image: radial-gradient(var(--stroke-primary) 0.7px, transparent 0.7px);
+  background-size: 18px 18px;
+}
+
+.console-lineage-edges {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.console-lineage-edges path {
+  fill: none;
+  stroke: var(--stroke-hover);
+  stroke-width: 1.5;
+}
+
+.console-lineage-edges path.is-related {
+  stroke: var(--content-primary);
+  stroke-width: 2.25;
+}
+
+.console-lineage-graph-node {
+  position: absolute;
+  display: grid;
+  width: 210px;
+  height: 82px;
+  align-content: center;
+  gap: 4px;
+  padding: 9px 11px;
+  overflow: hidden;
+  border: 1px solid var(--stroke-primary);
+  border-radius: 9px;
+  background: var(--surface-secondary);
+  color: var(--content-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.console-lineage-graph-node.is-source {
+  border-color: var(--stroke-hover);
+  background: var(--surface-primary);
+  cursor: default;
+}
+
+.console-lineage-graph-node.is-source:disabled {
+  opacity: 1;
+}
+
+.console-lineage-graph-node.is-related,
+.console-lineage-graph-node.is-selected {
+  border-color: var(--content-secondary);
+}
+
+.console-lineage-graph-node.is-selected {
+  box-shadow: 0 0 0 2px var(--content-primary);
+}
+
+.console-lineage-graph-node.is-dimmed {
+  opacity: 0.45;
+}
+
+.console-lineage-graph-node:focus-visible {
+  outline: 2px solid var(--content-primary);
+  outline-offset: 3px;
+}
+
+.console-lineage-graph-node strong,
+.console-lineage-graph-node small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.console-lineage-graph-node strong {
+  font-size: 13px;
+}
+
+.console-lineage-graph-node small {
+  color: var(--content-secondary);
+  font-size: 10px;
+}
+
+.console-lineage-graph-note {
+  color: var(--content-tertiary);
+  font-size: 12px;
+}

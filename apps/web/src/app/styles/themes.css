@@ -1,0 +1,151 @@
+.theme-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--content-secondary);
+  font-size: 13px;
+}
+
+.theme-select select {
+  padding: 7px 10px;
+  border: 1px solid var(--stroke-hover);
+  border-radius: 8px;
+  color: var(--content-primary);
+  background: var(--surface-secondary);
+}
+
+[data-theme="dark"] .site-header[data-scrolled="true"] .site-header-bg {
+  box-shadow: 0 1px 0 var(--stroke-primary);
+}
+
+[data-theme="dark"] .device-stage,
+[data-theme="dark"] .hero-mobile-stage {
+  border: 1px solid var(--stroke-primary);
+  background:
+    radial-gradient(ellipse at 50% 0%, var(--stage-glow), transparent 65%),
+    var(--surface-secondary);
+}
+
+[data-theme="dark"] .hero-particles {
+  opacity: 0.45;
+}
+
+[data-theme="dark"] .console-auth-card,
+[data-theme="dark"] .console-stats article,
+[data-theme="dark"] .console-record-section {
+  border-color: var(--stroke-primary);
+  background: var(--surface-secondary);
+}
+
+[data-theme="dark"] .console-form input,
+[data-theme="dark"] .console-create-org input,
+[data-theme="dark"] .console-create-org select,
+[data-theme="dark"] .console-org-picker select {
+  background: var(--surface-primary);
+}
+
+
+[data-theme="dark"] .collage-glow {
+  background:
+    radial-gradient(ellipse at 50% 0%, var(--stage-glow), transparent 65%),
+    radial-gradient(circle at 15% 95%, var(--stage-warm), transparent 45%),
+    var(--surface-secondary);
+}
+
+
+
+.logo {
+  gap: 7px;
+}
+
+.fenlow-mark {
+  display: block;
+  flex: none;
+}
+
+.logo-word {
+  font-weight: 700;
+  letter-spacing: -1.4px;
+}
+
+[data-theme="dark"] .collage-stage {
+  color: var(--content-primary);
+}
+
+[data-theme="dark"] .win-light {
+  background: var(--surface-tertiary);
+  border-color: var(--stroke-primary);
+}
+
+[data-theme="dark"] .win-light .win-body,
+[data-theme="dark"] .phone-screen {
+  background: var(--surface-primary);
+  color: var(--content-primary);
+}
+
+[data-theme="dark"] :is(.media-preview-nav, .dash-sidebar) {
+  background: var(--surface-secondary);
+}
+
+[data-theme="dark"] .dash-node {
+  background: var(--surface-tertiary);
+}
+
+[data-theme="dark"] .phone-island,
+[data-theme="dark"] .phone-signal {
+  background: var(--content-primary);
+}
+
+[data-theme="dark"] .menu-bar {
+  color: var(--content-secondary);
+}
+
+[data-theme="dark"] .collage-badge {
+  background: var(--surface-tertiary);
+  color: var(--content-secondary);
+}
+
+.theme-toggle {
+  display: inline-grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid var(--stroke-primary);
+  border-radius: 50%;
+  background: var(--surface-secondary);
+  color: var(--content-primary);
+}
+
+.theme-toggle:hover {
+  background: var(--surface-tertiary);
+  border-color: var(--stroke-hover);
+}
+
+.theme-toggle .theme-sun,
+[data-theme="dark"] .theme-toggle .theme-moon {
+  display: none;
+}
+
+[data-theme="dark"] .theme-toggle .theme-sun {
+  display: block;
+}
+
+.mobile-header-actions {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .mobile-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+}
+
+[data-theme="dark"] .tombstones {
+  background: linear-gradient(to bottom, #533028 20%, var(--surface-primary) 85%);
+}
+
+[data-theme="dark"] .tombstones-cards li {
+  color: var(--content-primary);
+}

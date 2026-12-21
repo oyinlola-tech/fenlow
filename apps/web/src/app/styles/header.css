@@ -1,0 +1,243 @@
+.announcement-wrap {
+  position: relative;
+  z-index: 10;
+  padding-top: 16px;
+}
+
+.announcement {
+  border-radius: 8px;
+  background: var(--surface-secondary);
+  padding: 8px 20px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.16px;
+  color: var(--content-secondary);
+  text-wrap: pretty;
+}
+
+.announcement a {
+  color: var(--content-primary);
+  transition: color 0.2s var(--ease);
+}
+
+.announcement a:hover {
+  color: var(--accent-700);
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: 80px;
+}
+
+.site-header-bg {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  transition:
+    background-color 0.3s var(--ease),
+    backdrop-filter 0.3s var(--ease);
+}
+
+.site-header[data-scrolled="true"] .site-header-bg {
+  background: color-mix(in srgb, var(--surface-primary) 96%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 1px 0 var(--stroke-primary);
+}
+
+.site-header-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+}
+
+.site-logo {
+  position: relative;
+  z-index: 1;
+  transition: opacity 0.2s var(--ease);
+}
+
+.site-logo:hover {
+  opacity: 0.8;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.logo-word {
+  font-family: var(--font-sans);
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  color: var(--content-primary);
+}
+
+.main-nav {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.main-nav-list {
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+  pointer-events: auto;
+}
+
+.main-nav-item {
+  position: relative;
+  display: flex;
+}
+
+.main-nav-trigger {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  padding: 8px 12px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--content-primary);
+  white-space: nowrap;
+  transition: color 0.2s var(--ease);
+}
+
+.main-nav-trigger:hover,
+.main-nav-trigger[data-state="open"] {
+  color: var(--accent-600);
+}
+
+.mega-menu {
+  position: absolute;
+  top: calc(100% - 8px);
+  left: 50%;
+  display: flex;
+  gap: 8px;
+  min-width: 300px;
+  padding: 8px;
+  border: 1px solid var(--stroke-primary);
+  border-radius: 12px;
+  background: var(--surface-secondary);
+  box-shadow: 0 16px 40px rgb(22 22 24 / 0.12);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -6px);
+  transition:
+    opacity 0.2s var(--ease),
+    transform 0.2s var(--ease);
+}
+
+.mega-menu[data-open="true"] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+
+.mega-group {
+  width: 280px;
+  padding: 8px;
+}
+
+.mega-group-label {
+  padding: 4px 8px 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--content-tertiary);
+}
+
+.mega-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 8px;
+  border-radius: 8px;
+  transition: background-color 0.2s var(--ease);
+}
+
+.mega-item:hover {
+  background: var(--surface-secondary);
+}
+
+.mega-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  background: var(--surface-secondary);
+  color: var(--accent-500);
+}
+
+.mega-item:hover .mega-icon {
+  background: var(--surface-tertiary);
+}
+
+.mega-title {
+  display: block;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.mega-desc {
+  display: block;
+  font-size: 13px;
+  color: var(--content-secondary);
+}
+
+.header-actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 8px;
+}
+
+.header-cta {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-4px);
+}
+
+.header-cta.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+
+.menu-button {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-right: -8px;
+  border-radius: 6px;
+  color: var(--content-secondary);
+}
+
+.menu-button:hover {
+  background: var(--surface-tertiary);
+  color: var(--content-primary);
+}
+
+@media (max-width: 1023px) {
+  .main-nav,
+  .header-actions {
+    display: none;
+  }
+
+  .menu-button {
+    display: inline-flex;
+  }
+}

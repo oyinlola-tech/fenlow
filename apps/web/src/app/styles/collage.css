@@ -1,0 +1,143 @@
+.collage-container {
+  width: 100%;
+  container-type: inline-size;
+}
+
+.collage-scale {
+  --u: min(calc(100cqw / 1696), 1px);
+  width: fit-content;
+  margin: 0 auto;
+}
+
+.collage-stage {
+  position: relative;
+  isolation: isolate;
+  width: calc(var(--u) * 1696);
+  height: calc(var(--u) * 1024);
+  overflow: hidden;
+  border-radius: calc(var(--u) * 12);
+  background: var(--surface-tertiary);
+}
+
+.collage-stage svg {
+  width: calc(var(--u) * 14);
+  height: calc(var(--u) * 14);
+  flex: none;
+}
+
+.collage-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(
+      ellipse 100% 90% at 50% -10%,
+      rgb(254 228 209 / 0.99),
+      rgb(254 228 209 / 0.6) 50%,
+      rgb(254 228 209 / 0) 100%
+    ),
+    radial-gradient(circle at 12% 92%, rgb(247 120 82 / 0.55), transparent 40%),
+    radial-gradient(circle at 86% 80%, rgb(247 150 100 / 0.45), transparent 40%),
+    radial-gradient(circle at 50% 110%, rgb(242 85 51 / 0.35), transparent 45%);
+}
+
+.collage-frame {
+  position: absolute;
+  cursor: zoom-in;
+  transform-origin: center;
+  transition:
+    transform 0.45s var(--ease),
+    filter 0.3s var(--ease);
+}
+
+.collage-frame:hover:not([data-focused="true"]) {
+  transform: translateY(calc(var(--u) * -6));
+}
+
+.collage-frame[data-focused="true"] {
+  cursor: zoom-out;
+}
+
+.collage-frame:focus-visible {
+  outline: calc(var(--u) * 3) solid var(--accent-500);
+  outline-offset: calc(var(--u) * 4);
+  border-radius: calc(var(--u) * 20);
+}
+
+.collage-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  background: #2b1206;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s var(--ease);
+}
+
+.collage-stage[data-focused="true"] .collage-dim {
+  z-index: 19;
+  opacity: 0.35;
+  pointer-events: auto;
+}
+
+.collage-badge {
+  position: absolute;
+  right: calc(var(--u) * 24);
+  bottom: calc(var(--u) * 20);
+  z-index: 6;
+  padding: calc(var(--u) * 6) calc(var(--u) * 12);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.85);
+  color: var(--content-secondary);
+  font-size: calc(var(--u) * 14);
+  font-weight: 500;
+}
+
+.menu-bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(var(--u) * 30);
+  padding-inline: calc(var(--u) * 20);
+  font-size: calc(var(--u) * 13);
+  color: rgb(22 22 24 / 0.85);
+}
+
+.menu-bar-left,
+.menu-bar-right {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 16);
+}
+
+.menu-bar-notch {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: calc(var(--u) * 300);
+  height: calc(var(--u) * 32);
+  padding-inline: calc(var(--u) * 10);
+  border-radius: 0 0 calc(var(--u) * 12) calc(var(--u) * 12);
+  background: #0c0c0d;
+  color: #fff;
+  font-size: calc(var(--u) * 11);
+  transform: translateX(-50%);
+}
+
+.notch-chip,
+.notch-icons {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 6);
+}
+
+.menu-bar-notch svg {
+  width: calc(var(--u) * 11);
+  height: calc(var(--u) * 11);
+}

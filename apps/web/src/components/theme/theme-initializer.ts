@@ -1,0 +1,1 @@
+export const themeInitializer = `try{var t=localStorage.getItem("fenlow-theme");document.documentElement.dataset.theme=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"}catch(e){}`;

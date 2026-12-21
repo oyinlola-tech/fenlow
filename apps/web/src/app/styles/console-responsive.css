@@ -1,0 +1,121 @@
+@media (max-width: 860px) {
+  .console-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .console-sidebar {
+    position: sticky;
+    z-index: 4;
+    top: 68px;
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 8px 14px;
+    border-right: 0;
+    border-bottom: 1px solid var(--stroke-primary);
+  }
+
+  .console-sidebar .console-kicker,
+  .console-sidebar-note {
+    display: none;
+  }
+
+  .console-nav {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .console-main {
+    padding: 24px 18px 40px;
+  }
+}
+
+@media (max-width: 620px) {
+  .console-header {
+    min-height: 60px;
+    padding-inline: 14px;
+  }
+
+  .console-account > span {
+    max-width: 132px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .console-layout {
+    min-height: calc(100dvh - 60px);
+  }
+
+  .console-sidebar {
+    top: 60px;
+  }
+
+  .console-page-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .console-org-picker {
+    width: 100%;
+  }
+
+  .console-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .console-stats article {
+    min-height: 108px;
+  }
+
+  .console-project-form {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+  }
+
+  .console-lifecycle-form {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+  }
+
+  .console-lifecycle-project {
+    width: 100%;
+  }
+
+  .console-lifecycle-actions {
+    justify-content: flex-start;
+  }
+
+  .console-lifecycle-row {
+    flex-direction: column;
+  }
+
+  .console-receipt-summary .console-section-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .console-receipt-summary .console-section-heading .console-button {
+    width: 100%;
+  }
+
+  .console-resource-forms,
+  .console-resource-lists,
+  .console-lineage-form,
+  .console-lineage-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .console-record-section {
+    padding: 16px 13px;
+  }
+
+  .console-record {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .console-record time {
+    order: 2;
+  }
+}

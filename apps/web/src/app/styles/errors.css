@@ -1,0 +1,112 @@
+.error-main {
+  display: grid;
+  place-items: center;
+  min-height: calc(100dvh - 80px);
+  overflow: hidden;
+  padding: 24px 16px 64px;
+}
+
+.error-scene {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 1100px;
+  text-align: center;
+}
+
+.error-code {
+  position: absolute;
+  top: -40px;
+  right: 0;
+  left: 0;
+  z-index: -1;
+  color: var(--surface-secondary);
+  font: 400 clamp(180px, 30vw, 360px) / 1 var(--font-serif);
+  letter-spacing: -0.04em;
+  user-select: none;
+  animation: reveal-up 1s var(--ease) both;
+}
+
+.error-label {
+  margin-bottom: 16px;
+  color: var(--accent-500);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.error-title {
+  color: rgb(22 22 24 / 0.78);
+  font: 400 clamp(32px, 4.2vw, 48px) / 1.12 var(--font-serif);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  animation: reveal-up 0.8s var(--ease) 0.1s both;
+}
+
+.error-body {
+  max-width: 520px;
+  color: var(--content-secondary);
+  font-size: 17px;
+  text-wrap: pretty;
+}
+
+.error-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.error-home {
+  color: rgb(22 22 24 / 0.35);
+  font: 400 clamp(30px, 3.4vw, 40px) / 1.1 var(--font-serif);
+  letter-spacing: -0.02em;
+  transition: color 0.25s var(--ease);
+}
+
+.error-home:hover,
+.error-home:focus-visible {
+  color: var(--content-primary);
+}
+
+.error-home.is-quiet {
+  font-size: 24px;
+}
+
+.error-secondary {
+  display: flex;
+  gap: 10px;
+  color: var(--content-tertiary);
+  font-size: 15px;
+}
+
+.error-secondary a:hover {
+  color: var(--accent-600);
+}
+
+.error-countdown {
+  margin-top: 16px;
+  color: var(--content-secondary);
+  font-size: 15px;
+}
+
+.error-countdown strong {
+  color: var(--accent-600);
+  font-variant-numeric: tabular-nums;
+}
+
+.error-retry {
+  color: var(--accent-600);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.error-redirect {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}

@@ -1,0 +1,10 @@
+@import "tailwindcss";
+@import "./styles/index.css";
+
+@import "./styles/reference-refinements.css";
+
+@import "./styles/preview-refinements.css";
+
+@import "./styles/final-visual.css";
+
+@import "./styles/gallery-navigation.css";

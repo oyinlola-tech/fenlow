@@ -1,0 +1,125 @@
+.solution-diagram {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: auto;
+  padding-bottom: 72px;
+}
+
+.solution-root {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--surface-primary);
+  box-shadow: 0 4px 14px rgb(22 22 24 / 0.08);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.solution-lines {
+  position: relative;
+  height: 80px;
+}
+
+.solution-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  width: 100%;
+  list-style: none;
+}
+
+.solution-cards li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.solution-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 14px;
+  border-radius: 6px;
+  background: var(--surface-primary);
+  box-shadow: 0 4px 14px rgb(22 22 24 / 0.08);
+  font-size: 13px;
+}
+
+.solution-check {
+  background: var(--accent-50);
+  color: var(--accent-500);
+}
+
+.solution-meta {
+  color: var(--accent-500);
+}
+
+.solution-cursor {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 12px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-500);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.solution-cursor[data-tone="amber"] {
+  background: #f59e0b;
+}
+
+.solution-cursor[data-tone="blue"] {
+  background: #3b82f6;
+}
+
+@media (max-width: 767px) {
+  .problem {
+    padding-top: 48px;
+  }
+
+  .diagram {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: auto;
+    margin-top: 32px;
+    padding-bottom: 48px;
+  }
+
+  .diagram-lines,
+  .diagram-spark {
+    display: none;
+  }
+
+  .diagram-card {
+    position: static;
+    width: 100%;
+  }
+
+  .diagram-alert {
+    position: static;
+    align-self: center;
+    order: -1;
+    transform: none;
+  }
+
+  .solution-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .solution-lines {
+    display: none;
+  }
+
+  .solution-root {
+    margin-bottom: 16px;
+  }
+}

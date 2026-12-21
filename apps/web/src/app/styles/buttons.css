@@ -1,0 +1,105 @@
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 49px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  font-weight: 500;
+  font-size: 18px;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s var(--ease),
+    border-color 0.2s var(--ease),
+    color 0.2s var(--ease),
+    opacity 0.3s var(--ease),
+    transform 0.2s var(--ease);
+}
+
+.btn:active {
+  transform: scale(0.96);
+}
+
+.btn-sm {
+  height: 38px;
+  padding: 8px 16px;
+  font-size: 16px;
+}
+
+.btn-md {
+  height: 41px;
+  padding: 8px 16px;
+}
+
+.btn-primary {
+  background: var(--accent-500);
+  color: var(--primary-foreground);
+}
+
+.btn-primary:hover {
+  background: var(--accent-600);
+}
+
+.btn-secondary {
+  background: var(--surface-secondary);
+  color: var(--content-primary);
+}
+
+.btn-secondary:hover {
+  background: var(--surface-tertiary);
+}
+
+.btn-outline {
+  border: 1px solid var(--stroke-primary);
+  color: var(--content-primary);
+}
+
+.btn-outline:hover {
+  border-color: var(--stroke-hover);
+}
+
+.btn-invert-outline {
+  border: 1px solid rgb(255 255 255 / 0.4);
+  color: #fff;
+}
+
+.btn-invert-outline:hover {
+  border-color: #fff;
+}
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  color: var(--accent-500);
+  font-size: 16px;
+  font-weight: 500;
+  transition: color 0.2s var(--ease);
+}
+
+.text-link:hover {
+  color: var(--accent-600);
+}
+
+.text-link svg {
+  transition: transform 0.2s var(--ease);
+}
+
+.text-link:hover svg {
+  transform: translateX(3px);
+}
+
+.demo-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  background: var(--surface-secondary);
+  color: var(--content-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 10px;
+}

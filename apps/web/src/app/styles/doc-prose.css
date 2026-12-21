@@ -1,0 +1,156 @@
+.doc-prose {
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--content-primary);
+}
+
+.doc-prose > * + * {
+  margin-top: 18px;
+}
+
+.doc-prose h1 {
+  font: 400 52px/1.05 var(--font-serif);
+  letter-spacing: -1.5px;
+}
+
+.doc-prose h2 {
+  margin-top: 48px;
+  font: 400 34px/1.15 var(--font-serif);
+  letter-spacing: -0.8px;
+  scroll-margin-top: 110px;
+}
+
+.doc-prose h3 {
+  margin-top: 32px;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  scroll-margin-top: 110px;
+}
+
+.doc-prose a {
+  color: var(--accent-600);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-200);
+  text-underline-offset: 3px;
+}
+
+.doc-prose a:hover {
+  text-decoration-color: currentColor;
+}
+
+.doc-prose ul,
+.doc-prose ol {
+  padding-left: 24px;
+}
+
+.doc-prose ul {
+  list-style: disc;
+}
+
+.doc-prose ol {
+  list-style: decimal;
+}
+
+.doc-prose li + li {
+  margin-top: 8px;
+}
+
+.doc-prose li::marker {
+  color: var(--accent-500);
+}
+
+.doc-prose blockquote {
+  padding: 16px 20px;
+  border-left: 3px solid var(--accent-500);
+  border-radius: 0 8px 8px 0;
+  background: var(--surface-secondary);
+  font: 400 22px/1.35 var(--font-serif);
+}
+
+.doc-prose code {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--surface-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+}
+
+.doc-code {
+  margin: 24px 0 0;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #1c1c22;
+}
+
+.doc-code figcaption {
+  padding: 10px 16px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  color: #8b8b95;
+  font-size: 12px;
+}
+
+.doc-code pre {
+  margin: 0;
+  padding: 16px;
+  overflow-x: auto;
+  color: #e4e4e7;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.doc-code code {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+}
+
+.doc-table {
+  overflow-x: auto;
+  border: 1px solid var(--stroke-primary);
+  border-radius: 8px;
+}
+
+.doc-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.doc-prose th {
+  background: var(--surface-secondary);
+  font-weight: 600;
+  text-align: left;
+}
+
+.doc-prose th,
+.doc-prose td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--stroke-primary);
+  vertical-align: top;
+}
+
+.doc-prose tr:last-child td {
+  border-bottom: 0;
+}
+
+.doc-prose input[type="checkbox"] {
+  margin-right: 8px;
+  accent-color: var(--accent-500);
+}
+
+.doc-prose ul:has(input[type="checkbox"]) {
+  list-style: none;
+  padding-left: 0;
+}
+
+@media (max-width: 639px) {
+  .doc-prose h1 {
+    font-size: 38px;
+  }
+
+  .doc-prose h2 {
+    font-size: 28px;
+  }
+}
