@@ -25,9 +25,9 @@ var ErrIntegrity = errors.New("invalid device integrity proof")
 var packagePattern = regexp.MustCompile(`^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$`)
 
 type Android struct {
-	Package string
+	Package      string
 	Certificates map[string]bool
-	client *http.Client
+	client       *http.Client
 }
 
 func NewAndroid(ctx context.Context, packageName string, certificates []string) (*Android, error) {
@@ -65,13 +65,13 @@ func AndroidNonce(random, method, path string, body []byte) (string, error) {
 type androidVerdict struct {
 	Payload struct {
 		Request struct {
-			Package string `json:"requestPackageName"`
-			Nonce string `json:"nonce"`
+			Package   string `json:"requestPackageName"`
+			Nonce     string `json:"nonce"`
 			Timestamp string `json:"timestampMillis"`
 		} `json:"requestDetails"`
 		App struct {
-			Package string `json:"packageName"`
-			Recognition string `json:"appRecognitionVerdict"`
+			Package      string   `json:"packageName"`
+			Recognition  string   `json:"appRecognitionVerdict"`
 			Certificates []string `json:"certificateSha256Digest"`
 		} `json:"appIntegrity"`
 		Device struct {

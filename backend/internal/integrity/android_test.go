@@ -2,9 +2,9 @@ package integrity
 
 import (
 	"encoding/base64"
+	"strconv"
 	"testing"
 	"time"
-	"strconv"
 )
 
 func TestAndroidNonceBindsRequest(t *testing.T) {

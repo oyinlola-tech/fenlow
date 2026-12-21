@@ -20,7 +20,9 @@ const _protectedPaths = {
 
 String integrityNonce(String random, String method, String path, String body) {
   final bodyHash = sha256.convert(utf8.encode(body)).toString();
-  final digest = sha256.convert(utf8.encode('$random\n$method\n$path\n$bodyHash'));
+  final digest = sha256.convert(
+    utf8.encode('$random\n$method\n$path\n$bodyHash'),
+  );
   return base64Url.encode(digest.bytes).replaceAll('=', '');
 }
 
