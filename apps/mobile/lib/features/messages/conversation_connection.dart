@@ -1,3 +1,4 @@
+import '../../core/client_metadata.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -65,7 +66,7 @@ class ConversationConnection extends ChangeNotifier {
     final uri = base.replace(scheme: base.scheme == 'https' ? 'wss' : 'ws',
       path: '/v1/workspaces/$workspace/conversations/$conversation/socket');
     try {
-      final socket = await WebSocket.connect(uri.toString(), headers: {'Authorization': 'Bearer $token'});
+      final socket = await WebSocket.connect(uri.toString(), headers: {'Authorization': 'Bearer $token', ...fenlowClientMetadata()});
       if (_disposed) { await socket.close(); return; }
       _socket = socket;
       socket.pingInterval = const Duration(seconds: 15);

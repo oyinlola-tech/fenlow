@@ -1,3 +1,5 @@
+import 'client_metadata.dart';
+import 'package:dio/dio.dart';
 import 'package:fenlow_api_client/fenlow_api_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -10,12 +12,21 @@ class FenlowSession {
   static const apiUrl = String.fromEnvironment('FENLOW_API_URL', defaultValue: 'http://localhost:8080');
   Future<String?> sessionToken() => _storage.read(key: _tokenKey);
 
-  final client = FenlowApiClient(
+  late final FenlowApiClient client = _createClient();
+
+  FenlowApiClient _createClient() {
+    final client = FenlowApiClient(
     basePathOverride: const String.fromEnvironment(
       'FENLOW_API_URL',
       defaultValue: 'http://localhost:8080',
     ),
-  );
+    );
+    client.dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
+      options.headers.addAll(fenlowClientMetadata());
+      handler.next(options);
+    }));
+    return client;
+  }
 
   Future<String?> readTheme() => _storage.read(key: 'fenlow-theme');
 
