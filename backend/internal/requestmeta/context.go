@@ -43,6 +43,8 @@ type Request struct {
 	ChallengeReason string
 	HostnameValidation string
 	RateLimit string
+	Abuse string
+	AuthOutcome string
 }
 
 type key struct{}
@@ -54,4 +56,11 @@ func With(ctx context.Context, request *Request) context.Context {
 func From(ctx context.Context) *Request {
 	request, _ := ctx.Value(key{}).(*Request)
 	return request
+}
+
+func Authenticated(ctx context.Context, id uuid.UUID) {
+	if request := From(ctx); request != nil {
+		request.Actor = id
+		request.AuthOutcome = "authenticated"
+	}
 }

@@ -31,6 +31,12 @@ export function RequestAudit({
   const [records, setRecords] = useState<RequestRecord[] | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const sourceCounts = (records ?? []).reduce<Record<string, number>>((counts, record) => {
+    const source = record.source ?? "unclassified";
+    counts[source] = (counts[source] ?? 0) + 1;
+    return counts;
+  }, {});
+  const failedChallenges = (records ?? []).filter((record) => record.challenge_outcome === "failed").length;
   async function load(data: FormData) {
     setBusy(true);
     setError("");
@@ -124,6 +130,18 @@ export function RequestAudit({
         <button disabled={busy}>{busy ? "Loading…" : "Search requests"}</button>
       </form>
       {error && <p role="alert">{error}</p>}
+      {records && records.length > 0 && (
+        <div className="admin-panel">
+          <h2>Returned requests</h2>
+          <p>Counts cover the latest matching results, up to 100 requests.</p>
+          <ul>
+            {Object.entries(sourceCounts).map(([source, count]) => (
+              <li key={source}>{source} · {count}</li>
+            ))}
+          </ul>
+          <p>Failed challenges · {failedChallenges}</p>
+        </div>
+      )}
       {records?.length === 0 && <p>No matching requests.</p>}
       {records?.map((record) => (
         <details className="admin-panel" key={record.id}>

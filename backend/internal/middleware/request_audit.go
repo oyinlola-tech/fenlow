@@ -150,8 +150,9 @@ func RequestAudit(store *repositories.Store, config configs.RequestSecurity) fun
 					decision = "observed"
 				}
 			}
-			authOutcome := ""
-			if _, protected := authActions[r.URL.Path]; protected && r.Method == http.MethodPost {
+			authOutcome := meta.AuthOutcome
+			_, protected := authActions[r.URL.Path]
+			if (protected || r.URL.Path == "/v1/admin/login") && r.Method == http.MethodPost && authOutcome == "" {
 				switch {
 				case status >= 400:
 					authOutcome = "failed"
@@ -164,8 +165,8 @@ func RequestAudit(store *repositories.Store, config configs.RequestSecurity) fun
 			ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), 3*time.Second)
 			defer cancel()
 			_, err = store.Pool.Exec(ctx, `UPDATE request_audit SET route=$2,actor_id=$3,workspace_id=$4,
-				status=$5,duration_ms=$6,decision=$7,challenge_action=$8,challenge_outcome=$9,auth_outcome=$10,challenge_reason=$11,hostname_validation=$12,rate_limit=$13 WHERE id=$1`,
-				id, route, actor, workspace, status, time.Since(meta.Started).Milliseconds(), decision, meta.Action, meta.Challenge, authOutcome, meta.ChallengeReason, meta.HostnameValidation, meta.RateLimit)
+				status=$5,duration_ms=$6,decision=$7,challenge_action=$8,challenge_outcome=$9,auth_outcome=$10,challenge_reason=$11,hostname_validation=$12,rate_limit=$13,abuse_result=$14 WHERE id=$1`,
+				id, route, actor, workspace, status, time.Since(meta.Started).Milliseconds(), decision, meta.Action, meta.Challenge, authOutcome, meta.ChallengeReason, meta.HostnameValidation, meta.RateLimit, meta.Abuse)
 			if err != nil {
 				slog.Error("request audit completion failed", "request_id", id)
 			}

@@ -16,6 +16,7 @@ import (
 	"fenlow/backend/internal/databases/dbgen"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/lib"
+	"fenlow/backend/internal/requestmeta"
 )
 
 func (a *Auth) BeginPasskeyRegistration(ctx context.Context, id uuid.UUID, password, code string) (any, string, error) {
@@ -170,5 +171,8 @@ func (a *Auth) FinishPasskeyLogin(ctx context.Context, token string, request *ht
 		result = value
 		return nil
 	})
+	if err == nil {
+		requestmeta.Authenticated(ctx, id)
+	}
 	return result, device, err
 }

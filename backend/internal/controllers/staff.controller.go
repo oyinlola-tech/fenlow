@@ -50,6 +50,9 @@ func (c *StaffController) Login(w http.ResponseWriter, r *http.Request) {
 		fail(w, err)
 		return
 	}
+	if id, err := uuid.Parse(principal.ID); err == nil {
+		requestmeta.Authenticated(r.Context(), id)
+	}
 	respond(w, http.StatusOK, map[string]any{"token": token, "principal": principal})
 }
 

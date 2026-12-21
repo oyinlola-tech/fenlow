@@ -102,6 +102,9 @@ func (c *AuthController) Login(w http.ResponseWriter, r *http.Request) {
 	token, err := c.Auth.LoginFromDevice(r.Context(), input.Email, input.Password, input.Code, device)
 	if err != nil {
 		if errors.Is(err, appErrors.ErrPasskeyRequired) {
+			if meta := requestmeta.From(r.Context()); meta != nil {
+				meta.AuthOutcome = "passkey_required"
+			}
 			options, challenge, beginErr := c.Auth.BeginPasskeyLogin(r.Context(), input.Email, input.Password, input.Code)
 			if beginErr != nil {
 				fail(w, beginErr)
@@ -112,6 +115,9 @@ func (c *AuthController) Login(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if errors.Is(err, appErrors.ErrMFARequired) {
+			if meta := requestmeta.From(r.Context()); meta != nil {
+				meta.AuthOutcome = "mfa_required"
+			}
 			respond(w, http.StatusForbidden, map[string]string{"error": "mfa_required"})
 			return
 		}

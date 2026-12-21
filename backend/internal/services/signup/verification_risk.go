@@ -16,16 +16,20 @@ func verificationKeys(remote string) (string, string) {
 
 func (v *Verifier) CheckVerificationCooldown(ctx context.Context, remote string) error {
 	if v.Cache == nil {
+		recordAbuse(ctx, "unavailable")
 		return appErrors.ErrUnavailable
 	}
 	_, cooldown := verificationKeys(remote)
 	count, err := v.Cache.Exists(ctx, cooldown).Result()
 	if err != nil {
+		recordAbuse(ctx, "unavailable")
 		return appErrors.ErrUnavailable
 	}
 	if count > 0 {
+		recordAbuse(ctx, "cooldown")
 		return appErrors.ErrLimitReached
 	}
+	recordAbuse(ctx, "passed")
 	return nil
 }
 

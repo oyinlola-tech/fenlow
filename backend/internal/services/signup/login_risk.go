@@ -33,16 +33,23 @@ func (v *Verifier) LoginChallengeRequired(ctx context.Context, remote string) (b
 }
 
 func (v *Verifier) LoginFailure(ctx context.Context, remote string) error {
+	recordAbuse(ctx, "invalid_credentials")
 	if v.Cache == nil {
 		return appErrors.ErrUnavailable
 	}
 	failures, challenge := loginRiskKeys(remote)
-	_, err := failureScript.Run(ctx, v.Cache, []string{failures, challenge},
-		int64(v.Policy.FailureWindow/time.Second), v.Policy.LoginFailureLimit, int64(v.Policy.Cooldown/time.Second)).Result()
+	triggered, err := failureScript.Run(ctx, v.Cache, []string{failures, challenge},
+		int64(v.Policy.FailureWindow/time.Second), v.Policy.LoginFailureLimit, int64(v.Policy.Cooldown/time.Second)).Int64()
+	if err != nil {
+		recordAbuse(ctx, "unavailable")
+	} else if triggered != 0 {
+		recordAbuse(ctx, "threshold_triggered")
+	}
 	return err
 }
 
 func (v *Verifier) LoginSuccess(ctx context.Context, remote string) {
+	recordAbuse(ctx, "passed")
 	if v.Cache == nil {
 		return
 	}

@@ -2,6 +2,7 @@ package signup
 
 import (
 	"context"
+	"fenlow/backend/internal/requestmeta"
 	"errors"
 	"os"
 	"testing"
@@ -46,5 +47,14 @@ func TestTemporaryChallengeCooldown(t *testing.T) {
 	}
 	if err := v.CheckCooldown(ctx, "192.0.2.244:4000"); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestAbuseOutcomeUsesRequestContext(t *testing.T) {
+	meta := &requestmeta.Request{}
+	ctx := requestmeta.With(context.Background(), meta)
+	recordAbuse(ctx, "cooldown")
+	if meta.Abuse != "cooldown" {
+		t.Fatal("abuse outcome missing")
 	}
 }

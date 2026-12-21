@@ -16,6 +16,7 @@ import (
 	"fenlow/backend/internal/jobs"
 	"fenlow/backend/internal/lib"
 	"fenlow/backend/internal/repositories"
+	"fenlow/backend/internal/requestmeta"
 	"fenlow/backend/internal/validators"
 )
 
@@ -145,6 +146,9 @@ func (a *Auth) LoginFromDevice(ctx context.Context, email, password, code, devic
 		token = value
 		return nil
 	})
+	if err == nil {
+		requestmeta.Authenticated(ctx, user.ID)
+	}
 	return token, err
 }
 
