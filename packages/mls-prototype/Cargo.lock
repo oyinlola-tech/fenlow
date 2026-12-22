@@ -341,6 +341,7 @@ dependencies = [
  "openmls_basic_credential",
  "openmls_rust_crypto",
  "openmls_traits",
+ "wasm-bindgen",
  "wasm-bindgen-test",
 ]
 

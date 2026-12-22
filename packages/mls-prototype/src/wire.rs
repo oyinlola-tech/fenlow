@@ -61,8 +61,12 @@ impl WireDevice {
             .add_members(&self.device.provider, &self.device.signer, &[package])
             .map_err(|_| "member addition failed")?;
         let addition = Addition {
-            commit: commit.to_bytes().map_err(|_| "commit serialization failed")?,
-            welcome: welcome.to_bytes().map_err(|_| "welcome serialization failed")?,
+            commit: commit
+                .to_bytes()
+                .map_err(|_| "commit serialization failed")?,
+            welcome: welcome
+                .to_bytes()
+                .map_err(|_| "welcome serialization failed")?,
         };
         group
             .merge_pending_commit(&self.device.provider)

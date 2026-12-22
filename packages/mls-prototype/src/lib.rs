@@ -1,6 +1,6 @@
-pub mod wire;
 #[cfg(target_arch = "wasm32")]
 mod browser;
+pub mod wire;
 use openmls::prelude::*;
 use openmls_basic_credential::SignatureKeyPair;
 use openmls_rust_crypto::OpenMlsRustCrypto;
@@ -133,8 +133,14 @@ mod wire_tests {
         assert_eq!(bob.receive(&addition.commit).expect("apply commit"), None);
         carol.join(&addition.welcome).expect("join carol");
         let ciphertext = bob.encrypt(b"hello").expect("encrypt");
-        assert_eq!(alice.receive(&ciphertext).expect("alice"), Some(b"hello".to_vec()));
-        assert_eq!(carol.receive(&ciphertext).expect("carol"), Some(b"hello".to_vec()));
+        assert_eq!(
+            alice.receive(&ciphertext).expect("alice"),
+            Some(b"hello".to_vec())
+        );
+        assert_eq!(
+            carol.receive(&ciphertext).expect("carol"),
+            Some(b"hello".to_vec())
+        );
         assert!(carol.receive(&ciphertext).is_err());
     }
 }
