@@ -23,5 +23,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt
+          targets: wasm32-unknown-unknown
       - run: cargo fmt --manifest-path packages/mls-prototype/Cargo.toml --check
       - run: cargo test --manifest-path packages/mls-prototype/Cargo.toml
+      - run: cargo check --locked --manifest-path packages/mls-prototype/Cargo.toml --target wasm32-unknown-unknown
