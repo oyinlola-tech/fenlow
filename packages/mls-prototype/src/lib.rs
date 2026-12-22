@@ -43,7 +43,11 @@ mod tests {
     use super::*;
     use openmls::prelude::tls_codec::Deserialize as TlsDeserialize;
 
-    #[test]
+    #[cfg(target_arch = "wasm32")]
+    wasm_bindgen_test::wasm_bindgen_test_configure!(run_in_browser);
+
+    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
+    #[cfg_attr(not(target_arch = "wasm32"), test)]
     fn encrypted_group_round_trip() {
         let alice = PrototypeDevice::new(b"alice");
         let bob = PrototypeDevice::new(b"bob");

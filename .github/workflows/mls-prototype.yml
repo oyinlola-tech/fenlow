@@ -27,3 +27,7 @@ jobs:
       - run: cargo fmt --manifest-path packages/mls-prototype/Cargo.toml --check
       - run: cargo test --manifest-path packages/mls-prototype/Cargo.toml
       - run: cargo check --locked --manifest-path packages/mls-prototype/Cargo.toml --target wasm32-unknown-unknown
+      - uses: jetli/wasm-pack-action@v0.4.0
+        with:
+          version: latest
+      - run: wasm-pack test --headless --chrome packages/mls-prototype
