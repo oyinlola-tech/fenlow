@@ -45,6 +45,8 @@ GitHub CI checks the Flutter color mapping and font copies against the web sourc
 
 The mobile Flutter check captures the actual sign-in screen in light, dark and both system brightness settings at phone and tablet widths. The GitHub artifact is named `mobile-auth-visuals`. Web and admin browser screenshots are available in the `signup-browser-screenshots` artifact. Web captures include the landing page, login, workspace, guest delivery and upload at phone and desktop widths. Review the images for contrast, clipping and visual hierarchy before accepting a design change. These checks cover representative screens and do not replace review of every screen or physical devices.
 
+The web design matrix also captures public routes, linked product and solution pages, account security and workspace screens at phone and desktop widths in all four theme settings. It checks response status, theme resolution and horizontal overflow. Review the screenshots for visual defects and contrast in GitHub.
+
 ## Component reference
 
 | Pattern | Web reference | Shared use |

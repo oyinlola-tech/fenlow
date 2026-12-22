@@ -117,6 +117,7 @@ jobs:
             sleep 2
           done
           node scripts/ci/signup-browser.cjs
+          node scripts/ci/web-design-matrix.cjs
           pnpm --filter fenlow-admin dev > "$RUNNER_TEMP/fenlow-admin.log" 2>&1 &
           admin=$!
           trap 'kill "$server" "$admin" || true' EXIT
