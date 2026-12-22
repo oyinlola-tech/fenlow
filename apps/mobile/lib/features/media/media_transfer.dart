@@ -8,6 +8,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../core/fenlow_session.dart';
+import 'upload_part_file.dart';
 
 class MediaTransfer {
   MediaTransfer(this.session);
@@ -81,26 +82,32 @@ class MediaTransfer {
       ),
     )).data!;
     await storage.write(key: key, value: plan.id);
-    final location = await Task.split(filePath: path);
     var sent = 0;
     for (final part in plan.parts) {
       if (!part.uploaded) {
         final start = (part.number - 1) * plan.partBytes;
-        final end = start + part.sizeBytes - 1;
-        final task = UploadTask(
-          url: part.url,
-          filename: location.$3,
-          directory: location.$2,
-          baseDirectory: location.$1,
-          httpRequestMethod: 'PUT',
-          post: 'binary',
-          headers: {'Range': 'bytes=$start-$end'},
-          retries: 2,
-        );
-        final result = await FileDownloader().upload(
-          task,
-          onProgress: (value) {
-            if (value >= 0) progress((sent + value * part.sizeBytes) / size);
+        final result = await withUploadPart(
+          file,
+          start,
+          part.sizeBytes,
+          size,
+          (partFile) async {
+            final location = await Task.split(filePath: partFile.path);
+            final task = UploadTask(
+              url: part.url,
+              filename: location.$3,
+              directory: location.$2,
+              baseDirectory: location.$1,
+              httpRequestMethod: 'PUT',
+              post: 'binary',
+              retries: 2,
+            );
+            return FileDownloader().upload(
+              task,
+              onProgress: (value) {
+                if (value >= 0) progress((sent + value * part.sizeBytes) / size);
+              },
+            );
           },
         );
         if (result.status != TaskStatus.complete) {
