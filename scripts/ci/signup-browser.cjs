@@ -45,7 +45,7 @@ async function main() {
         await page.waitForFunction((value) => document.documentElement.dataset.theme === value, expected);
         await page.screenshot({ path: `browser-artifacts/signup-${theme}-${scheme}-${width}.png`, fullPage: true });
         await page.getByRole("button", { name: "Register" }).click();
-        await page.getByText("Check your email to verify your account.").waitFor();
+        await page.getByRole("heading", { name: "Verify email" }).waitFor();
         if (!submitted) throw new Error("Signup token missing");
         if (theme !== "system") {
           for (const [name, path] of [

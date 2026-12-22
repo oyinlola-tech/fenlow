@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { conversationHistory } from "./conversation-history.query";
+import { conversationHistory } from "./conversationHistory.query";
 import {
   conversationSocketURL,
   decodeMessage,
