@@ -44,7 +44,7 @@ func TestMessagingEpochConcurrentAdvance(t *testing.T) {
 			defer wg.Done()
 			_, err := repositories.AppendEncryptedEvent(ctx, store, repositories.EncryptedEventInput{
 				Conversation: ws.ID, Actor: user.ID, Device: device, ClientID: uuid.New(),
-				Epoch: 0, Kind: "commit", Payload: []byte("opaque commit"),
+				Epoch: 0, Kind: "commit", Payload: []byte("opaque commit"), Recipients: []uuid.UUID{device},
 			})
 			results <- err
 		}()

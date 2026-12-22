@@ -19,10 +19,11 @@ type EncryptedEventInput struct {
 	Epoch        int64
 	Kind         string
 	Payload      []byte
+	Recipients []uuid.UUID
 }
 
 func AppendEncryptedEvent(ctx context.Context, store *Store, input EncryptedEventInput) (uuid.UUID, error) {
-	if input.Epoch < 0 || input.ClientID == uuid.Nil || len(input.Payload) == 0 || len(input.Payload) > 1<<20 ||
+	if len(input.Recipients) == 0 || len(input.Recipients) > 1000 || input.Epoch < 0 || input.ClientID == uuid.Nil || len(input.Payload) == 0 || len(input.Payload) > 1<<20 ||
 		(input.Kind != "application" && input.Kind != "proposal" && input.Kind != "commit" && input.Kind != "welcome") {
 		return uuid.Nil, appErrors.ErrInvalid
 	}
@@ -53,10 +54,34 @@ func AppendEncryptedEvent(ctx context.Context, store *Store, input EncryptedEven
 		if err != nil {
 			return err
 		}
-		return tx.QueryRow(ctx, `INSERT INTO messaging_encrypted_events
+		err = tx.QueryRow(ctx, `INSERT INTO messaging_encrypted_events
 			(conversation_id,device_id,client_id,epoch,sequence,kind,payload)
 			VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id`, input.Conversation, input.Device,
 			input.ClientID, input.Epoch, sequence, input.Kind, input.Payload).Scan(&id)
+		if err != nil {
+			return err
+		}
+		seen := make(map[uuid.UUID]bool)
+		for _, recipient := range input.Recipients {
+			if seen[recipient] {
+				return appErrors.ErrInvalid
+			}
+			seen[recipient] = true
+			result, err := tx.Exec(ctx, `INSERT INTO messaging_event_recipients(event_id,device_id)
+				SELECT $1,d.id FROM messaging_devices d
+				JOIN conversation_members cm ON cm.user_id=d.user_id AND cm.conversation_id=$2
+				JOIN conversations c ON c.id=cm.conversation_id
+				JOIN workspace_members wm ON wm.workspace_id=c.workspace_id AND wm.user_id=d.user_id
+				WHERE d.id=$3 AND d.approved_at IS NOT NULL AND d.revoked_at IS NULL
+				FOR SHARE OF d,cm,wm`, id, input.Conversation, recipient)
+			if err != nil {
+				return err
+			}
+			if result.RowsAffected() != 1 {
+				return appErrors.ErrForbidden
+			}
+		}
+		return nil
 	})
 	return id, err
 }
