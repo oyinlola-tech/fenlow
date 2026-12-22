@@ -90,7 +90,9 @@ impl WireDevice {
         if welcome.is_some() {
             return Err("unexpected pending addition");
         }
-        let bytes = commit.to_bytes().map_err(|_| "commit serialization failed")?;
+        let bytes = commit
+            .to_bytes()
+            .map_err(|_| "commit serialization failed")?;
         group
             .merge_pending_commit(&self.device.provider)
             .map_err(|_| "commit merge failed")?;

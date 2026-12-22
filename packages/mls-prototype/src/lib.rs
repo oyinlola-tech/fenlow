@@ -148,7 +148,10 @@ mod wire_tests {
         assert_eq!(carol.receive(&removal).expect("apply removal"), None);
         assert_eq!(bob.receive(&removal).expect("apply own removal"), None);
         let after_removal = alice.encrypt(b"remaining members").expect("encrypt");
-        assert_eq!(carol.receive(&after_removal).expect("carol"), Some(b"remaining members".to_vec()));
+        assert_eq!(
+            carol.receive(&after_removal).expect("carol"),
+            Some(b"remaining members".to_vec())
+        );
         assert!(bob.receive(&after_removal).is_err());
     }
 }
