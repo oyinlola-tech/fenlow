@@ -3,8 +3,7 @@ package commands
 import (
 	"context"
 	"crypto/subtle"
-	"encoding/base64"
-	"errors"
+		"errors"
 	"strings"
 	"unicode/utf8"
 
@@ -14,7 +13,6 @@ import (
 	"fenlow/backend/internal/databases/dbgen"
 	"fenlow/backend/internal/databases/messagingdbgen"
 	appErrors "fenlow/backend/internal/errors"
-	"fenlow/backend/internal/lib"
 	"fenlow/backend/internal/repositories"
 	"fenlow/backend/internal/services/workspaces"
 )
@@ -44,7 +42,7 @@ func SendMessageWithAttachments(ctx context.Context, store *repositories.Store, 
 		utf8.RuneCountInString(body) > 4000 || strings.ContainsRune(body, 0) {
 		return result, appErrors.ErrInvalid
 	}
-	sealed, err := lib.Seal(store.MessageKey, []byte(body))
+	sealed, err := store.ConversationKeys().Seal(body)
 	if err != nil {
 		return result, err
 	}
@@ -96,7 +94,7 @@ func SendMessageWithAttachments(ctx context.Context, store *repositories.Store, 
 					return appErrors.ErrConflict
 				}
 			}
-			plain, err := OpenMessage(store.MessageKey, existing.Body, existing.Encrypted)
+			plain, err := store.ConversationKeys().Open(existing.Body, existing.Encrypted)
 			if err != nil {
 				return err
 			}
@@ -115,7 +113,7 @@ func SendMessageWithAttachments(ctx context.Context, store *repositories.Store, 
 		}
 		result, err = b.CreateWorkspaceMessage(ctx, messagingdbgen.CreateWorkspaceMessageParams{
 			WorkspaceID: workspaceID, SenderID: senderID, ClientID: clientID,
-			Body: base64.RawStdEncoding.EncodeToString(sealed), ConversationID: conversationID, Sequence: sequence,
+			Body: sealed, ConversationID: conversationID, Sequence: sequence,
 		})
 		if err != nil {
 			return err

@@ -92,8 +92,15 @@ func run() error {
 	}
 	notificationStore := repositories.New(pool)
 	notificationStore.MessageKey = lib.MessageEncryptionKey(config.JobKey)
+	notificationStore.MessageKeys, err = lib.LoadMessageKeys(notificationStore.MessageKey)
+	if err != nil {
+		return err
+	}
 	go workers.RunNotificationDelivery(ctx, notificationStore, &jobs.EmailQueue{Client: client, Key: config.JobKey}, notifications, nativePush, config.WebURL)
-	go workers.EncryptLegacyMessages(ctx, repositories.New(pool), lib.MessageEncryptionKey(config.JobKey))
+	go workers.EncryptLegacyMessages(ctx, notificationStore)
+	if os.Getenv("FENLOW_MESSAGE_ROTATE") == "true" {
+		go workers.RotateMessageKeys(ctx, notificationStore)
+	}
 	if storage != nil {
 		go workers.RunStorageCleanup(ctx, repositories.New(pool), storage)
 		go workers.RunArchiveCleanup(ctx, repositories.New(pool), storage)

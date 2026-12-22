@@ -2,15 +2,13 @@ package commands
 
 import (
 	"context"
-	"encoding/base64"
-	"errors"
+		"errors"
 	"strings"
 	"unicode/utf8"
 
 	"fenlow/backend/internal/databases/dbgen"
 	"fenlow/backend/internal/databases/messagingdbgen"
 	appErrors "fenlow/backend/internal/errors"
-	"fenlow/backend/internal/lib"
 	"fenlow/backend/internal/repositories"
 	"fenlow/backend/internal/services/workspaces"
 
@@ -26,7 +24,7 @@ func MutateMessage(ctx context.Context, store *repositories.Store, workspace, co
 	if deleted {
 		body = ""
 	}
-	sealed, err := lib.Seal(store.MessageKey, []byte(body))
+	sealed, err := store.ConversationKeys().Seal(body)
 	if err != nil {
 		return err
 	}
@@ -47,7 +45,7 @@ func MutateMessage(ctx context.Context, store *repositories.Store, workspace, co
 		} else if err != nil {
 			return err
 		}
-		updated, err := repositories.UpdateMessageBody(ctx, tx, workspace, conversation, actor, message, base64.RawStdEncoding.EncodeToString(sealed), deleted)
+		updated, err := repositories.UpdateMessageBody(ctx, tx, workspace, conversation, actor, message, sealed, deleted)
 		if err != nil {
 			return err
 		}

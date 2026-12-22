@@ -10,7 +10,6 @@ import (
 	"fenlow/backend/internal/databases/messagingdbgen"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/repositories"
-	"fenlow/backend/internal/services/messaging/commands"
 	"fenlow/backend/internal/services/workspaces"
 )
 
@@ -45,7 +44,7 @@ func ConversationMessages(ctx context.Context, store *repositories.Store, worksp
 		return nil, err
 	}
 	for i := range rows {
-		rows[i].Body, err = commands.OpenMessage(store.MessageKey, rows[i].Body, rows[i].Encrypted)
+		rows[i].Body, err = store.ConversationKeys().Open(rows[i].Body, rows[i].Encrypted)
 		if err != nil {
 			return nil, err
 		}
@@ -67,6 +66,6 @@ func ConversationMessage(ctx context.Context, store *repositories.Store, workspa
 	if err != nil {
 		return empty, err
 	}
-	row.Body, err = commands.OpenMessage(store.MessageKey, row.Body, row.Encrypted)
+	row.Body, err = store.ConversationKeys().Open(row.Body, row.Encrypted)
 	return row, err
 }

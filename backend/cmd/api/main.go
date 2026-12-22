@@ -57,6 +57,10 @@ func run() error {
 	}
 	store := repositories.New(pool)
 	store.MessageKey = lib.MessageEncryptionKey(config.JobKey)
+	store.MessageKeys, err = lib.LoadMessageKeys(store.MessageKey)
+	if err != nil {
+		return err
+	}
 	emails := &jobs.EmailQueue{Client: queue, Key: config.JobKey}
 	dummy, err := lib.HashPassword("unused-dummy-password")
 	if err != nil {
