@@ -31,3 +31,22 @@ jobs:
         with:
           version: latest
       - run: wasm-pack test --headless --chrome packages/mls-prototype
+
+  dart-ffi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+      - run: cargo build --locked --manifest-path packages/mls-prototype/Cargo.toml
+      - name: Install mobile dependencies
+        working-directory: apps/mobile
+        run: flutter pub get
+      - name: Exercise native MLS through Dart
+        working-directory: apps/mobile
+        env:
+          FENLOW_MLS_LIBRARY: ${{ github.workspace }}/packages/mls-prototype/target/debug/libfenlow_mls_prototype.so
+        run: flutter test test/mls_native_test.dart
