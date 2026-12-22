@@ -69,7 +69,9 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
       if (input.text.trim() == body) input.clear();
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not save this message. Please retry.')),
+        const SnackBar(
+          content: Text('Could not save this message. Please retry.'),
+        ),
       );
     }
   }

@@ -50,7 +50,9 @@ class ConversationOutbox {
   }
 
   void flush() {
-    for (final item in pending.values.where((e) => e.state == ChatSendState.sending)) {
+    for (final item in pending.values.where(
+      (e) => e.state == ChatSendState.sending,
+    )) {
       _send(item);
     }
   }

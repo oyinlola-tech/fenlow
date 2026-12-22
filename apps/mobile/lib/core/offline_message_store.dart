@@ -10,7 +10,8 @@ class OfflineMessageStore {
   Future<void> _writes = Future.value();
   final _revoked = <String>{};
 
-  String _prefix(String token) => 'fenlow-outbox-${sha256.convert(utf8.encode(token))}-';
+  String _prefix(String token) =>
+      'fenlow-outbox-${sha256.convert(utf8.encode(token))}-';
 
   Future<void> _serial(Future<void> Function() action) {
     final result = _writes.then((_) => action());
@@ -35,13 +36,23 @@ class OfflineMessageStore {
     }).toList();
   }
 
-  Future<void> save(String token, String conversation, Iterable<QueuedMessage> messages) {
+  Future<void> save(
+    String token,
+    String conversation,
+    Iterable<QueuedMessage> messages,
+  ) {
     final prefix = _prefix(token);
-    final raw = jsonEncode(messages.map((item) => {
-      'id': item.id,
-      'body': item.body,
-      'failed': item.state == ChatSendState.failed,
-    }).toList());
+    final raw = jsonEncode(
+      messages
+          .map(
+            (item) => {
+              'id': item.id,
+              'body': item.body,
+              'failed': item.state == ChatSendState.failed,
+            },
+          )
+          .toList(),
+    );
     return _serial(() async {
       if (_revoked.contains(prefix)) return;
       final key = '$prefix$conversation';

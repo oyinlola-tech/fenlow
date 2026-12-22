@@ -27,7 +27,12 @@ class ConversationConnection extends ChangeNotifier {
   final String conversation;
   final String token;
   final messages = <int, WorkspaceMessage>{};
-  late final outbox = ConversationOutbox(session.offlineMessages, token, conversation, _send);
+  late final outbox = ConversationOutbox(
+    session.offlineMessages,
+    token,
+    conversation,
+    _send,
+  );
   Map<String, QueuedMessage> get pending => outbox.pending;
   final receipts = <String, int>{};
   final online = <String, int>{};
@@ -161,9 +166,11 @@ class ConversationConnection extends ChangeNotifier {
       ownId = frame['userId'] as String? ?? '';
       state = ChatConnection.connected;
       unawaited(_sync());
-    } else if ((type == 'message.created' || type == 'message.sent' ||
-        type == 'message.edited' || type == 'message.deleted' ||
-        type == 'message.reactions') &&
+    } else if ((type == 'message.created' ||
+            type == 'message.sent' ||
+            type == 'message.edited' ||
+            type == 'message.deleted' ||
+            type == 'message.reactions') &&
         frame['message'] != null) {
       final message = standardSerializers.deserializeWith(
         WorkspaceMessage.serializer,
