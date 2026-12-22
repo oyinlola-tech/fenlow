@@ -144,3 +144,27 @@ mod wire_tests {
         assert!(carol.receive(&ciphertext).is_err());
     }
 }
+
+#[cfg(test)]
+mod persistence_tests {
+    use crate::wire::WireDevice;
+
+    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
+    #[cfg_attr(not(target_arch = "wasm32"), test)]
+    fn authenticated_snapshot_restores_group_state() {
+        let mut alice = WireDevice::new(b"alice");
+        let mut bob = WireDevice::new(b"bob");
+        alice.create_group().expect("create");
+        let addition = alice.add_member(&bob.key_package().expect("package")).expect("add");
+        bob.join(&addition.welcome).expect("join");
+        let key = [42u8; 32];
+        let snapshot = bob.snapshot(&key).expect("snapshot");
+        assert!(WireDevice::restore(&[0u8; 32], &snapshot).is_err());
+        let mut altered = snapshot.clone();
+        altered[13] ^= 1;
+        assert!(WireDevice::restore(&key, &altered).is_err());
+        let mut restored = WireDevice::restore(&key, &snapshot).expect("restore");
+        let message = alice.encrypt(b"after restart").expect("encrypt");
+        assert_eq!(restored.receive(&message).expect("receive"), Some(b"after restart".to_vec()));
+    }
+}

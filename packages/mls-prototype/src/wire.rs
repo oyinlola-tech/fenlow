@@ -3,10 +3,13 @@ use openmls::prelude::tls_codec::{Deserialize, Serialize};
 use openmls::prelude::*;
 use openmls_traits::OpenMlsProvider;
 
+mod persistence;
+
 pub type WireResult<T> = Result<T, &'static str>;
 
 pub struct WireDevice {
     device: PrototypeDevice,
+    identity: Vec<u8>,
     group: Option<MlsGroup>,
 }
 
@@ -19,6 +22,7 @@ impl WireDevice {
     pub fn new(identity: &[u8]) -> Self {
         Self {
             device: PrototypeDevice::new(identity),
+            identity: identity.to_vec(),
             group: None,
         }
     }

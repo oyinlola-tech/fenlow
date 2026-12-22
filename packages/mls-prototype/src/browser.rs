@@ -38,6 +38,16 @@ impl BrowserDevice {
         }
     }
 
+    pub fn snapshot(&self, storage_key: &[u8]) -> Result<Vec<u8>, JsValue> {
+        self.inner.snapshot(storage_key).map_err(js_error)
+    }
+
+    pub fn restore(storage_key: &[u8], snapshot: &[u8]) -> Result<BrowserDevice, JsValue> {
+        WireDevice::restore(storage_key, snapshot)
+            .map(|inner| BrowserDevice { inner })
+            .map_err(js_error)
+    }
+
     pub fn key_package(&self) -> Result<Vec<u8>, JsValue> {
         self.inner.key_package().map_err(js_error)
     }
