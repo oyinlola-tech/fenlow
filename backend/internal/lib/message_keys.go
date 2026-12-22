@@ -11,7 +11,7 @@ import (
 
 type MessageKeys struct {
 	active string
-	keys map[string][]byte
+	keys   map[string][]byte
 	legacy []byte
 }
 

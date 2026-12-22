@@ -11,7 +11,7 @@ func TestMessageKeyRotation(t *testing.T) {
 	first := []byte("abcdefghijklmnopqrstuvwxyz123456")
 	second := []byte("ABCDEFGHIJKLMNOPQRSTUVWXYZ123456")
 	encoded, err := json.Marshal(map[string]string{
-		"first": base64.StdEncoding.EncodeToString(first),
+		"first":  base64.StdEncoding.EncodeToString(first),
 		"second": base64.StdEncoding.EncodeToString(second),
 	})
 	if err != nil {

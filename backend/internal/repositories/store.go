@@ -11,10 +11,10 @@ import (
 )
 
 type Store struct {
-	MessageKey []byte
+	MessageKey  []byte
 	MessageKeys *lib.MessageKeys
-	Pool       *pgxpool.Pool
-	Queries    *dbgen.Queries
+	Pool        *pgxpool.Pool
+	Queries     *dbgen.Queries
 }
 
 func New(pool *pgxpool.Pool) *Store {

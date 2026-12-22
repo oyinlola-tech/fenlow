@@ -3,7 +3,7 @@ package commands
 import (
 	"context"
 	"crypto/subtle"
-		"errors"
+	"errors"
 	"strings"
 	"unicode/utf8"
 

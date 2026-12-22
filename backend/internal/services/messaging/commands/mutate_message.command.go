@@ -2,7 +2,7 @@ package commands
 
 import (
 	"context"
-		"errors"
+	"errors"
 	"strings"
 	"unicode/utf8"
 
