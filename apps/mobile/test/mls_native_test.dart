@@ -22,7 +22,9 @@ void main() {
       bob.close();
       final restored = library.restore(snapshot, key);
       try {
-        final encrypted = alice.encrypt(Uint8List.fromList(utf8.encode('hello')));
+        final encrypted = alice.encrypt(
+          Uint8List.fromList(utf8.encode('hello')),
+        );
         final received = restored.receive(encrypted);
         expect(received.first, 1);
         expect(utf8.decode(received.sublist(1)), 'hello');
