@@ -86,30 +86,26 @@ class MediaTransfer {
     for (final part in plan.parts) {
       if (!part.uploaded) {
         final start = (part.number - 1) * plan.partBytes;
-        final result = await withUploadPart(
-          file,
-          start,
-          part.sizeBytes,
-          size,
-          (partFile) async {
-            final location = await Task.split(filePath: partFile.path);
-            final task = UploadTask(
-              url: part.url,
-              filename: location.$3,
-              directory: location.$2,
-              baseDirectory: location.$1,
-              httpRequestMethod: 'PUT',
-              post: 'binary',
-              retries: 2,
-            );
-            return FileDownloader().upload(
-              task,
-              onProgress: (value) {
-                if (value >= 0) progress((sent + value * part.sizeBytes) / size);
-              },
-            );
-          },
-        );
+        final result = await withUploadPart(file, start, part.sizeBytes, size, (
+          partFile,
+        ) async {
+          final location = await Task.split(filePath: partFile.path);
+          final task = UploadTask(
+            url: part.url,
+            filename: location.$3,
+            directory: location.$2,
+            baseDirectory: location.$1,
+            httpRequestMethod: 'PUT',
+            post: 'binary',
+            retries: 2,
+          );
+          return FileDownloader().upload(
+            task,
+            onProgress: (value) {
+              if (value >= 0) progress((sent + value * part.sizeBytes) / size);
+            },
+          );
+        });
         if (result.status != TaskStatus.complete) {
           throw const FileSystemException('Upload interrupted');
         }
