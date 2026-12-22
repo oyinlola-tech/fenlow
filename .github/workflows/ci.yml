@@ -39,7 +39,9 @@ jobs:
         run: pnpm install --lockfile-only --no-frozen-lockfile
       - name: Generate API client
         run: |
-          curl --fail --location --retry 3 -o "$RUNNER_TEMP/openapi.jar" https://repo.maven.apache.org/maven2/org/openapitools/openapi-generator-cli/7.14.0/openapi-generator-cli-7.14.0.jar
+          artifact=org/openapitools/openapi-generator-cli/7.14.0/openapi-generator-cli-7.14.0.jar
+          curl --fail --location --retry 2 -o "$RUNNER_TEMP/openapi.jar" "https://repo.maven.apache.org/maven2/$artifact" ||
+            curl --fail --location --retry 3 -o "$RUNNER_TEMP/openapi.jar" "https://maven-central.storage-download.googleapis.com/maven2/$artifact"
           java -jar "$RUNNER_TEMP/openapi.jar" validate -i packages/api-contracts/openapi.json
           export OPENAPI_GENERATOR_JAR="$RUNNER_TEMP/openapi.jar"
           bash scripts/ci/generate-admin-client.sh
