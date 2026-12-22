@@ -190,18 +190,18 @@ export function useConversation(workspace: string, conversation: string) {
 
   function getActions() {
     return conversationActions({
-    getSocket: () => socket.current,
-    getQueue: () => queue.current,
-    getTyping: () => typingSent.current,
-    setTyping: (value) => {
-      typingSent.current = value;
-    },
-    setVisible: (value) => {
-      readVisible.current = value;
-    },
-    updateQueue,
-    updateCursor,
-    setMutationError,
+      getSocket: () => socket.current,
+      getQueue: () => queue.current,
+      getTyping: () => typingSent.current,
+      setTyping: (value) => {
+        typingSent.current = value;
+      },
+      setVisible: (value) => {
+        readVisible.current = value;
+      },
+      updateQueue,
+      updateCursor,
+      setMutationError,
     });
   }
 
@@ -214,9 +214,11 @@ export function useConversation(workspace: string, conversation: string) {
     delivered,
     ownId,
     mutationError,
-    send: (body: string, replyTo?: string, files?: string[]) => getActions().send(body, replyTo, files),
+    send: (body: string, replyTo?: string, files?: string[]) =>
+      getActions().send(body, replyTo, files),
     retry: (clientId: string) => getActions().retry(clientId),
-    react: (messageId: string, reaction: string, add: boolean) => getActions().react(messageId, reaction, add),
+    react: (messageId: string, reaction: string, add: boolean) =>
+      getActions().react(messageId, reaction, add),
     mutate: (messageId: string, body: string | null) => getActions().mutate(messageId, body),
     setComposerTyping: (value: boolean) => getActions().setComposerTyping(value),
     setAtBottom: (value: boolean) => getActions().setAtBottom(value),

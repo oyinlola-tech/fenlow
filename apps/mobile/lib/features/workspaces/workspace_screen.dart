@@ -120,7 +120,9 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
               } on DioException {
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Server sign out could not be confirmed.')),
+                    const SnackBar(
+                      content: Text('Server sign out could not be confirmed.'),
+                    ),
                   );
                 }
               }
