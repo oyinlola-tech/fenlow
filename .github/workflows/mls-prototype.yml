@@ -31,6 +31,10 @@ jobs:
         with:
           version: latest
       - run: wasm-pack test --headless --chrome packages/mls-prototype
+      - name: Exercise generated JavaScript bindings
+        run: |
+          wasm-pack build --target nodejs --out-dir "$RUNNER_TEMP/mls-js" packages/mls-prototype
+          node packages/mls-prototype/browser-bindings-test.cjs "$RUNNER_TEMP/mls-js"
 
   dart-ffi:
     runs-on: ubuntu-latest
