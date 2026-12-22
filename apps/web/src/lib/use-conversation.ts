@@ -188,7 +188,8 @@ export function useConversation(workspace: string, conversation: string) {
     };
   }, [workspace, conversation, merge, flush, updateCursor, updateQueue]);
 
-  const actions = conversationActions({
+  function getActions() {
+    return conversationActions({
     getSocket: () => socket.current,
     getQueue: () => queue.current,
     getTyping: () => typingSent.current,
@@ -201,7 +202,8 @@ export function useConversation(workspace: string, conversation: string) {
     updateQueue,
     updateCursor,
     setMutationError,
-  });
+    });
+  }
 
   return {
     messages,
@@ -212,6 +214,11 @@ export function useConversation(workspace: string, conversation: string) {
     delivered,
     ownId,
     mutationError,
-    ...actions,
+    send: (body: string, replyTo?: string, files?: string[]) => getActions().send(body, replyTo, files),
+    retry: (clientId: string) => getActions().retry(clientId),
+    react: (messageId: string, reaction: string, add: boolean) => getActions().react(messageId, reaction, add),
+    mutate: (messageId: string, body: string | null) => getActions().mutate(messageId, body),
+    setComposerTyping: (value: boolean) => getActions().setComposerTyping(value),
+    setAtBottom: (value: boolean) => getActions().setAtBottom(value),
   };
 }
