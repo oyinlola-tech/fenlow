@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/fenlow_session.dart';
 import '../../shared/fenlow_brand.dart';
 import 'workspace_sign_in.dart';
+import 'native_push_settings.dart';
 
 class WorkspaceScreen extends ConsumerStatefulWidget {
   const WorkspaceScreen({
@@ -146,6 +147,8 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
               if (error != null) Text(error!),
               if (workspaces!.isEmpty)
                 const Text('Create a workspace to get started.'),
+              if (ref.read(sessionProvider).nativePush.available)
+                NativePushSettings(push: ref.read(sessionProvider).nativePush),
               for (final workspace in workspaces!)
                 Card(
                   child: ListTile(

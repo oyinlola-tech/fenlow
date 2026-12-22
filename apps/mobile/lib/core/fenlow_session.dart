@@ -1,6 +1,7 @@
 import 'client_metadata.dart';
 import 'android_integrity.dart';
 import 'ios_integrity.dart';
+import 'native_push.dart';
 
 import 'package:dio/dio.dart';
 import 'package:fenlow_api_client/fenlow_api_client.dart';
@@ -19,6 +20,7 @@ class FenlowSession {
   Future<String?> sessionToken() => _storage.read(key: _tokenKey);
 
   late final FenlowApiClient client = _createClient();
+  late final NativePush nativePush = NativePush(client.dio);
 
   FenlowApiClient _createClient() {
     final client = FenlowApiClient(
@@ -58,7 +60,10 @@ class FenlowSession {
 
   Future<void> restore() async {
     final token = await _storage.read(key: _tokenKey);
-    if (token != null) client.setBearerAuth('bearer', token);
+    if (token != null) {
+      client.setBearerAuth('bearer', token);
+      await _restorePush();
+    }
   }
 
   Future<void> signIn(String email, String password, [String? code]) async {
@@ -74,10 +79,26 @@ class FenlowSession {
     final token = response.data!.token;
     await _storage.write(key: _tokenKey, value: token);
     client.setBearerAuth('bearer', token);
+    await _restorePush();
+  }
+
+  Future<void> _restorePush() async {
+    try {
+      await nativePush.restore();
+    } on Exception {
+      return;
+    }
   }
 
   Future<void> signOut() async {
     try {
+      if (nativePush.available) {
+        try {
+          await nativePush.disable();
+        } on Exception {
+          await nativePush.stopListening();
+        }
+      }
       await client.getDefaultApi().logout();
     } finally {
       client.setBearerAuth('bearer', '');
