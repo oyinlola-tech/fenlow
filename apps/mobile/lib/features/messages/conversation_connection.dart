@@ -104,12 +104,13 @@ class ConversationConnection extends ChangeNotifier {
   }
 
   void _cursorUpdate() {
-    if (_cursor > 0)
+    if (_cursor > 0) {
       _send({
         'type': 'cursor.update',
         'deliveredSequence': _cursor,
         'readSequence': visible ? _cursor : 0,
       });
+    }
   }
 
   Future<void> _sync() async {

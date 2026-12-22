@@ -39,8 +39,9 @@ class MediaTransfer {
     );
     if (picked == null) return false;
     final path = picked.path;
-    if (path == null)
+    if (path == null) {
       throw const FileSystemException('Selected file is unavailable');
+    }
     final file = File(path);
     final size = await file.length();
     final checksum = (await sha256.bind(file.openRead()).first).toString();

@@ -1,8 +1,6 @@
 import 'dart:async';
 
 import 'package:fenlow_api_client/fenlow_api_client.dart';
-import 'package:flutter/widgets.dart'
-    show AppLifecycleListener, AppLifecycleState;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 

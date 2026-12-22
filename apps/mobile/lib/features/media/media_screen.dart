@@ -68,18 +68,20 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
       } else {
         await service.download(widget.workspaceId, file, update);
       }
-      if (mounted)
+      if (mounted) {
         setState(
           () => message = file == null
               ? 'Upload submitted. Refresh after verification.'
               : 'Download saved in Fenlow documents.',
         );
+      }
     } on Exception {
-      if (mounted)
+      if (mounted) {
         setState(
           () => message =
               'Transfer interrupted. Select the same file to retry an upload.',
         );
+      }
     } finally {
       if (mounted) setState(() => transferring = false);
     }

@@ -34,8 +34,9 @@ class IOSIntegrity {
       'key': key,
       'hash': base64.encode(hash.bytes),
     });
-    if (attestation == null)
+    if (attestation == null) {
       throw const FormatException('App Attest unavailable');
+    }
     await dio.post(
       '/v1/device/ios/enroll',
       data: {'challenge': challenge, 'keyId': key, 'attestation': attestation},
@@ -82,8 +83,9 @@ class IOSIntegrity {
       await _storage.delete(key: _key);
       rethrow;
     }
-    if (assertion == null)
+    if (assertion == null) {
       throw const FormatException('App Attest unavailable');
+    }
     options.headers['X-Fenlow-IOS-Key-ID'] = key;
     options.headers['X-Fenlow-IOS-Challenge'] = challenge;
     options.headers['X-Fenlow-IOS-Assertion'] = assertion;

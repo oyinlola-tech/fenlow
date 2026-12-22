@@ -48,8 +48,9 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
       if (!mounted) return;
       setState(() {
         workspaces = null;
-        if (exception.response?.statusCode != 401)
+        if (exception.response?.statusCode != 401) {
           error = 'Unable to connect. Please retry.';
+        }
       });
     } finally {
       if (mounted) setState(() => loading = false);
@@ -116,7 +117,13 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
             onPressed: () async {
               try {
                 await ref.read(sessionProvider).signOut();
-              } on DioException {}
+              } on DioException {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Server sign out could not be confirmed.')),
+                  );
+                }
+              }
               if (mounted) await load();
             },
           ),

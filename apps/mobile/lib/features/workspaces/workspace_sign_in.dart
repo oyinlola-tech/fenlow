@@ -44,7 +44,7 @@ class _WorkspaceSignInState extends ConsumerState<WorkspaceSignIn> {
       );
       await widget.onSignedIn();
     } on DioException catch (error) {
-      if (mounted)
+      if (mounted) {
         setState(
           () => message = error.error is PlatformException
               ? 'Device verification is unavailable. Check your device and try again.'
@@ -52,6 +52,7 @@ class _WorkspaceSignInState extends ConsumerState<WorkspaceSignIn> {
               ? 'Sign in on the Fenlow website to complete verification, or try again later.'
               : 'Request failed. Check your details and try again.',
         );
+      }
     } finally {
       if (mounted) setState(() => busy = false);
     }
