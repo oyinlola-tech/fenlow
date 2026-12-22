@@ -48,6 +48,8 @@ jobs:
           pnpm --dir apps/admin exec prettier --write src
           pnpm --filter fenlow-web exec prettier --write ../../packages/design-system/src ../../packages/design-system/tokens.css
           dart format apps/mobile/lib apps/mobile/test
+          cargo fmt --manifest-path packages/mls-prototype/Cargo.toml
+          cargo generate-lockfile --manifest-path packages/mls-prototype/Cargo.toml
           cargo fmt --manifest-path apps/admin/src-tauri/Cargo.toml
           if [ ! -f apps/admin/src-tauri/Cargo.lock ]; then
             cargo generate-lockfile --manifest-path apps/admin/src-tauri/Cargo.toml
@@ -58,6 +60,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -u
+          git add -f packages/mls-prototype/Cargo.lock
           git add backend/go.mod backend/go.sum pnpm-lock.yaml apps/admin/src-tauri/Cargo.lock apps/mobile/pubspec.lock
           if ! git diff --cached --quiet; then
             git commit -m "Format Fenlow source and update lockfiles"
