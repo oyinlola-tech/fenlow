@@ -78,6 +78,25 @@ impl WireDevice {
         Ok(addition)
     }
 
+    pub fn remove_member(&mut self, index: u32) -> WireResult<Vec<u8>> {
+        let group = self.group.as_mut().ok_or("no open group")?;
+        let index = LeafNodeIndex::new(index);
+        if index == group.own_leaf_index() || !group.members().any(|member| member.index == index) {
+            return Err("invalid member index");
+        }
+        let (commit, welcome, _) = group
+            .remove_members(&self.device.provider, &self.device.signer, &[index])
+            .map_err(|_| "member removal failed")?;
+        if welcome.is_some() {
+            return Err("unexpected pending addition");
+        }
+        let bytes = commit.to_bytes().map_err(|_| "commit serialization failed")?;
+        group
+            .merge_pending_commit(&self.device.provider)
+            .map_err(|_| "commit merge failed")?;
+        Ok(bytes)
+    }
+
     pub fn join(&mut self, bytes: &[u8]) -> WireResult<()> {
         if self.group.is_some() {
             return Err("group already open");

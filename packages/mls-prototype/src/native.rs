@@ -111,6 +111,11 @@ pub unsafe extern "C" fn fenlow_mls_call(
             }),
             6 => device.snapshot(key),
             7 => device.key_package(),
+            8 => data
+                .try_into()
+                .map(u32::from_be_bytes)
+                .map_err(|_| "invalid member index")
+                .and_then(|index| device.remove_member(index)),
             _ => return None,
         }
         .ok()?;

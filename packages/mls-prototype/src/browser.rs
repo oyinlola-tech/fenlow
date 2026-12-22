@@ -64,6 +64,10 @@ impl BrowserDevice {
         })
     }
 
+    pub fn remove_member(&mut self, index: u32) -> Result<Vec<u8>, JsValue> {
+        self.inner.remove_member(index).map_err(js_error)
+    }
+
     pub fn join(&mut self, welcome: &[u8]) -> Result<(), JsValue> {
         self.inner.join(welcome).map_err(js_error)
     }

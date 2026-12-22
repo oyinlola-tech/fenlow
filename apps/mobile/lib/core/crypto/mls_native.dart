@@ -154,6 +154,11 @@ class MlsNativeDevice {
   Uint8List snapshot(Uint8List storageKey) =>
       _invoke(6, Uint8List(0), storageKey);
 
+  Uint8List removeMember(int index) {
+    final bytes = ByteData(4)..setUint32(0, index);
+    return _invoke(8, bytes.buffer.asUint8List());
+  }
+
   Uint8List keyPackage() => _invoke(7, Uint8List(0));
 
   void close() {
