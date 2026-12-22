@@ -10,6 +10,110 @@
     }
   ],
   "paths": {
+    "/v1/device/ios/challenge": {
+      "post": {
+        "operationId": "issueIOSDeviceChallenge",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "purpose"
+                ],
+                "properties": {
+                  "purpose": {
+                    "type": "string",
+                    "enum": [
+                      "enroll",
+                      "assert"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "One-time challenge",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "challenge"
+                  ],
+                  "properties": {
+                    "challenge": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "403": {
+            "description": "Verification failed"
+          },
+          "503": {
+            "description": "Verification unavailable"
+          }
+        }
+      }
+    },
+    "/v1/device/ios/enroll": {
+      "post": {
+        "operationId": "enrollIOSDevice",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "challenge",
+                  "keyId",
+                  "attestation"
+                ],
+                "properties": {
+                  "challenge": {
+                    "type": "string"
+                  },
+                  "keyId": {
+                    "type": "string"
+                  },
+                  "attestation": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Key enrolled"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "403": {
+            "description": "Verification failed"
+          },
+          "503": {
+            "description": "Verification unavailable"
+          }
+        }
+      }
+    },
     "/workspaces/{id}/notifications": {
       "get": {
         "operationId": "messageNotifications",

@@ -10,7 +10,7 @@ Web signup, login, password recovery and verification use distinct Cloudflare Tu
 
 ## Native authentication
 
-Native authentication requires independently verified evidence. Android can use Google Play Integrity classic requests. Desktop and iOS can use a short-lived, single-use Ed25519 assertion issued by a trusted attestation broker. The API does not accept a source header, installation ID or embedded app secret as proof.
+Native authentication requires independently verified evidence. Android can use Google Play Integrity classic requests. iOS uses Apple App Attest. Desktop can use a short-lived, single-use Ed25519 assertion issued by a trusted attestation broker. The API does not accept a source header, installation ID or embedded app secret as proof.
 
 The broker must independently verify the platform's attestation, including app identity, freshness and request binding. It must not issue assertions based solely on client claims. Its signed compact JWS contains:
 
@@ -25,7 +25,7 @@ The broker must independently verify the platform's attestation, including app i
 | `iat`, `exp` | Unix seconds, maximum lifetime 120 seconds |
 | `jti` | Unique assertion identifier |
 
-The client sends the assertion in `X-Fenlow-Attestation`. Redis prevents reuse. Broker enrollment and iOS and desktop SDK integration remain deployment work. Do not enable native authentication by signing arbitrary client data.
+The broker client sends its assertion in `X-Fenlow-Attestation`. Redis prevents reuse. Desktop broker enrollment remains deployment work. Do not enable native authentication by signing arbitrary client data.
 
 ## Android Play Integrity
 
@@ -36,6 +36,16 @@ Flutter requests a Play Integrity token bound to the HTTP method, path and exact
 Reference the [Play Integrity classic request guide](https://developer.android.com/google/play/integrity/classic) and [verdict documentation](https://developer.android.com/google/play/integrity/verdicts) for setup and policy details.
 
 Android release builds require `FENLOW_ANDROID_KEYSTORE`, `FENLOW_ANDROID_KEYSTORE_PASSWORD`, `FENLOW_ANDROID_KEY_ALIAS` and `FENLOW_ANDROID_KEY_PASSWORD`. Supply these through the release environment. The Play app signing certificate, rather than the upload certificate, belongs in the API allowlist.
+
+## Apple App Attest
+
+Set `FENLOW_IOS_APP_ID` to the Apple team identifier and bundle identifier separated by a period, for example `TEAMID1234.io.fenlow.fenlowMobile`. Enable App Attest for the app identifier and use a matching provisioning profile. Apply migration 031 before enabling the API configuration.
+
+The API verifies the attestation against Apple's bundled App Attestation root, requires the production environment and stores the public key and receipt. Each protected request uses a single-use Redis challenge and a request-bound assertion. The database advances the sign counter with a compare-and-set operation to reject replays. Concurrent assertions arriving out of order can require a retry.
+
+Debug builds request the development environment. The production verifier rejects development attestations. Validate the production flow with a signed distribution build on a supported physical device. Simulators and unsupported devices fail closed. The receipt is retained for future Apple fraud-risk assessment, which is not currently implemented.
+
+The verifier uses [Apple's validation procedure](https://developer.apple.com/documentation/devicecheck/validating-apps-that-connect-to-your-server) and the [Go App Attest library](https://github.com/takimoto3/app-attest). Independently review the integration and validate enrollment, tampering and replay on a real device before release.
 
 ## Configuration
 

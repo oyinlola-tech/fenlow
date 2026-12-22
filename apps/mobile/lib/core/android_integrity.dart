@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 const _channel = MethodChannel('io.fenlow/integrity');
-const _protectedPaths = {
+const protectedAuthPaths = {
   '/v1/auth/register',
   '/v1/auth/login',
   '/v1/auth/password/forgot',
@@ -30,7 +30,7 @@ Future<void> addAndroidIntegrity(RequestOptions options) async {
   if (kIsWeb ||
       defaultTargetPlatform != TargetPlatform.android ||
       options.method != 'POST' ||
-      !_protectedPaths.contains(options.uri.path)) {
+      !protectedAuthPaths.contains(options.uri.path)) {
     return;
   }
   final body = options.data is String
