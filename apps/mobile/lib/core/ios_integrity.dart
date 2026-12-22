@@ -34,7 +34,8 @@ class IOSIntegrity {
       'key': key,
       'hash': base64.encode(hash.bytes),
     });
-    if (attestation == null) throw const FormatException('App Attest unavailable');
+    if (attestation == null)
+      throw const FormatException('App Attest unavailable');
     await dio.post(
       '/v1/device/ios/enroll',
       data: {'challenge': challenge, 'keyId': key, 'attestation': attestation},
@@ -64,7 +65,12 @@ class IOSIntegrity {
     options.data = body;
     var key = await _deviceKey();
     final challenge = await _challenge('assert');
-    final digest = integrityNonce(challenge, options.method, options.uri.path, body);
+    final digest = integrityNonce(
+      challenge,
+      options.method,
+      options.uri.path,
+      body,
+    );
     final arguments = {
       'key': key,
       'hash': base64.encode(base64Url.decode(base64Url.normalize(digest))),
@@ -76,7 +82,8 @@ class IOSIntegrity {
       await _storage.delete(key: _key);
       rethrow;
     }
-    if (assertion == null) throw const FormatException('App Attest unavailable');
+    if (assertion == null)
+      throw const FormatException('App Attest unavailable');
     options.headers['X-Fenlow-IOS-Key-ID'] = key;
     options.headers['X-Fenlow-IOS-Challenge'] = challenge;
     options.headers['X-Fenlow-IOS-Assertion'] = assertion;

@@ -8,12 +8,11 @@ import (
 	_ "embed"
 	"encoding/base64"
 	"encoding/hex"
-	"errors"
 	"regexp"
 	"time"
 
-	attest "github.com/takimoto3/app-attest"
 	"github.com/redis/go-redis/v9"
+	attest "github.com/takimoto3/app-attest"
 
 	"fenlow/backend/internal/lib"
 )
@@ -30,7 +29,7 @@ type IOSKeyStore interface {
 type IOS struct {
 	appID string
 	roots *x509.CertPool
-	keys IOSKeyStore
+	keys  IOSKeyStore
 	cache *redis.Client
 }
 

@@ -48,8 +48,8 @@ func (c *IOSDeviceController) Enroll(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var input struct {
-		Challenge string `json:"challenge"`
-		KeyID string `json:"keyId"`
+		Challenge   string `json:"challenge"`
+		KeyID       string `json:"keyId"`
 		Attestation string `json:"attestation"`
 	}
 	if !decode(w, r, &input) {
