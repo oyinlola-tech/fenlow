@@ -36,6 +36,10 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	nativePush, err := workers.NewNativePush(ctx, notifications.FCMProject)
+	if err != nil {
+		return err
+	}
 	if config.SMTPAddress == "" || config.MailFrom == "" {
 		return fmt.Errorf("SMTP_ADDRESS and MAIL_FROM are required")
 	}
@@ -88,7 +92,7 @@ func run() error {
 	}
 	notificationStore := repositories.New(pool)
 	notificationStore.MessageKey = lib.MessageEncryptionKey(config.JobKey)
-	go workers.RunNotificationDelivery(ctx, notificationStore, &jobs.EmailQueue{Client: client, Key: config.JobKey}, notifications, config.WebURL)
+	go workers.RunNotificationDelivery(ctx, notificationStore, &jobs.EmailQueue{Client: client, Key: config.JobKey}, notifications, nativePush, config.WebURL)
 	go workers.EncryptLegacyMessages(ctx, repositories.New(pool), lib.MessageEncryptionKey(config.JobKey))
 	if storage != nil {
 		go workers.RunStorageCleanup(ctx, repositories.New(pool), storage)

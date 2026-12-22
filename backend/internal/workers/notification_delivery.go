@@ -20,16 +20,19 @@ import (
 	"fenlow/backend/internal/repositories"
 )
 
-func RunNotificationDelivery(ctx context.Context, store *repositories.Store, queue *jobs.EmailQueue, config configs.NotificationConfig, webURL string) {
+func RunNotificationDelivery(ctx context.Context, store *repositories.Store, queue *jobs.EmailQueue, config configs.NotificationConfig, native *NativePush, webURL string) {
 	ticker := time.NewTicker(time.Minute)
 	defer ticker.Stop()
 	for {
-		for _, channel := range []string{"email", "push"} {
+		for _, channel := range []string{"email", "push", "native_push"} {
 			if channel == "push" && config.PrivateKey == "" {
 				continue
 			}
+			if channel == "native_push" && native == nil {
+				continue
+			}
 			for count := 0; count < 100; count++ {
-				found, err := deliverNotification(ctx, store, queue, config, webURL, channel)
+				found, err := deliverNotification(ctx, store, queue, config, native, webURL, channel)
 				if err != nil {
 					if ctx.Err() == nil {
 						slog.Error("notification delivery failed", "channel", channel)
@@ -49,7 +52,7 @@ func RunNotificationDelivery(ctx context.Context, store *repositories.Store, que
 	}
 }
 
-func deliverNotification(ctx context.Context, store *repositories.Store, queue *jobs.EmailQueue, config configs.NotificationConfig, webURL, channel string) (bool, error) {
+func deliverNotification(ctx context.Context, store *repositories.Store, queue *jobs.EmailQueue, config configs.NotificationConfig, native *NativePush, webURL, channel string) (bool, error) {
 	found := false
 	err := store.Transaction(ctx, func(_ *dbgen.Queries, tx pgx.Tx) error {
 		var notification, destination uuid.UUID
@@ -67,6 +70,17 @@ func deliverNotification(ctx context.Context, store *repositories.Store, queue *
 				AND NOT COALESCE(m.muted,false)
 				AND NOT EXISTS(SELECT 1 FROM notification_deliveries d WHERE d.notification_id=n.id AND d.channel='email' AND d.destination_id=n.user_id)
 				ORDER BY n.created_at LIMIT 1 FOR UPDATE OF n SKIP LOCKED`, int64(config.EmailDelay.Seconds())).Scan(&notification, &destination, &email)
+		} else if channel == "native_push" {
+			err = tx.QueryRow(ctx, `SELECT n.id,s.id,s.token_ciphertext FROM message_notifications n
+				JOIN native_push_registrations s ON s.user_id=n.user_id
+				JOIN conversation_members cm ON cm.conversation_id=n.conversation_id AND cm.user_id=n.user_id
+				JOIN workspace_members wm ON wm.workspace_id=n.workspace_id AND wm.user_id=n.user_id
+				LEFT JOIN notification_preferences p ON p.user_id=n.user_id
+				LEFT JOIN conversation_notification_preferences m ON m.conversation_id=n.conversation_id AND m.user_id=n.user_id
+				WHERE n.read_at IS NULL AND COALESCE(p.push_enabled,true) AND NOT COALESCE(m.muted,false)
+				AND NOT EXISTS(SELECT 1 FROM notification_deliveries d WHERE d.notification_id=n.id AND d.channel='native_push'
+					AND d.destination_id=s.id AND (d.delivered OR d.retry_after>now()))
+				ORDER BY n.created_at LIMIT 1 FOR UPDATE OF n SKIP LOCKED`).Scan(&notification, &destination, &ciphertext)
 		} else {
 			err = tx.QueryRow(ctx, `SELECT n.id,s.id,s.subscription_ciphertext FROM message_notifications n
 				JOIN push_subscriptions s ON s.user_id=n.user_id
@@ -91,6 +105,15 @@ func deliverNotification(ctx context.Context, store *repositories.Store, queue *
 			if err := queue.Enqueue(ctx, tx, jobs.EmailMessage{To: email, Subject: "You have unread Fenlow messages",
 				Body: "A workspace message is still unread. Open Fenlow to review your notifications.\n" + webURL + "/workspace"}); err != nil {
 				return err
+			}
+		} else if channel == "native_push" {
+			var expired bool
+			delivered, expired = native.Send(ctx, store, ciphertext)
+			if expired {
+				if _, err := tx.Exec(ctx, "DELETE FROM native_push_registrations WHERE id=$1 AND token_ciphertext=$2", destination, ciphertext); err != nil {
+					return err
+				}
+				delivered = true
 			}
 		} else {
 			delivered = sendBrowserPush(ctx, store, config, ciphertext)

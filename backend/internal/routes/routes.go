@@ -91,6 +91,8 @@ func New(auth *controllers.AuthController, workspace *controllers.WorkspaceContr
 				r.Post("/notification-settings", auth.UpdateNotificationPreferences)
 				r.Post("/push-subscriptions", auth.SavePushSubscription)
 				r.Post("/push-subscriptions/remove", auth.DeletePushSubscription)
+				r.Post("/native-push/register", auth.SaveNativePush)
+				r.Post("/native-push/remove", auth.DeleteNativePush)
 				r.Post("/auth/security/authenticator/begin", auth.BeginCustomerMFA)
 				r.Post("/auth/security/authenticator/confirm", auth.ConfirmCustomerMFA)
 				r.Post("/auth/security/authenticator/disable", auth.DisableCustomerMFA)
