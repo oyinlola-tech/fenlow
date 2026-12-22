@@ -50,8 +50,18 @@ func TestEncryptedHistoryRecipientIsolation(t *testing.T) {
 	if _, err := repositories.AppendEncryptedEvent(ctx, store, invalid); !errors.Is(err, appErrors.ErrForbidden) {
 		t.Fatal("invalid recipient accepted", err)
 	}
-	if _, err := repositories.AppendEncryptedEvent(ctx, store, input); err != nil {
+	id, err := repositories.AppendEncryptedEvent(ctx, store, input)
+	if err != nil {
 		t.Fatal(err)
+	}
+	retried, err := repositories.AppendEncryptedEvent(ctx, store, input)
+	if err != nil || retried != id {
+		t.Fatal("retry did not return original event", err)
+	}
+	changed := input
+	changed.Payload = []byte("different")
+	if _, err := repositories.AppendEncryptedEvent(ctx, store, changed); !errors.Is(err, appErrors.ErrConflict) {
+		t.Fatal("conflicting retry accepted", err)
 	}
 	rows, err := repositories.EncryptedHistory(ctx, store, ws.ID, owner.ID, device, 0)
 	if err != nil || len(rows) != 1 || string(rows[0].Payload) != "opaque" {

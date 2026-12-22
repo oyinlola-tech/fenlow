@@ -27,6 +27,13 @@ func AppendEncryptedEvent(ctx context.Context, store *Store, input EncryptedEven
 		(input.Kind != "application" && input.Kind != "proposal" && input.Kind != "commit" && input.Kind != "welcome") {
 		return uuid.Nil, appErrors.ErrInvalid
 	}
+	recipients := make(map[uuid.UUID]bool, len(input.Recipients))
+	for _, recipient := range input.Recipients {
+		if recipient == uuid.Nil || recipients[recipient] {
+			return uuid.Nil, appErrors.ErrInvalid
+		}
+		recipients[recipient] = true
+	}
 	var id uuid.UUID
 	err := store.Transaction(ctx, func(_ *dbgen.Queries, tx pgx.Tx) error {
 		var authorized uuid.UUID
@@ -41,6 +48,23 @@ func AppendEncryptedEvent(ctx context.Context, store *Store, input EncryptedEven
 		}
 		if err != nil {
 			return err
+		}
+		var locked uuid.UUID
+		err = tx.QueryRow(ctx, `SELECT conversation_id FROM messaging_encryption_groups
+			WHERE conversation_id=$1 FOR UPDATE`, input.Conversation).Scan(&locked)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return appErrors.ErrConflict
+		}
+		if err != nil {
+			return err
+		}
+		existing, found, err := existingEncryptedEvent(ctx, tx, input, recipients)
+		if err != nil {
+			return err
+		}
+		if found {
+			id = existing
+			return nil
 		}
 		var sequence int64
 		err = tx.QueryRow(ctx, `UPDATE messaging_encryption_groups SET next_sequence=next_sequence+1,updated_at=now(),
@@ -61,12 +85,7 @@ func AppendEncryptedEvent(ctx context.Context, store *Store, input EncryptedEven
 		if err != nil {
 			return err
 		}
-		seen := make(map[uuid.UUID]bool)
 		for _, recipient := range input.Recipients {
-			if seen[recipient] {
-				return appErrors.ErrInvalid
-			}
-			seen[recipient] = true
 			result, err := tx.Exec(ctx, `INSERT INTO messaging_event_recipients(event_id,device_id)
 				SELECT $1,d.id FROM messaging_devices d
 				JOIN conversation_members cm ON cm.user_id=d.user_id AND cm.conversation_id=$2
