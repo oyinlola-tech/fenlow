@@ -127,7 +127,7 @@ jobs:
             if curl -fsS http://127.0.0.1:1420 > /dev/null; then break; fi
             sleep 2
           done
-          node scripts/ci/admin-design-browser.cjs
+          node scripts/ci/admin-design-browser.cjs || { cat "$RUNNER_TEMP/fenlow-admin.log"; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with:

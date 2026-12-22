@@ -17,6 +17,7 @@ async function main() {
         });
         await context.addInitScript((value) => localStorage.setItem("fenlow-admin-theme", value), theme);
         const page = await context.newPage();
+        page.on("pageerror", (error) => console.error("Admin browser error:", error));
         await page.goto("http://127.0.0.1:1420");
         await page.getByRole("heading", { name: "Staff sign in" }).waitFor();
         await page.waitForFunction((value) => document.documentElement.dataset.theme === value, expected);
