@@ -35,6 +35,10 @@ async function main() {
           viewport: { width, height: 900 }, colorScheme: scheme, reducedMotion: "reduce",
         });
         await context.addInitScript((value) => localStorage.setItem("fenlow-theme", value), theme);
+        await context.route("**/turnstile/v0/api.js?render=explicit", (route) => route.fulfill({
+          contentType: "application/javascript",
+          body: "window.turnstile = { render: () => 'review', remove: () => {} };",
+        }));
         const page = await context.newPage();
         for (const path of routes) {
           const response = await page.goto(base + path);
