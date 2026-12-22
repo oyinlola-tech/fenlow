@@ -13,12 +13,12 @@ import (
 
 type EncryptedEventInput struct {
 	Conversation uuid.UUID
-	Actor uuid.UUID
-	Device uuid.UUID
-	ClientID uuid.UUID
-	Epoch int64
-	Kind string
-	Payload []byte
+	Actor        uuid.UUID
+	Device       uuid.UUID
+	ClientID     uuid.UUID
+	Epoch        int64
+	Kind         string
+	Payload      []byte
 }
 
 func AppendEncryptedEvent(ctx context.Context, store *Store, input EncryptedEventInput) (uuid.UUID, error) {
