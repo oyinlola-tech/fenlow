@@ -24,10 +24,10 @@ import (
 )
 
 type loadFrame struct {
-	index int
-	Type string `json:"type"`
+	index    int
+	Type     string `json:"type"`
 	ClientID string `json:"clientId"`
-	Message *struct {
+	Message  *struct {
 		Body string `json:"body"`
 	} `json:"message"`
 	err error
@@ -96,7 +96,7 @@ func TestRealtimeLoad(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		_ = conn.SetReadDeadline(time.Now().Add(30*time.Second))
+		_ = conn.SetReadDeadline(time.Now().Add(30 * time.Second))
 		var frame loadFrame
 		if err := conn.ReadJSON(&frame); err != nil || frame.Type != "connected" {
 			_ = conn.Close()
