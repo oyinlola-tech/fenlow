@@ -79,7 +79,10 @@ impl WireDevice {
             return Err("group already open");
         }
         let message = MlsMessageIn::tls_deserialize_exact(bytes).map_err(|_| "invalid welcome")?;
-        let welcome = message.into_welcome().ok_or("expected welcome")?;
+        let welcome = match message.extract() {
+            MlsMessageBodyIn::Welcome(welcome) => welcome,
+            _ => return Err("expected welcome"),
+        };
         let config = MlsGroupJoinConfig::builder()
             .use_ratchet_tree_extension(true)
             .build();
