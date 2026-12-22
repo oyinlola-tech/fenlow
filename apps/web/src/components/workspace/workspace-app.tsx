@@ -4,20 +4,13 @@ import { useEffect, useState } from "react";
 import { ResponseError, type Member, type Workspace } from "@fenlow/api-client";
 import { api } from "../../lib/api-client";
 import { removeBrowserPush } from "../../lib/notification-settings";
-import { WorkspaceMembers } from "./workspace-members";
 import { WorkspaceHeader } from "./workspace-header";
 import { WorkspaceAuthForm } from "./workspace-auth-form";
 import { AuthHeader } from "./auth-page";
-import { LibraryContainers } from "./library-containers";
-import { WorkspaceMessages } from "./workspace-messages";
-import { MediaLibrary } from "./media-library";
-import { WorkspaceHome, type WorkspaceSection } from "./workspace-home";
+import type { WorkspaceSection } from "./workspace-home";
 import { WorkspaceNavigation, sectionTitles } from "./workspace-navigation";
-import { WorkspaceBilling } from "./workspace-billing";
-import { ActivityHistory } from "./activity-history";
-import { ShareManager } from "./share-manager";
-import { UploadRequestManager } from "./upload-request-manager";
 import type { MediaFile } from "@fenlow/api-client";
+import { WorkspaceSectionView } from "./workspace-section-view";
 
 type Mode = "login" | "register";
 
@@ -204,54 +197,18 @@ export function WorkspaceApp({
                   Create workspace
                 </button>
               </form>
-            ) : section === "overview" ? (
-              <WorkspaceHome
-                key={current.id}
-                workspaceId={current.id}
-                name={current.name}
-                onNavigate={setSection}
-              />
-            ) : section === "media" ? (
-              <MediaLibrary
-                key={current.id}
-                workspaceId={current.id}
-                canUpload={current.role !== "viewer"}
-              />
-            ) : section === "deliveries" ? (
-              <div className="console-overview">
-                {deliveryError && <p role="alert">{deliveryError}</p>}
-                <ShareManager key={current.id} workspaceId={current.id} files={deliveryFiles} />
-              </div>
-            ) : section === "requests" ? (
-              <UploadRequestManager key={current.id} workspaceId={current.id} />
-            ) : section === "activity" ? (
-              <ActivityHistory key={current.id} workspaceId={current.id} />
-            ) : section === "billing" ? (
-              <WorkspaceBilling
-                key={current.id}
-                workspaceId={current.id}
-                owner={current.role === "owner"}
-              />
-            ) : section === "messages" ? (
-              <WorkspaceMessages
-                key={current.id + (notificationConversation ?? "")}
-                workspaceId={current.id}
-                initialConversation={notificationConversation}
-              />
-            ) : section === "folders" || section === "collections" ? (
-              <LibraryContainers
-                key={current.id + section}
-                initialKind={section === "folders" ? "folder" : "collection"}
-                workspaceId={current.id}
-                canManage={["owner", "administrator", "editor"].includes(current.role)}
-              />
             ) : (
-              <WorkspaceMembers
+              <WorkspaceSectionView
+                current={current}
+                section={section}
+                deliveryFiles={deliveryFiles}
+                deliveryError={deliveryError}
+                notificationConversation={notificationConversation}
                 members={members}
-                workspace={current}
                 busy={busy}
                 run={run}
-                onMessage={setMessage}
+                setMessage={setMessage}
+                setSection={setSection}
               />
             )}
           </main>
