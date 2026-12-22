@@ -4790,7 +4790,7 @@
         "summary": "List starter rates",
         "security": [
           {
-            "bearer": []
+            "staffBearer": []
           }
         ],
         "responses": {
@@ -4807,7 +4807,7 @@
         "summary": "Update a starter rate",
         "security": [
           {
-            "bearer": []
+            "staffBearer": []
           }
         ],
         "requestBody": {
