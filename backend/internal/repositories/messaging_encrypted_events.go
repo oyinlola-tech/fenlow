@@ -1,0 +1,60 @@
+package repositories
+
+import (
+	"context"
+	"errors"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
+	"fenlow/backend/internal/databases/dbgen"
+	appErrors "fenlow/backend/internal/errors"
+)
+
+type EncryptedEventInput struct {
+	Conversation uuid.UUID
+	Actor uuid.UUID
+	Device uuid.UUID
+	ClientID uuid.UUID
+	Epoch int64
+	Kind string
+	Payload []byte
+}
+
+func AppendEncryptedEvent(ctx context.Context, store *Store, input EncryptedEventInput) (uuid.UUID, error) {
+	if input.Epoch < 0 || input.ClientID == uuid.Nil || len(input.Payload) == 0 || len(input.Payload) > 1<<20 ||
+		(input.Kind != "application" && input.Kind != "proposal" && input.Kind != "commit" && input.Kind != "welcome") {
+		return uuid.Nil, appErrors.ErrInvalid
+	}
+	var id uuid.UUID
+	err := store.Transaction(ctx, func(_ *dbgen.Queries, tx pgx.Tx) error {
+		var authorized uuid.UUID
+		err := tx.QueryRow(ctx, `SELECT d.id FROM messaging_devices d
+			JOIN conversation_members cm ON cm.user_id=d.user_id AND cm.conversation_id=$1
+			JOIN conversations c ON c.id=cm.conversation_id
+			JOIN workspace_members wm ON wm.workspace_id=c.workspace_id AND wm.user_id=d.user_id
+			WHERE d.id=$2 AND d.user_id=$3 AND d.approved_at IS NOT NULL AND d.revoked_at IS NULL
+			FOR SHARE OF d,cm,wm`, input.Conversation, input.Device, input.Actor).Scan(&authorized)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return appErrors.ErrForbidden
+		}
+		if err != nil {
+			return err
+		}
+		var sequence int64
+		err = tx.QueryRow(ctx, `UPDATE messaging_encryption_groups SET next_sequence=next_sequence+1,updated_at=now()
+			WHERE conversation_id=$1 AND epoch=$2 AND (NOT membership_pending OR $3='commit')
+			RETURNING next_sequence-1`, input.Conversation, input.Epoch, input.Kind).Scan(&sequence)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return appErrors.ErrConflict
+		}
+		if err != nil {
+			return err
+		}
+		return tx.QueryRow(ctx, `INSERT INTO messaging_encrypted_events
+			(conversation_id,device_id,client_id,epoch,sequence,kind,payload)
+			VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id`, input.Conversation, input.Device,
+			input.ClientID, input.Epoch, sequence, input.Kind, input.Payload).Scan(&id)
+	})
+	return id, err
+}
