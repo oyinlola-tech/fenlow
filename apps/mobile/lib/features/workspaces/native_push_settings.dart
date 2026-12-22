@@ -38,7 +38,11 @@ class _NativePushSettingsState extends State<NativePushSettings> {
     } on Object {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not update notifications. Check permissions and try again.')),
+          const SnackBar(
+            content: Text(
+              'Could not update notifications. Check permissions and try again.',
+            ),
+          ),
         );
       }
     } finally {

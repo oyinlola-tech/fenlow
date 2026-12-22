@@ -17,7 +17,7 @@ import (
 
 type NativePush struct {
 	client *http.Client
-	url string
+	url    string
 }
 
 func NewNativePush(ctx context.Context, project string) (*NativePush, error) {
@@ -42,7 +42,7 @@ func (p *NativePush) Send(ctx context.Context, store *repositories.Store, cipher
 		return false, false
 	}
 	body, err := json.Marshal(map[string]any{"message": map[string]any{
-		"token": string(token),
+		"token":        string(token),
 		"notification": map[string]string{"title": "Fenlow", "body": "You have an unread workspace message."},
 	}})
 	if err != nil {

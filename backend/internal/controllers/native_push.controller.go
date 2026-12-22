@@ -16,7 +16,7 @@ func (c *AuthController) SaveNativePush(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	var input struct {
-		Token string `json:"token"`
+		Token    string `json:"token"`
 		Platform string `json:"platform"`
 	}
 	if !decode(w, r, &input) {

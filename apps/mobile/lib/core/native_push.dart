@@ -17,15 +17,20 @@ class NativePush {
   static const _apiKey = String.fromEnvironment('FENLOW_FIREBASE_API_KEY');
   static const _project = String.fromEnvironment('FENLOW_FIREBASE_PROJECT_ID');
   static const _sender = String.fromEnvironment('FENLOW_FIREBASE_SENDER_ID');
-  static const _android = String.fromEnvironment('FENLOW_FIREBASE_ANDROID_APP_ID');
+  static const _android = String.fromEnvironment(
+    'FENLOW_FIREBASE_ANDROID_APP_ID',
+  );
   static const _ios = String.fromEnvironment('FENLOW_FIREBASE_IOS_APP_ID');
 
   bool get available =>
-      _apiKey.isNotEmpty && _project.isNotEmpty && _sender.isNotEmpty &&
+      _apiKey.isNotEmpty &&
+      _project.isNotEmpty &&
+      _sender.isNotEmpty &&
       ((Platform.isAndroid && _android.isNotEmpty) ||
           (Platform.isIOS && _ios.isNotEmpty));
 
-  Future<bool> enabled() async => await _storage.read(key: _enabledKey) == 'true';
+  Future<bool> enabled() async =>
+      await _storage.read(key: _enabledKey) == 'true';
 
   Future<FirebaseMessaging> _messaging() async {
     if (Firebase.apps.isEmpty) {
@@ -43,10 +48,13 @@ class NativePush {
   }
 
   Future<void> _register(String token) async {
-    await dio.post('/v1/native-push/register', data: {
-      'token': token,
-      'platform': Platform.isAndroid ? 'android' : 'ios',
-    });
+    await dio.post(
+      '/v1/native-push/register',
+      data: {
+        'token': token,
+        'platform': Platform.isAndroid ? 'android' : 'ios',
+      },
+    );
     final previous = await _storage.read(key: _tokenKey);
     await _storage.write(key: _tokenKey, value: token);
     if (previous != null && previous != token) {
