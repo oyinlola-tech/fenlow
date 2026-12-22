@@ -42,7 +42,9 @@ func AppendEncryptedEvent(ctx context.Context, store *Store, input EncryptedEven
 			return err
 		}
 		var sequence int64
-		err = tx.QueryRow(ctx, `UPDATE messaging_encryption_groups SET next_sequence=next_sequence+1,updated_at=now()
+		err = tx.QueryRow(ctx, `UPDATE messaging_encryption_groups SET next_sequence=next_sequence+1,updated_at=now(),
+			epoch=epoch+CASE WHEN $3='commit' THEN 1 ELSE 0 END,
+			membership_pending=CASE WHEN $3='commit' THEN false ELSE membership_pending END
 			WHERE conversation_id=$1 AND epoch=$2 AND (NOT membership_pending OR $3='commit')
 			RETURNING next_sequence-1`, input.Conversation, input.Epoch, input.Kind).Scan(&sequence)
 		if errors.Is(err, pgx.ErrNoRows) {
