@@ -3,7 +3,7 @@ import re
 import sys
 
 root = Path(__file__).resolve().parents[2]
-excluded = {"node_modules", ".next", ".git", ".dart_tool", "build", "target", "dist", "generated", "dbgen", "admindbgen", "librarydbgen", "messagingdbgen", "storagedbgen", "sharingdbgen", "billingdbgen", "gen"}
+excluded = {"node_modules", ".next", ".git", ".dart_tool", "build", "target", "dist", "generated", "dbgen", "admindbgen", "librarydbgen", "messagingdbgen", "storagedbgen", "sharingdbgen", "billingdbgen", "activitydbgen", "gen"}
 extensions = {".go", ".ts", ".tsx", ".dart", ".rs", ".css"}
 violations = []
 
