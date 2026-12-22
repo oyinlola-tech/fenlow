@@ -1,3 +1,6 @@
+pub mod wire;
+#[cfg(target_arch = "wasm32")]
+mod browser;
 use openmls::prelude::*;
 use openmls_basic_credential::SignatureKeyPair;
 use openmls_rust_crypto::OpenMlsRustCrypto;
@@ -107,5 +110,31 @@ mod tests {
             }
             _ => panic!("expected application message"),
         }
+    }
+}
+
+#[cfg(test)]
+mod wire_tests {
+    use crate::wire::WireDevice;
+
+    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
+    #[cfg_attr(not(target_arch = "wasm32"), test)]
+    fn serialized_membership_and_messages() {
+        let mut alice = WireDevice::new(b"alice");
+        let mut bob = WireDevice::new(b"bob");
+        let mut carol = WireDevice::new(b"carol");
+        alice.create_group().expect("create");
+        assert!(alice.add_member(b"invalid").is_err());
+        let bob_package = bob.key_package().expect("bob package");
+        let addition = alice.add_member(&bob_package).expect("add bob");
+        bob.join(&addition.welcome).expect("join bob");
+        let carol_package = carol.key_package().expect("carol package");
+        let addition = alice.add_member(&carol_package).expect("add carol");
+        assert_eq!(bob.receive(&addition.commit).expect("apply commit"), None);
+        carol.join(&addition.welcome).expect("join carol");
+        let ciphertext = bob.encrypt(b"hello").expect("encrypt");
+        assert_eq!(alice.receive(&ciphertext).expect("alice"), Some(b"hello".to_vec()));
+        assert_eq!(carol.receive(&ciphertext).expect("carol"), Some(b"hello".to_vec()));
+        assert!(carol.receive(&ciphertext).is_err());
     }
 }
