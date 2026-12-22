@@ -67,3 +67,7 @@ The prototype must demonstrate browser-to-Android and browser-to-iOS interoperab
 - [OpenMLS platform guidance](https://book.openmls.tech/user_manual/wasm.html)
 - [OpenMLS state persistence](https://book.openmls.tech/user_manual/persistence.html)
 - [libsignal support and license](https://github.com/signalapp/libsignal)
+
+## Delivery schema
+
+Migration 034 introduces storage for device credentials, expiring one-use key packages, group epochs and opaque events with explicit recipients. No public endpoint enables this schema yet. Device approval, package validation and consumption, epoch serialization, recipient authorization and client bindings must be implemented and reviewed before enabling it. The schema alone provides no E2EE guarantee.
