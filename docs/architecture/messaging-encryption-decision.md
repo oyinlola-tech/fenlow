@@ -71,3 +71,9 @@ The prototype must demonstrate browser-to-Android and browser-to-iOS interoperab
 ## Delivery schema
 
 Migration 034 introduces storage for device credentials, expiring one-use key packages, group epochs and opaque events with explicit recipients. No public endpoint enables this schema yet. Device approval, package validation and consumption, epoch serialization, recipient authorization and client bindings must be implemented and reviewed before enabling it. The schema alone provides no E2EE guarantee.
+
+## Client prototype state
+
+The shared Rust prototype exposes serialized key packages, welcomes, commits and application messages, with a WebAssembly interface. It can export and restore an authenticated AES-256-GCM state snapshot using a caller-supplied storage key. The snapshot includes private MLS state and must remain confidential. The caller must provision the key through platform-protected storage and persist the latest snapshot atomically with message processing and outbound delivery state.
+
+Snapshot authentication does not prevent rollback or cloning. Restoring an older snapshot or using the same device state concurrently can compromise protocol security. Production integration must enforce single-writer ownership, rollback detection and crash recovery, and must establish a new verified device when state cannot be trusted. Browser key storage and XSS exposure require a separate review. The prototype is not wired into the customer messaging UI or enabled for production conversations.
