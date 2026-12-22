@@ -3803,6 +3803,7 @@
     },
     "/v1/auth/verify-code": {
       "post": {
+        "operationId": "postV1AuthVerifyCode",
         "summary": "auth verify-code",
         "responses": {
           "200": {
@@ -3841,6 +3842,7 @@
     },
     "/v1/auth/passkey/login/begin": {
       "post": {
+        "operationId": "postV1AuthPasskeyLoginBegin",
         "summary": "auth passkey login begin",
         "responses": {
           "200": {
@@ -3890,6 +3892,7 @@
     },
     "/v1/auth/passkey/login/finish": {
       "post": {
+        "operationId": "postV1AuthPasskeyLoginFinish",
         "summary": "auth passkey login finish",
         "responses": {
           "200": {
@@ -3916,6 +3919,7 @@
     },
     "/v1/auth/security": {
       "get": {
+        "operationId": "getV1AuthSecurity",
         "summary": "auth security",
         "responses": {
           "200": {
@@ -3947,6 +3951,7 @@
     },
     "/v1/auth/security/authenticator/begin": {
       "post": {
+        "operationId": "postV1AuthSecurityAuthenticatorBegin",
         "summary": "auth security authenticator begin",
         "responses": {
           "200": {
@@ -3989,6 +3994,7 @@
     },
     "/v1/auth/security/authenticator/confirm": {
       "post": {
+        "operationId": "postV1AuthSecurityAuthenticatorConfirm",
         "summary": "auth security authenticator confirm",
         "responses": {
           "200": {
@@ -4031,6 +4037,7 @@
     },
     "/v1/auth/security/authenticator/disable": {
       "post": {
+        "operationId": "postV1AuthSecurityAuthenticatorDisable",
         "summary": "auth security authenticator disable",
         "responses": {
           "200": {
@@ -4076,6 +4083,7 @@
     },
     "/v1/auth/security/password": {
       "post": {
+        "operationId": "postV1AuthSecurityPassword",
         "summary": "auth security password",
         "responses": {
           "200": {
@@ -4128,6 +4136,7 @@
     },
     "/v1/auth/security/passkey/begin": {
       "post": {
+        "operationId": "postV1AuthSecurityPasskeyBegin",
         "summary": "auth security passkey begin",
         "responses": {
           "200": {
@@ -4180,6 +4189,7 @@
     },
     "/v1/auth/security/passkey/finish": {
       "post": {
+        "operationId": "postV1AuthSecurityPasskeyFinish",
         "summary": "auth security passkey finish",
         "responses": {
           "200": {
@@ -4214,6 +4224,7 @@
     },
     "/v1/auth/security/passkey/remove/begin": {
       "post": {
+        "operationId": "postV1AuthSecurityPasskeyRemoveBegin",
         "summary": "auth security passkey remove begin",
         "responses": {
           "200": {
@@ -4245,6 +4256,7 @@
     },
     "/v1/auth/security/passkey/remove/finish": {
       "post": {
+        "operationId": "postV1AuthSecurityPasskeyRemoveFinish",
         "summary": "auth security passkey remove finish",
         "responses": {
           "200": {
@@ -4279,6 +4291,7 @@
     },
     "/v1/auth/security/passkey/stepup/begin": {
       "post": {
+        "operationId": "postV1AuthSecurityPasskeyStepupBegin",
         "summary": "auth security passkey stepup begin",
         "responses": {
           "200": {
@@ -4310,6 +4323,7 @@
     },
     "/v1/auth/security/passkey/stepup/finish": {
       "post": {
+        "operationId": "postV1AuthSecurityPasskeyStepupFinish",
         "summary": "auth security passkey stepup finish",
         "responses": {
           "200": {
@@ -4344,6 +4358,7 @@
     },
     "/v1/notification-settings": {
       "get": {
+        "operationId": "getV1NotificationSettings",
         "summary": "notification-settings",
         "responses": {
           "200": {
@@ -4366,6 +4381,7 @@
         ]
       },
       "post": {
+        "operationId": "postV1NotificationSettings",
         "summary": "notification-settings",
         "responses": {
           "200": {
@@ -4412,6 +4428,7 @@
     },
     "/v1/push-subscriptions": {
       "post": {
+        "operationId": "postV1PushSubscriptions",
         "summary": "push-subscriptions",
         "responses": {
           "200": {
@@ -4461,6 +4478,7 @@
     },
     "/v1/push-subscriptions/remove": {
       "post": {
+        "operationId": "postV1PushSubscriptionsRemove",
         "summary": "push-subscriptions remove",
         "responses": {
           "200": {
@@ -4721,6 +4739,7 @@
     },
     "/v1/auth/security/verify-sensitive": {
       "post": {
+        "operationId": "postV1AuthSecurityVerifySensitive",
         "summary": "Verify the current session for sensitive actions",
         "security": [
           {
@@ -4767,6 +4786,7 @@
     },
     "/v1/admin/billing-prices": {
       "get": {
+        "operationId": "getV1AdminBillingPrices",
         "summary": "List starter rates",
         "security": [
           {
@@ -4783,6 +4803,7 @@
         }
       },
       "post": {
+        "operationId": "postV1AdminBillingPrices",
         "summary": "Update a starter rate",
         "security": [
           {
