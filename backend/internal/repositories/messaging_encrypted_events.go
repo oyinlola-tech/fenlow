@@ -19,7 +19,7 @@ type EncryptedEventInput struct {
 	Epoch        int64
 	Kind         string
 	Payload      []byte
-	Recipients []uuid.UUID
+	Recipients   []uuid.UUID
 }
 
 func AppendEncryptedEvent(ctx context.Context, store *Store, input EncryptedEventInput) (uuid.UUID, error) {

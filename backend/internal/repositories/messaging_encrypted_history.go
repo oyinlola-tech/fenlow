@@ -9,11 +9,11 @@ import (
 )
 
 type EncryptedEvent struct {
-	ID uuid.UUID
+	ID       uuid.UUID
 	Sequence int64
-	Epoch int64
-	Kind string
-	Payload []byte
+	Epoch    int64
+	Kind     string
+	Payload  []byte
 }
 
 func EncryptedHistory(ctx context.Context, store *Store, conversation, actor, device uuid.UUID, after int64) ([]EncryptedEvent, error) {
