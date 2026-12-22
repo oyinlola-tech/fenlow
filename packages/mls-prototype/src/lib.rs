@@ -155,7 +155,9 @@ mod persistence_tests {
         let mut alice = WireDevice::new(b"alice");
         let mut bob = WireDevice::new(b"bob");
         alice.create_group().expect("create");
-        let addition = alice.add_member(&bob.key_package().expect("package")).expect("add");
+        let addition = alice
+            .add_member(&bob.key_package().expect("package"))
+            .expect("add");
         bob.join(&addition.welcome).expect("join");
         let key = [42u8; 32];
         let snapshot = bob.snapshot(&key).expect("snapshot");
@@ -165,6 +167,9 @@ mod persistence_tests {
         assert!(WireDevice::restore(&key, &altered).is_err());
         let mut restored = WireDevice::restore(&key, &snapshot).expect("restore");
         let message = alice.encrypt(b"after restart").expect("encrypt");
-        assert_eq!(restored.receive(&message).expect("receive"), Some(b"after restart".to_vec()));
+        assert_eq!(
+            restored.receive(&message).expect("receive"),
+            Some(b"after restart".to_vec())
+        );
     }
 }
