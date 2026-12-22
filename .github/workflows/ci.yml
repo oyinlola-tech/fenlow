@@ -161,7 +161,7 @@ jobs:
       - name: Check Go imports
         run: |
           go install golang.org/x/tools/cmd/goimports@latest
-          files="$(find . -name '*.go' ! -path '*/dbgen/*' ! -path '*/admindbgen/*' ! -path '*/librarydbgen/*' ! -path '*/messagingdbgen/*' ! -path '*/storagedbgen/*' ! -path '*/sharingdbgen/*' ! -path '*/billingdbgen/*' -print0 | xargs "$(go env GOPATH)/bin/goimports" -l -local fenlow/backend)"
+          files="$(find . -name '*.go' ! -path '*/dbgen/*' ! -path '*/admindbgen/*' ! -path '*/librarydbgen/*' ! -path '*/messagingdbgen/*' ! -path '*/storagedbgen/*' ! -path '*/sharingdbgen/*' ! -path '*/billingdbgen/*' -print0 | xargs -0 "$(go env GOPATH)/bin/goimports" -l -local fenlow/backend)"
           if [ -n "$files" ]; then printf '%s\n' "$files"; exit 1; fi
       - uses: golangci/golangci-lint-action@v9
         with:
