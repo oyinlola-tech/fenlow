@@ -11,16 +11,38 @@ final class _Buffer extends Struct {
 }
 
 typedef _OpenNative = Uint64 Function(
-  Pointer<Uint8>, UintPtr, Pointer<Uint8>, UintPtr, Pointer<Uint8>, UintPtr,
+  Pointer<Uint8>,
+  UintPtr,
+  Pointer<Uint8>,
+  UintPtr,
+  Pointer<Uint8>,
+  UintPtr,
 );
 typedef _Open = int Function(
-  Pointer<Uint8>, int, Pointer<Uint8>, int, Pointer<Uint8>, int,
+  Pointer<Uint8>,
+  int,
+  Pointer<Uint8>,
+  int,
+  Pointer<Uint8>,
+  int,
 );
 typedef _CallNative = Int32 Function(
-  Uint64, Uint32, Pointer<Uint8>, UintPtr, Pointer<Uint8>, UintPtr, Pointer<_Buffer>,
+  Uint64,
+  Uint32,
+  Pointer<Uint8>,
+  UintPtr,
+  Pointer<Uint8>,
+  UintPtr,
+  Pointer<_Buffer>,
 );
 typedef _Call = int Function(
-  int, int, Pointer<Uint8>, int, Pointer<Uint8>, int, Pointer<_Buffer>,
+  int,
+  int,
+  Pointer<Uint8>,
+  int,
+  Pointer<Uint8>,
+  int,
+  Pointer<_Buffer>,
 );
 typedef _CloseNative = Void Function(Uint64);
 typedef _Close = void Function(int);
@@ -59,11 +81,20 @@ class MlsNativeLibrary {
     return _device(Uint8List(0), snapshot, storageKey);
   }
 
-  MlsNativeDevice _device(Uint8List identity, Uint8List snapshot, Uint8List key) {
+  MlsNativeDevice _device(
+    Uint8List identity,
+    Uint8List snapshot,
+    Uint8List key,
+  ) {
     final handle = _bytes(
       identity,
-      (i) => _bytes(snapshot, (s) => _bytes(key, (k) =>
-        _open(i, identity.length, s, snapshot.length, k, key.length))),
+      (i) => _bytes(
+        snapshot,
+        (s) => _bytes(
+          key,
+          (k) => _open(i, identity.length, s, snapshot.length, k, key.length),
+        ),
+      ),
     );
     if (handle == 0) throw StateError('MLS device could not be opened');
     return MlsNativeDevice._(this, handle);
@@ -81,9 +112,21 @@ class MlsNativeDevice {
     final key = storageKey ?? Uint8List(0);
     final output = calloc<_Buffer>();
     try {
-      final status = _library._bytes(data, (d) =>
-        _library._bytes(key, (k) =>
-          _library._call(_handle, operation, d, data.length, k, key.length, output)));
+      final status = _library._bytes(
+        data,
+        (d) => _library._bytes(
+          key,
+          (k) => _library._call(
+            _handle,
+            operation,
+            d,
+            data.length,
+            k,
+            key.length,
+            output,
+          ),
+        ),
+      );
       if (status != 0) throw StateError('MLS operation failed');
       final buffer = output.ref;
       try {

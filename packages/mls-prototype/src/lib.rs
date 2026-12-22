@@ -1,7 +1,7 @@
-#[cfg(not(target_arch = "wasm32"))]
-pub mod native;
 #[cfg(target_arch = "wasm32")]
 mod browser;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod native;
 pub mod wire;
 use openmls::prelude::*;
 use openmls_basic_credential::SignatureKeyPair;

@@ -81,7 +81,10 @@ pub unsafe extern "C" fn fenlow_mls_call(
     if output.is_null() {
         return -1;
     }
-    *output = NativeBuffer { data: std::ptr::null_mut(), len: 0 };
+    *output = NativeBuffer {
+        data: std::ptr::null_mut(),
+        len: 0,
+    };
     guarded(|| {
         let data = input(data, len).ok()?;
         let key = input(key, key_len).ok()?;
@@ -109,14 +112,17 @@ pub unsafe extern "C" fn fenlow_mls_call(
             6 => device.snapshot(key),
             7 => device.key_package(),
             _ => return None,
-        }.ok()?;
+        }
+        .ok()?;
         if !result.is_empty() {
             let len = result.len();
             let data = Box::into_raw(result.into_boxed_slice()) as *mut u8;
             *output = NativeBuffer { data, len };
         }
         Some(())
-    }).map(|_| 0).unwrap_or(-1)
+    })
+    .map(|_| 0)
+    .unwrap_or(-1)
 }
 
 #[no_mangle]
