@@ -70,8 +70,14 @@ mod tests {
         group
             .merge_pending_commit(&alice.provider)
             .expect("merge commit");
-        let welcome: MlsMessageIn = welcome.into();
-        let welcome = welcome.into_welcome().expect("welcome");
+        let welcome_bytes = welcome.to_bytes().expect("serialize welcome");
+        let welcome = match MlsMessageIn::tls_deserialize_exact(welcome_bytes)
+            .expect("deserialize welcome")
+            .extract()
+        {
+            MlsMessageBodyIn::Welcome(value) => value,
+            _ => panic!("expected welcome"),
+        };
         let join = MlsGroupJoinConfig::builder()
             .use_ratchet_tree_extension(true)
             .build();
