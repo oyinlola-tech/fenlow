@@ -1,0 +1,80 @@
+use openmls::prelude::*;
+use openmls_basic_credential::SignatureKeyPair;
+use openmls_rust_crypto::OpenMlsRustCrypto;
+use openmls_traits::OpenMlsProvider;
+
+pub struct PrototypeDevice {
+    provider: OpenMlsRustCrypto,
+    signer: SignatureKeyPair,
+    credential: CredentialWithKey,
+}
+
+impl PrototypeDevice {
+    pub fn new(identity: &[u8]) -> Self {
+        let provider = OpenMlsRustCrypto::default();
+        let suite = Ciphersuite::MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519;
+        let signer = SignatureKeyPair::new(suite.signature_algorithm()).expect("generate signer");
+        signer.store(provider.storage()).expect("store signer");
+        let credential = CredentialWithKey {
+            credential: BasicCredential::new(identity.to_vec()).into(),
+            signature_key: signer.to_public_vec().into(),
+        };
+        Self { provider, signer, credential }
+    }
+
+    pub fn key_package(&self) -> KeyPackageBundle {
+        KeyPackage::builder()
+            .build(
+                Ciphersuite::MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519,
+                &self.provider,
+                &self.signer,
+                self.credential.clone(),
+            )
+            .expect("create key package")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use openmls::prelude::tls_codec::Deserialize as TlsDeserialize;
+
+    #[test]
+    fn encrypted_group_round_trip() {
+        let alice = PrototypeDevice::new(b"alice");
+        let bob = PrototypeDevice::new(b"bob");
+        let suite = Ciphersuite::MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519;
+        let config = MlsGroupCreateConfig::builder()
+            .ciphersuite(suite)
+            .use_ratchet_tree_extension(true)
+            .build();
+        let mut group = MlsGroup::new(
+            &alice.provider, &alice.signer, &config, alice.credential.clone(),
+        ).expect("create group");
+        let package = bob.key_package();
+        let (_, welcome, _) = group
+            .add_members(&alice.provider, &alice.signer, &[package.key_package().clone()])
+            .expect("add device");
+        group.merge_pending_commit(&alice.provider).expect("merge commit");
+        let welcome: MlsMessageIn = welcome.into();
+        let welcome = welcome.into_welcome().expect("welcome");
+        let join = MlsGroupJoinConfig::builder().use_ratchet_tree_extension(true).build();
+        let mut peer = StagedWelcome::new_from_welcome(&bob.provider, &join, welcome, None)
+            .expect("stage welcome")
+            .into_group(&bob.provider)
+            .expect("join group");
+        let message = group.create_message(&alice.provider, &alice.signer, b"private")
+            .expect("encrypt");
+        let bytes = message.to_bytes().expect("serialize");
+        assert!(!bytes.windows(7).any(|window| window == b"private"));
+        let incoming = MlsMessageIn::tls_deserialize_exact(bytes).expect("deserialize");
+        let protocol = incoming.try_into_protocol_message().expect("protocol message");
+        let processed = peer.process_message(&bob.provider, protocol).expect("decrypt");
+        match processed.into_content() {
+            ProcessedMessageContent::ApplicationMessage(message) => {
+                assert_eq!(message.into_bytes(), b"private");
+            }
+            _ => panic!("expected application message"),
+        }
+    }
+}

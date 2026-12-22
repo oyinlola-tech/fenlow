@@ -1,0 +1,27 @@
+name: MLS protocol prototype
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - packages/mls-prototype/**
+      - .github/workflows/mls-prototype.yml
+  pull_request:
+    paths:
+      - packages/mls-prototype/**
+      - .github/workflows/mls-prototype.yml
+
+permissions:
+  contents: read
+
+jobs:
+  protocol:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - run: cargo fmt --manifest-path packages/mls-prototype/Cargo.toml --check
+      - run: cargo test --manifest-path packages/mls-prototype/Cargo.toml
