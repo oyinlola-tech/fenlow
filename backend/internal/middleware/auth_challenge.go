@@ -96,6 +96,19 @@ func AuthChallenge(verifier ChallengeVerifier, config configs.RequestSecurity, c
 				meta.HostnameValidation = "passed"
 			case requestmeta.Mobile, requestmeta.Desktop:
 				meta.Action = "native_attestation"
+				if meta.Source == requestmeta.Mobile && r.Header.Get("X-Fenlow-IOS-Assertion") != "" {
+					meta.Action = "ios_app_attest"
+					if config.IOS == nil || config.IOS.Verify(r.Context(),
+						r.Header.Get("X-Fenlow-IOS-Challenge"), r.Header.Get("X-Fenlow-IOS-Key-ID"),
+						r.Header.Get("X-Fenlow-IOS-Assertion"), r.Method, r.URL.Path, body) != nil {
+						meta.Challenge, meta.Decision = "failed", "native_integrity_denied"
+						http.Error(w, "native integrity required", http.StatusForbidden)
+						return
+					}
+					meta.Challenge, meta.Decision = "passed", "ios_app_attest"
+					next.ServeHTTP(w, r)
+					return
+				}
 				if meta.Source == requestmeta.Mobile && r.Header.Get("X-Fenlow-Play-Integrity") != "" {
 					meta.Action = "android_integrity"
 					nonce := r.Header.Get("X-Fenlow-Integrity-Nonce")

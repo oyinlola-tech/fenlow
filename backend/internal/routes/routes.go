@@ -24,6 +24,12 @@ func New(auth *controllers.AuthController, workspace *controllers.WorkspaceContr
 	router.Use(middleware.AuthRateLimit(redisClient, security.AuthAttempts))
 	router.Use(middleware.AuthChallenge(auth.Signup, security, redisClient))
 	router.Get("/health", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusOK) })
+	device := &controllers.IOSDeviceController{Service: security.IOS}
+	router.Group(func(r chi.Router) {
+		r.Use(middleware.RateLimit(redisClient, 30, time.Minute))
+		r.Post("/v1/device/ios/challenge", device.Challenge)
+		r.Post("/v1/device/ios/enroll", device.Enroll)
+	})
 	if staff != nil {
 		router.Route("/v1/admin", func(r chi.Router) {
 			r.Use(middleware.RateLimit(redisClient, 30, time.Minute))

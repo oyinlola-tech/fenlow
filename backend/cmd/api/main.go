@@ -16,6 +16,7 @@ import (
 
 	"fenlow/backend/internal/configs"
 	"fenlow/backend/internal/controllers"
+	"fenlow/backend/internal/integrity"
 	"fenlow/backend/internal/jobs"
 	"fenlow/backend/internal/lib"
 	"fenlow/backend/internal/loaders"
@@ -103,6 +104,12 @@ func run() error {
 	security, err := configs.LoadRequestSecurity()
 	if err != nil {
 		return err
+	}
+	if appID := os.Getenv("FENLOW_IOS_APP_ID"); appID != "" {
+		security.IOS, err = integrity.NewIOS(appID, store, cache)
+		if err != nil {
+			return err
+		}
 	}
 	server := &http.Server{Addr: config.Address, Handler: routes.New(auth, workspace, store, cache, config.WebURL, staff, staffConfig.Origins, billingController, proxies, security), ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 60 * time.Second}
 	done := make(chan error, 1)

@@ -14,6 +14,7 @@ import (
 
 type RequestSecurity struct {
 	AndroidIntegrity  *integrity.Android
+	IOS               *integrity.IOS
 	AttestationKey    ed25519.PublicKey
 	AttestationIssuer string
 	ServiceIdentity   string
