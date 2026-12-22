@@ -215,6 +215,10 @@ jobs:
           go-version-file: backend/go.mod
           cache-dependency-path: backend/go.sum
       - run: go test -race ./...
+      - name: Exercise realtime fanout across gateways
+        env:
+          FENLOW_WS_LOAD_CONNECTIONS: '16'
+        run: go test -race ./tests -run '^TestRealtimeLoad$' -count=1 -timeout=3m -v
       - name: Verify repeatable migrations
         run: |
           go run ./cmd/migrate
