@@ -17,6 +17,7 @@ dependencies:
   firebase_core: ^4.0.0
   firebase_messaging: ^16.0.0
   crypto: ^3.0.6
+  ffi: ^2.1.4
   fenlow_api_client:
     path: ../../packages/dart-api-client
 dev_dependencies:
