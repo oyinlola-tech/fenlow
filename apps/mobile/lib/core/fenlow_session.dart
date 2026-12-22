@@ -2,6 +2,7 @@ import 'client_metadata.dart';
 import 'android_integrity.dart';
 import 'ios_integrity.dart';
 import 'native_push.dart';
+import 'offline_message_store.dart';
 
 import 'package:dio/dio.dart';
 import 'package:fenlow_api_client/fenlow_api_client.dart';
@@ -21,6 +22,7 @@ class FenlowSession {
 
   late final FenlowApiClient client = _createClient();
   late final NativePush nativePush = NativePush(client.dio);
+  final offlineMessages = OfflineMessageStore();
 
   FenlowApiClient _createClient() {
     final client = FenlowApiClient(
@@ -91,6 +93,7 @@ class FenlowSession {
   }
 
   Future<void> signOut() async {
+    final token = await sessionToken();
     try {
       if (nativePush.available) {
         try {
@@ -103,6 +106,7 @@ class FenlowSession {
     } finally {
       client.setBearerAuth('bearer', '');
       await _storage.delete(key: _tokenKey);
+      if (token != null) await offlineMessages.clear(token);
     }
   }
 }

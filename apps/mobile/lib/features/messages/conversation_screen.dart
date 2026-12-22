@@ -60,11 +60,18 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     if (mounted) setState(() {});
   }
 
-  void send() {
+  Future<void> send() async {
     final body = input.text.trim();
     if (body.isEmpty || connection == null) return;
-    connection!.send(body);
-    input.clear();
+    final saved = await connection!.send(body);
+    if (!mounted) return;
+    if (saved) {
+      if (input.text.trim() == body) input.clear();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not save this message. Please retry.')),
+      );
+    }
   }
 
   @override

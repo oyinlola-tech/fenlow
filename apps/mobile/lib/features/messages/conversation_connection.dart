@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../core/fenlow_session.dart';
 import 'conversation_types.dart';
+import 'conversation_outbox.dart';
 
 export 'conversation_types.dart';
 
@@ -26,7 +27,8 @@ class ConversationConnection extends ChangeNotifier {
   final String conversation;
   final String token;
   final messages = <int, WorkspaceMessage>{};
-  final pending = <String, QueuedMessage>{};
+  late final outbox = ConversationOutbox(session.offlineMessages, token, conversation, _send);
+  Map<String, QueuedMessage> get pending => outbox.pending;
   final receipts = <String, int>{};
   final online = <String, int>{};
   ChatConnection state = ChatConnection.connecting;
@@ -51,6 +53,13 @@ class ConversationConnection extends ChangeNotifier {
   }
 
   Future<void> connect() async {
+    if (_disposed) return;
+    try {
+      await outbox.restore();
+    } on Exception {
+      _reconnect();
+      return;
+    }
     if (_disposed) return;
     state = _attempts == 0
         ? ChatConnection.connecting
@@ -135,11 +144,7 @@ class ConversationConnection extends ChangeNotifier {
       }
       if (_disposed) return;
       _cursorUpdate();
-      for (final item in pending.values.where(
-        (e) => e.state == ChatSendState.sending,
-      )) {
-        _send({'type': 'message.send', 'clientId': item.id, 'body': item.body});
-      }
+      outbox.flush();
       _notify();
     } on Exception {
       await _socket?.close();
@@ -153,9 +158,12 @@ class ConversationConnection extends ChangeNotifier {
     final event = frame['event'] as Map<String, dynamic>?;
     if (type == 'connected') {
       _attempts = 0;
+      ownId = frame['userId'] as String? ?? '';
       state = ChatConnection.connected;
       unawaited(_sync());
-    } else if ((type == 'message.created' || type == 'message.sent') &&
+    } else if ((type == 'message.created' || type == 'message.sent' ||
+        type == 'message.edited' || type == 'message.deleted' ||
+        type == 'message.reactions') &&
         frame['message'] != null) {
       final message = standardSerializers.deserializeWith(
         WorkspaceMessage.serializer,
@@ -165,7 +173,7 @@ class ConversationConnection extends ChangeNotifier {
       _merge(message);
       if (type == 'message.sent') {
         ownId = message.senderId;
-        pending.remove(frame['clientId']);
+        outbox.acknowledge(frame['clientId'] as String);
       }
       if (gap) {
         unawaited(_sync());
@@ -173,8 +181,7 @@ class ConversationConnection extends ChangeNotifier {
         _cursorUpdate();
       }
     } else if (type == 'message.failed') {
-      final item = pending[frame['clientId']];
-      if (item != null) item.state = ChatSendState.failed;
+      outbox.fail(frame['clientId'] as String);
     } else if (type == 'typing.start' && event?['userId'] != ownId) {
       typing = true;
       _typingExpiry?.cancel();
@@ -198,19 +205,16 @@ class ConversationConnection extends ChangeNotifier {
     _notify();
   }
 
-  void send(String body) {
-    final id = messageId();
-    pending[id] = QueuedMessage(id, body, ChatSendState.sending);
-    setTyping(false);
-    _send({'type': 'message.send', 'clientId': id, 'body': body});
+  Future<bool> send(String body) async {
+    final saved = await outbox.add(body);
+    if (_disposed) return saved;
+    if (saved) setTyping(false);
     _notify();
+    return saved;
   }
 
   void retry(String id) {
-    final item = pending[id];
-    if (item == null) return;
-    item.state = ChatSendState.sending;
-    _send({'type': 'message.send', 'clientId': id, 'body': item.body});
+    outbox.retry(id);
     _notify();
   }
 

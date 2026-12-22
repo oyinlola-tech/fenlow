@@ -18,3 +18,5 @@ Do not run rotation workers with different active keys. Disable rotation before 
 ## End-to-end encryption
 
 The protocol and device lifecycle remain subject to independent review. See the [encryption decision](../architecture/messaging-encryption-decision.md) for the release requirements. No end-to-end encryption is enabled.
+
+Mobile keeps unsent messages in platform secure storage scoped to the current session and conversation. Acknowledgements remove queued entries. Signing out clears that session's queue. The workspace list still requires a network connection when opening the app, so offline access to previously unopened conversations is limited.
