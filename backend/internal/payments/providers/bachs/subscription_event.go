@@ -26,15 +26,15 @@ func (c *Client) ReadSubscriptionEvent(signature string, body []byte, now time.T
 		return nil, nil
 	}
 	var sub struct {
-		ID        string    `json:"subscription_id"`
-		Product   string    `json:"product_id"`
-		Currency string `json:"currency"`
-		Amount string `json:"amount"`
-		Quantity int `json:"quantity"`
+		ID               string `json:"subscription_id"`
+		Product          string `json:"product_id"`
+		Currency         string `json:"currency"`
+		Amount           string `json:"amount"`
+		Quantity         int    `json:"quantity"`
 		CollectionMethod string `json:"collection_method"`
-		Cycle struct {
-			Interval string `json:"interval"`
-			Frequency int `json:"frequency"`
+		Cycle            struct {
+			Interval  string `json:"interval"`
+			Frequency int    `json:"frequency"`
 		} `json:"billing_cycle"`
 		Status    string    `json:"status"`
 		PeriodEnd time.Time `json:"current_period_end"`
