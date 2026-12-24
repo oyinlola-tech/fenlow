@@ -39,7 +39,7 @@ func ApplySubscriptionEvent(ctx context.Context, service *billing.Service, event
 			Scan(&product, &subscription, &last, &amount, &capacity, &rate); err != nil {
 			return err
 		}
-		if product != event.ProductID || (subscription != "" && subscription != event.SubscriptionID) {
+		if product != event.ProductID || event.Currency != "USD" || event.AmountMinor != amount || (subscription != "" && subscription != event.SubscriptionID) {
 			return appErrors.ErrInvalid
 		}
 		if last != nil && !event.UpdatedAt.After(*last) {

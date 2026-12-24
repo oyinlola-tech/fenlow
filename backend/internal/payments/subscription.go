@@ -19,6 +19,8 @@ type SubscriptionEvent struct {
 	SubscriptionID string
 	CustomerID     string
 	ProductID      string
+	Currency       string
+	AmountMinor    int64
 	Status         string
 	PeriodEnd      time.Time
 	UpdatedAt      time.Time

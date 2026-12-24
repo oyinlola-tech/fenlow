@@ -46,7 +46,7 @@ func TestSubscriptionCheckoutValidatesProduct(t *testing.T) {
 
 func TestSubscriptionEventSignatureRotation(t *testing.T) {
 	now := time.Now().UTC().Truncate(time.Second)
-	body := []byte(fmt.Sprintf(`{"id":"evt_test","type":"customer.subscription.created","created_at":%q,"data":{"subscription_id":"sub_test","product_id":"prod_test","status":"active","current_period_end":%q,"customer":{"customer_id":"cust_test"},"metadata":{"fenlow_intent_id":"intent"}}}`,
+	body := []byte(fmt.Sprintf(`{"id":"evt_test","type":"customer.subscription.created","created_at":%q,"data":{"subscription_id":"sub_test","product_id":"prod_test","status":"active","currency":"USD","amount":"12.00","quantity":1,"collection_method":"charge_automatically","billing_cycle":{"interval":"month","frequency":1},"current_period_end":%q,"customer":{"customer_id":"cust_test"},"metadata":{"fenlow_intent_id":"intent"}}}`,
 		now.Format(time.RFC3339), now.AddDate(0, 1, 0).Format(time.RFC3339)))
 	timestamp := fmt.Sprint(now.Unix())
 	mac := hmac.New(sha256.New, []byte("secret"))
