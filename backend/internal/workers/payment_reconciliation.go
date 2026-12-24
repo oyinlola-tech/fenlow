@@ -51,7 +51,7 @@ func (w *PaymentReconciliation) Work(ctx context.Context, _ *river.Job[jobs.Paym
 			if row.CheckAttempts >= 12 {
 				delay = 3600
 			}
-			scheduleErr = b.SchedulePaymentCheck(ctx, billingdbgen.SchedulePaymentCheckParams{ID: row.ID, Column2: delay})
+			scheduleErr = b.SchedulePaymentCheck(ctx, billingdbgen.SchedulePaymentCheckParams{ID: row.ID, DelaySeconds: delay})
 		}
 		failures = errors.Join(failures, scheduleErr)
 	}
