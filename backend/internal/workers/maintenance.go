@@ -40,7 +40,7 @@ func MaintenanceSchedules(storageEnabled bool) []*river.PeriodicJob {
 func maintenanceSchedule(task jobs.MaintenanceTask, interval time.Duration) *river.PeriodicJob {
 	return river.NewPeriodicJob(river.PeriodicInterval(interval), func() (river.JobArgs, *river.InsertOpts) {
 		return jobs.MaintenanceArgs{Task: task}, nil
-	}, &river.PeriodicJobOpts{RunOnStart: true})
+	}, &river.PeriodicJobOpts{ID: string(task), RunOnStart: true})
 }
 
 func (w *Maintenance) Work(ctx context.Context, job *river.Job[jobs.MaintenanceArgs]) error {
