@@ -17,6 +17,8 @@ import (
 	"fenlow/backend/internal/loaders"
 	"fenlow/backend/internal/repositories"
 	"fenlow/backend/internal/scanning"
+	"fenlow/backend/internal/services/billing"
+	"fenlow/backend/internal/payments"
 	"fenlow/backend/internal/workers"
 )
 
@@ -68,6 +70,19 @@ func run() error {
 	mediaQueue := &jobs.MediaQueue{}
 	river.AddWorker(workersList, &workers.Maintenance{Store: repositories.New(pool), Storage: storage, Retention: retention})
 	periodicJobs := append([]*river.PeriodicJob{workers.BillingSchedule()}, workers.MaintenanceSchedules(storage != nil)...)
+	billingSettings, paymentProvider, err := configs.LoadBilling()
+	if err != nil {
+		return err
+	}
+	if paymentProvider != nil {
+		reader, ok := paymentProvider.(payments.CheckoutReader)
+		if !ok {
+			return fmt.Errorf("payment provider does not support checkout reconciliation")
+		}
+		service := &billing.Service{Store: repositories.New(pool), Provider: paymentProvider, Settings: billingSettings}
+		river.AddWorker(workersList, &workers.PaymentReconciliation{Service: service, Reader: reader})
+		periodicJobs = append(periodicJobs, workers.PaymentReconciliationSchedule())
+	}
 	if storage != nil {
 		periodicJobs = append(periodicJobs, workers.ReconciliationSchedule())
 		river.AddWorker(workersList, &workers.StorageReconciliation{Store: repositories.New(pool), Storage: storage})
