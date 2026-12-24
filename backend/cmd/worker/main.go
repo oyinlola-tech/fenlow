@@ -57,8 +57,6 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	go workers.RunRequestAuditRetention(ctx, repositories.New(pool), retention)
-	go workers.RunTrialCampaigns(ctx, repositories.New(pool))
 	go workers.RunMessageOutbox(ctx, repositories.New(pool), cache)
 	storage, err := configs.LoadStorage()
 	if err != nil {
@@ -68,7 +66,8 @@ func run() error {
 	river.AddWorker(workersList, &jobs.EmailWorker{Config: config, Pool: pool})
 	river.AddWorker(workersList, &workers.BillingMaintenance{Store: repositories.New(pool)})
 	mediaQueue := &jobs.MediaQueue{}
-	periodicJobs := []*river.PeriodicJob{workers.BillingSchedule()}
+	river.AddWorker(workersList, &workers.Maintenance{Store: repositories.New(pool), Storage: storage, Retention: retention})
+	periodicJobs := append([]*river.PeriodicJob{workers.BillingSchedule()}, workers.MaintenanceSchedules(storage != nil)...)
 	if storage != nil {
 		periodicJobs = append(periodicJobs, workers.ReconciliationSchedule())
 		river.AddWorker(workersList, &workers.StorageReconciliation{Store: repositories.New(pool), Storage: storage})
@@ -100,10 +99,6 @@ func run() error {
 	go workers.EncryptLegacyMessages(ctx, notificationStore)
 	if os.Getenv("FENLOW_MESSAGE_ROTATE") == "true" {
 		go workers.RotateMessageKeys(ctx, notificationStore)
-	}
-	if storage != nil {
-		go workers.RunStorageCleanup(ctx, repositories.New(pool), storage)
-		go workers.RunArchiveCleanup(ctx, repositories.New(pool), storage)
 	}
 	<-ctx.Done()
 	return client.Stop(context.Background())
