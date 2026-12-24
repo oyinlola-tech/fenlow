@@ -9,10 +9,10 @@ import (
 
 func TestReadCheckout(t *testing.T) {
 	cases := []struct {
-		name string
-		body string
-		paid bool
-		ended bool
+		name    string
+		body    string
+		paid    bool
+		ended   bool
 		invalid bool
 	}{
 		{"paid", `{"checkout_id":"chk_test","status":"completed","payment_status":"paid","reference":"ref","currency":"NGN","amount":"1200.50"}`, true, false, false},
