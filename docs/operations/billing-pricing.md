@@ -9,3 +9,9 @@ The admin desktop's Starter pricing page requires billing permissions. Changes r
 Fixed capacity prices and prepaid caps are calculated from configured byte limits and the selected rate. Bachs credentials and webhook configuration are required to accept payments. Verify provider currency support and settlement in the sandbox before enabling production checkout.
 
 Sensitive checkout verification is scoped to the current session and UTC day. Enrolled users verify with their passkey. Other users verify their password and, when enabled, their authenticator code. Credential changes still require fresh verification.
+
+## Checkout reconciliation
+
+When Bachs is configured, the River worker periodically looks up pending checkout sessions with recorded provider IDs. A paid session passes through the same amount, currency, workspace and idempotency checks as a signed webhook. Open sessions and lookup failures are retried with a longer delay after repeated checks. Expired or cancelled sessions stop being checked. The worker never treats a browser redirect as proof of payment.
+
+A checkout creation whose response was lost before its provider ID was recorded still requires operator reconciliation. Verify the provider's records before creating a replacement payment. Live Bachs behavior and fees require sandbox and deployment validation.
