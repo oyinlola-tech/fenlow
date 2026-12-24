@@ -15,6 +15,8 @@ import (
 )
 
 type Overview struct {
+	SubscriptionAvailable bool `json:"subscriptionAvailable"`
+	SubscriptionStatus string `json:"subscriptionStatus"`
 	Enabled         bool       `json:"enabled"`
 	Currency        string     `json:"currency"`
 	BillingCountry  string     `json:"billingCountry"`
@@ -82,6 +84,11 @@ func GetBilling(ctx context.Context, service *billing.Service, workspaceID, acto
 			return priceErr
 		}
 		result.Enabled = service.Provider != nil && priceErr == nil
+		result.SubscriptionAvailable = result.Enabled && currency == "USD" && service.SubscriptionProductUSD != ""
+		err = tx.QueryRow(ctx, `SELECT status FROM fixed_subscriptions WHERE workspace_id=$1
+			ORDER BY created_at DESC LIMIT 1`, workspaceID).Scan(&result.SubscriptionStatus)
+		if err != nil && !errors.Is(err, pgx.ErrNoRows) { return err }
+
 		result.Currency = currency
 		result.FixedBytes, result.MaxBytes = s.FixedBytes, s.PaygMaxBytes
 		if priceErr == nil {

@@ -6072,6 +6072,12 @@
           },
           "billingCountry": {
             "type": "string"
+          },
+          "subscriptionAvailable": {
+            "type": "boolean"
+          },
+          "subscriptionStatus": {
+            "type": "string"
           }
         }
       },
@@ -6086,7 +6092,9 @@
             "type": "string",
             "enum": [
               "fixed",
-              "topup"
+              "topup",
+              "subscription",
+              "subscription_portal"
             ]
           },
           "country": {

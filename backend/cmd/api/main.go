@@ -88,7 +88,7 @@ func run() error {
 		return err
 	}
 	billingController := &controllers.BillingController{Service: &billing.Service{
-		Store: store, Provider: paymentProvider, Settings: billingSettings, SuccessURL: strings.TrimRight(config.WebURL, "/") + "/console",
+		Store: store, Provider: paymentProvider, Settings: billingSettings, SubscriptionProductUSD: os.Getenv("BACHS_FIXED_USD_PRODUCT"), SuccessURL: strings.TrimRight(config.WebURL, "/") + "/console",
 	}}
 	workspace := &controllers.WorkspaceController{Archives: &jobs.ArchiveQueue{Client: queue}, SecureCookies: config.SecureCookies, Gateway: realtime.New(store, cache, config.WebURL), Store: store, Emails: emails, WebURL: config.WebURL, Storage: storage, Realtime: cache, Verifications: &jobs.UploadQueue{Client: queue}}
 	staffConfig, err := configs.LoadStaff()

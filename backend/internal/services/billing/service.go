@@ -19,4 +19,5 @@ type Service struct {
 	Provider   payments.Provider
 	Settings   Settings
 	SuccessURL string
+	SubscriptionProductUSD string
 }

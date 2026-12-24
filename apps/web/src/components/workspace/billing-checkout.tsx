@@ -11,7 +11,7 @@ export function BillingCheckout({
   country,
 }: {
   workspaceId: string;
-  purpose: "fixed" | "topup";
+  purpose: "fixed" | "topup" | "subscription" | "subscription_portal";
   country: string;
 }) {
   const [busy, setBusy] = useState(false);
@@ -45,7 +45,7 @@ export function BillingCheckout({
       const url = new URL(result.url);
       if (
         url.protocol !== "https:" ||
-        !["checkout.bachs.io", "sandbox-checkout.bachs.io"].includes(url.hostname)
+        !["checkout.bachs.io", "sandbox-checkout.bachs.io", ...(purpose === "subscription_portal" ? ["portal.bachs.io"] : [])].includes(url.hostname)
       ) {
         throw new Error("Invalid checkout");
       }
@@ -76,7 +76,11 @@ export function BillingCheckout({
             ? "Opening checkout…"
             : purpose === "fixed"
               ? "Buy fixed capacity"
-              : "Add prepaid balance"}
+              : purpose === "subscription"
+                ? "Continue monthly auto-renewal checkout"
+                : purpose === "subscription_portal"
+                  ? "Manage subscription"
+                  : "Add prepaid balance"}
         </button>
       )}
       {error && <p role="alert">{error}</p>}

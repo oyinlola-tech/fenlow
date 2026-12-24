@@ -10,6 +10,7 @@ import (
 	"github.com/google/uuid"
 
 	appErrors "fenlow/backend/internal/errors"
+	"fenlow/backend/internal/payments"
 	"fenlow/backend/internal/middleware"
 	"fenlow/backend/internal/services/billing"
 	"fenlow/backend/internal/services/billing/commands"
@@ -47,7 +48,14 @@ func (c *BillingController) Checkout(w http.ResponseWriter, r *http.Request) {
 	if !decode(w, r, &input) {
 		return
 	}
-	result, err := commands.CreateCheckout(r.Context(), c.Service, id, middleware.UserID(r.Context()), input.Purpose, input.Country, middleware.SessionToken(r))
+	var result payments.Checkout
+	if input.Purpose == "subscription" {
+		result, err = commands.StartSubscription(r.Context(), c.Service, id, middleware.UserID(r.Context()), input.Country, middleware.SessionToken(r))
+	} else if input.Purpose == "subscription_portal" {
+		result, err = commands.SubscriptionPortal(r.Context(), c.Service, id, middleware.UserID(r.Context()), middleware.SessionToken(r))
+	} else {
+		result, err = commands.CreateCheckout(r.Context(), c.Service, id, middleware.UserID(r.Context()), input.Purpose, input.Country, middleware.SessionToken(r))
+	}
 	if errors.Is(err, appErrors.ErrPasskeyRequired) {
 		respond(w, http.StatusForbidden, map[string]string{"error": "sensitive_verification_required"})
 		return
@@ -68,6 +76,21 @@ func (c *BillingController) Webhook(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		fail(w, appErrors.ErrInvalid)
 		return
+	}
+	if provider, ok := c.Service.Provider.(payments.Subscriptions); ok {
+		subscription, err := provider.ReadSubscriptionEvent(r.Header.Get("X-Bachs-Signature-V2"), body, time.Now())
+		if err != nil {
+			fail(w, appErrors.ErrUnauthenticated)
+			return
+		}
+		if subscription != nil {
+			if err := commands.ApplySubscriptionEvent(r.Context(), c.Service, *subscription); err != nil {
+				fail(w, err)
+				return
+			}
+			respond(w, http.StatusOK, nil)
+			return
+		}
 	}
 	event, paid, err := c.Service.Provider.VerifyEvent(r.Header.Get("X-Bachs-Signature-V2"), body, time.Now())
 	if err != nil {
