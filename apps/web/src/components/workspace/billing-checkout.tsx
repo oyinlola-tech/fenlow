@@ -45,7 +45,11 @@ export function BillingCheckout({
       const url = new URL(result.url);
       if (
         url.protocol !== "https:" ||
-        !["checkout.bachs.io", "sandbox-checkout.bachs.io", ...(purpose === "subscription_portal" ? ["portal.bachs.io"] : [])].includes(url.hostname)
+        ![
+          "checkout.bachs.io",
+          "sandbox-checkout.bachs.io",
+          ...(purpose === "subscription_portal" ? ["portal.bachs.io"] : []),
+        ].includes(url.hostname)
       ) {
         throw new Error("Invalid checkout");
       }

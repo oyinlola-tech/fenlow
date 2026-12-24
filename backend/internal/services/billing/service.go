@@ -15,9 +15,9 @@ type Settings struct {
 }
 
 type Service struct {
-	Store      *repositories.Store
-	Provider   payments.Provider
-	Settings   Settings
-	SuccessURL string
+	Store                  *repositories.Store
+	Provider               payments.Provider
+	Settings               Settings
+	SuccessURL             string
 	SubscriptionProductUSD string
 }

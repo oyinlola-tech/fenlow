@@ -106,29 +106,52 @@ export function WorkspaceBilling({ workspaceId, owner }: { workspaceId: string; 
             {data.trialUntil && <p>Trial ends {new Date(data.trialUntil).toLocaleDateString()}</p>}
             {data.paidUntil && <p>Paid until {new Date(data.paidUntil).toLocaleDateString()}</p>}
             {!data.enabled && <p className="console-muted">Payments are currently unavailable.</p>}
-            {data.subscriptionStatus && ["pending", "active", "past_due"].includes(data.subscriptionStatus) ? (
+            {data.subscriptionStatus &&
+            ["pending", "active", "past_due"].includes(data.subscriptionStatus) ? (
               <>
                 <p>Subscription status: {data.subscriptionStatus}</p>
                 {data.subscriptionStatus === "pending" && (
-                  <BillingCheckout workspaceId={workspaceId} purpose="subscription" country={country} />
+                  <BillingCheckout
+                    workspaceId={workspaceId}
+                    purpose="subscription"
+                    country={country}
+                  />
                 )}
                 {data.subscriptionStatus !== "pending" && (
-                  <BillingCheckout workspaceId={workspaceId} purpose="subscription_portal" country={country} />
+                  <BillingCheckout
+                    workspaceId={workspaceId}
+                    purpose="subscription_portal"
+                    country={country}
+                  />
                 )}
               </>
-            ) : data.subscriptionAvailable && data.mode !== "payg" &&
+            ) : (
+              data.subscriptionAvailable &&
+              data.mode !== "payg" &&
               (!data.paidUntil || new Date(data.paidUntil).getTime() <= Date.now()) && (
                 <>
-                  <p>Auto-renewal charges {money(data.fixedPriceMinor, data.currency)} each month until canceled. Manage or cancel in the billing portal.</p>
-                  <BillingCheckout workspaceId={workspaceId} purpose="subscription" country={country} />
+                  <p>
+                    Auto-renewal charges {money(data.fixedPriceMinor, data.currency)} each month
+                    until canceled. Manage or cancel in the billing portal.
+                  </p>
+                  <BillingCheckout
+                    workspaceId={workspaceId}
+                    purpose="subscription"
+                    country={country}
+                  />
                 </>
+              )
+            )}
+            {!["pending", "active", "past_due"].includes(data.subscriptionStatus) &&
+              data.enabled &&
+              data.mode !== "payg" && (
+                <BillingCheckout workspaceId={workspaceId} purpose="fixed" country={country} />
               )}
-            {!["pending", "active", "past_due"].includes(data.subscriptionStatus) && data.enabled && data.mode !== "payg" && (
-              <BillingCheckout workspaceId={workspaceId} purpose="fixed" country={country} />
-            )}
-            {!["pending", "active", "past_due"].includes(data.subscriptionStatus) && data.enabled && data.mode !== "fixed" && (
-              <BillingCheckout workspaceId={workspaceId} purpose="topup" country={country} />
-            )}
+            {!["pending", "active", "past_due"].includes(data.subscriptionStatus) &&
+              data.enabled &&
+              data.mode !== "fixed" && (
+                <BillingCheckout workspaceId={workspaceId} purpose="topup" country={country} />
+              )}
           </section>
           <section className="console-record-section">
             <h2>Invoices</h2>

@@ -15,7 +15,7 @@ func (c *Client) CreateSubscriptionPortal(ctx context.Context, customer string) 
 		return result, ErrInvalid
 	}
 	var response struct {
-		ID string `json:"id"`
+		ID  string `json:"id"`
 		URL string `json:"url"`
 	}
 	if err := c.subscriptionRequest(ctx, http.MethodPost, "/v1/customers/"+url.PathEscape(customer)+"/portal-sessions", "", nil, &response); err != nil {

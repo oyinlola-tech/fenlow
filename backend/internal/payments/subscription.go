@@ -6,22 +6,22 @@ import (
 )
 
 type SubscriptionCheckoutRequest struct {
-	Reference string
-	Email string
-	ProductID string
+	Reference   string
+	Email       string
+	ProductID   string
 	AmountMinor int64
-	SuccessURL string
+	SuccessURL  string
 }
 
 type SubscriptionEvent struct {
-	ID string
-	Reference string
+	ID             string
+	Reference      string
 	SubscriptionID string
-	CustomerID string
-	ProductID string
-	Status string
-	PeriodEnd time.Time
-	UpdatedAt time.Time
+	CustomerID     string
+	ProductID      string
+	Status         string
+	PeriodEnd      time.Time
+	UpdatedAt      time.Time
 }
 
 type Subscriptions interface {

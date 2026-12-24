@@ -9,7 +9,6 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
-	"time"
 
 	"fenlow/backend/internal/payments"
 )
@@ -18,16 +17,26 @@ func (c *Client) subscriptionRequest(ctx context.Context, method, path, key stri
 	var body io.Reader
 	if payload != nil {
 		raw, err := json.Marshal(payload)
-		if err != nil { return err }
+		if err != nil {
+			return err
+		}
 		body = bytes.NewReader(raw)
 	}
 	req, err := http.NewRequestWithContext(ctx, method, c.base+path, body)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	req.Header.Set("Authorization", "Bearer "+c.key)
-	if payload != nil { req.Header.Set("Content-Type", "application/json") }
-	if key != "" { req.Header.Set("Idempotency-Key", key) }
+	if payload != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	if key != "" {
+		req.Header.Set("Idempotency-Key", key)
+	}
 	resp, err := c.http.Do(req)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		return fmt.Errorf("bachs subscription request returned status %d", resp.StatusCode)
@@ -42,17 +51,17 @@ func (c *Client) CreateSubscriptionCheckout(ctx context.Context, input payments.
 		return result, ErrInvalid
 	}
 	var product struct {
-		ID string `json:"id"`
-		Status string `json:"status"`
-		Trial json.RawMessage `json:"trial_period"`
-		Price struct {
+		ID     string          `json:"id"`
+		Status string          `json:"status"`
+		Trial  json.RawMessage `json:"trial_period"`
+		Price  struct {
 			Currency string `json:"currency"`
-			Amount string `json:"amount"`
-			Type string `json:"price_type"`
+			Amount   string `json:"amount"`
+			Type     string `json:"price_type"`
 		} `json:"price"`
 		Cycle struct {
-			Interval string `json:"interval"`
-			Frequency int `json:"frequency"`
+			Interval  string `json:"interval"`
+			Frequency int    `json:"frequency"`
 		} `json:"billing_cycle"`
 	}
 	if err := c.subscriptionRequest(ctx, http.MethodGet, "/v1/products/"+url.PathEscape(input.ProductID), "", nil, &product); err != nil {
@@ -64,14 +73,14 @@ func (c *Client) CreateSubscriptionCheckout(ctx context.Context, input payments.
 		return result, ErrInvalid
 	}
 	payload := map[string]any{
-		"product_cart": []map[string]any{{"product_id": input.ProductID, "quantity": 1}},
-		"customer": map[string]string{"email": input.Email},
+		"product_cart":     []map[string]any{{"product_id": input.ProductID, "quantity": 1}},
+		"customer":         map[string]string{"email": input.Email},
 		"billing_currency": "USD",
-		"metadata": map[string]string{"fenlow_intent_id": input.Reference},
-		"success_url": input.SuccessURL,
+		"metadata":         map[string]string{"fenlow_intent_id": input.Reference},
+		"success_url":      input.SuccessURL,
 	}
 	var checkout struct {
-		ID string `json:"checkout_id"`
+		ID  string `json:"checkout_id"`
 		URL string `json:"checkout_url"`
 	}
 	if err := c.subscriptionRequest(ctx, http.MethodPost, "/v1/checkout-sessions", input.Reference, payload, &checkout); err != nil {

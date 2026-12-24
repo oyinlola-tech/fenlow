@@ -12,10 +12,10 @@ func (c *Client) ReadSubscriptionEvent(signature string, body []byte, now time.T
 		return nil, err
 	}
 	var event struct {
-		ID string `json:"id"`
-		Type string `json:"type"`
-		CreatedAt time.Time `json:"created_at"`
-		Data json.RawMessage `json:"data"`
+		ID        string          `json:"id"`
+		Type      string          `json:"type"`
+		CreatedAt time.Time       `json:"created_at"`
+		Data      json.RawMessage `json:"data"`
 	}
 	if err := json.Unmarshal(body, &event); err != nil {
 		return nil, ErrInvalid
@@ -26,12 +26,16 @@ func (c *Client) ReadSubscriptionEvent(signature string, body []byte, now time.T
 		return nil, nil
 	}
 	var sub struct {
-		ID string `json:"subscription_id"`
-		Product string `json:"product_id"`
-		Status string `json:"status"`
+		ID        string    `json:"subscription_id"`
+		Product   string    `json:"product_id"`
+		Status    string    `json:"status"`
 		PeriodEnd time.Time `json:"current_period_end"`
-		Customer struct { ID string `json:"customer_id"` } `json:"customer"`
-		Metadata struct { Reference string `json:"fenlow_intent_id"` } `json:"metadata"`
+		Customer  struct {
+			ID string `json:"customer_id"`
+		} `json:"customer"`
+		Metadata struct {
+			Reference string `json:"fenlow_intent_id"`
+		} `json:"metadata"`
 	}
 	if err := json.Unmarshal(event.Data, &sub); err != nil || event.ID == "" || event.CreatedAt.IsZero() ||
 		sub.ID == "" || sub.Product == "" || sub.Customer.ID == "" || sub.Metadata.Reference == "" || sub.PeriodEnd.IsZero() {

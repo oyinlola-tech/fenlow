@@ -39,8 +39,12 @@ func CreateCheckout(ctx context.Context, service *billing.Service, workspaceID, 
 		}
 		var subscriptionOpen bool
 		if err := tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM fixed_subscriptions
-			WHERE workspace_id=$1 AND status IN ('pending','active','past_due'))`, workspaceID).Scan(&subscriptionOpen); err != nil { return err }
-		if subscriptionOpen { return appErrors.ErrConflict }
+			WHERE workspace_id=$1 AND status IN ('pending','active','past_due'))`, workspaceID).Scan(&subscriptionOpen); err != nil {
+			return err
+		}
+		if subscriptionOpen {
+			return appErrors.ErrConflict
+		}
 		member, err := q.GetMembership(ctx, dbgen.GetMembershipParams{WorkspaceID: workspaceID, UserID: actorID})
 		if errors.Is(err, pgx.ErrNoRows) || (err == nil && member.Role != "owner") {
 			return appErrors.ErrForbidden

@@ -24,7 +24,9 @@ func TestSubscriptionCheckoutValidatesProduct(t *testing.T) {
 					_, _ = fmt.Fprintf(w, `{"id":"prod_test","status":"active","price":{"currency":"USD","amount":%q,"price_type":"fixed"},"billing_cycle":{"interval":"month","frequency":1},"trial_period":null}`, price)
 				case "/v1/checkout-sessions":
 					created = true
-					if r.Header.Get("Idempotency-Key") != "intent" { t.Error("missing idempotency key") }
+					if r.Header.Get("Idempotency-Key") != "intent" {
+						t.Error("missing idempotency key")
+					}
 					_, _ = fmt.Fprint(w, `{"checkout_id":"chk_test","checkout_url":"https://checkout.bachs.io/c/test"}`)
 				default:
 					http.NotFound(w, r)
@@ -53,6 +55,10 @@ func TestSubscriptionEventSignatureRotation(t *testing.T) {
 	signature := "t=" + timestamp + ",v1=" + hex.EncodeToString(mac.Sum(nil)) + ",v1=00"
 	client := &Client{webhookSecret: "secret"}
 	event, err := client.ReadSubscriptionEvent(signature, body, now)
-	if err != nil || event == nil || event.SubscriptionID != "sub_test" { t.Fatalf("unexpected event: %v %v", event, err) }
-	if _, err := client.ReadSubscriptionEvent(signature, append(body, ' '), now); err == nil { t.Fatal("accepted modified body") }
+	if err != nil || event == nil || event.SubscriptionID != "sub_test" {
+		t.Fatalf("unexpected event: %v %v", event, err)
+	}
+	if _, err := client.ReadSubscriptionEvent(signature, append(body, ' '), now); err == nil {
+		t.Fatal("accepted modified body")
+	}
 }
