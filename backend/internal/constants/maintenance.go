@@ -3,6 +3,6 @@ package constants
 import "time"
 
 const (
-	MaintenanceInterval = time.Minute
+	MaintenanceInterval  = time.Minute
 	AuditCleanupInterval = time.Hour
 )
