@@ -23,3 +23,9 @@ Set `BACHS_FIXED_USD_PRODUCT` to the ID of an active monthly USD Bachs product w
 Owners explicitly choose monthly auto-renewal and can manage or cancel through the short-lived Bachs customer portal. Configure the portal and subscription webhooks for the same Bachs account. The server verifies signed subscription events and serializes updates with workspace billing operations. Provider-managed subscriptions currently support USD cards only. NGN and prepaid usage remain manual payments. Bachs handles renewal retries according to its account settings.
 
 A pending checkout can be resumed or replaced after Bachs confirms it ended. If a provider request succeeded but its response was lost, the same intent is retried with the same idempotency key. Production rollout requires sandbox verification of checkout, renewal, cancellation, webhook delivery and portal behavior.
+
+## Bachs sandbox checkout check
+
+The manually triggered Bachs checkout sandbox workflow requires a protected `bachs-sandbox` GitHub environment. Configure `SANDBOX_BACHS_API_KEY`, `SANDBOX_BACHS_WEBHOOK_SECRET`, `SANDBOX_BACHS_EMAIL` and `SANDBOX_BACHS_SUCCESS_URL` as environment secrets. Use a sandbox key with payment read and write permissions, a controlled email address and a public HTTPS return URL.
+
+Enter `SANDBOX` to create an unpaid sandbox checkout, repeat its idempotent request and read its status. The check rejects live keys. It does not complete a payment or verify webhook delivery, subscription renewal, cancellation or settlement. Exercise those separately with the provider's sandbox and signed webhook endpoint before release.

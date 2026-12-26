@@ -1,0 +1,34 @@
+name: Bachs checkout sandbox
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: Type SANDBOX to create a Bachs sandbox checkout
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  checkout:
+    if: inputs.confirmation == 'SANDBOX'
+    environment: bachs-sandbox
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - name: Check sandbox checkout and reconciliation
+        working-directory: backend
+        env:
+          FENLOW_RUN_BACHS_SANDBOX: '1'
+          BACHS_API_KEY: ${{ secrets.SANDBOX_BACHS_API_KEY }}
+          BACHS_WEBHOOK_SECRET: ${{ secrets.SANDBOX_BACHS_WEBHOOK_SECRET }}
+          BACHS_SANDBOX_EMAIL: ${{ secrets.SANDBOX_BACHS_EMAIL }}
+          BACHS_SANDBOX_SUCCESS_URL: ${{ secrets.SANDBOX_BACHS_SUCCESS_URL }}
+        run: go test -count=1 -run '^TestBachsSandboxCheckout$' ./internal/payments/providers/bachs
