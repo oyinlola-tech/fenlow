@@ -57,3 +57,9 @@ The library API manages workspace-scoped folders and collections. Members can li
 The web workspace connects to an authenticated conversation WebSocket gateway. Membership is checked on connection and during message handling. PostgreSQL stores messages, sequence numbers, cursors and transactional outbox events. A worker publishes events to Redis for connected gateways. Clients synchronize history after reconnecting. Typing and presence use ephemeral events.
 
 Web and mobile messaging use the conversation API and realtime connections. Message mutations, reactions, attachments and durable notification records are handled by the messaging services. The notification worker supports configured browser push and delayed email delivery. Message bodies use server-managed encryption. End-to-end encryption and independent security review remain pending. See [the encryption decision](messaging-encryption-decision.md) and the [realtime flow](realtime-messaging.mmd).
+
+## Native media transfers
+
+The Flutter library supports file selection and native photo and video selection. Android picker recovery asks for confirmation before uploading a recovered selection to its original workspace. Downloads use native background tasks with pause, resume and cancellation, and active download handles are canceled on sign-out. Uploads resume from verified multipart progress after selecting the same original again. Native operating systems may suspend transfers, and device testing is required to establish behavior after termination.
+
+JPEG, PNG, GIF, WebP, HEIC and MP4/QuickTime originals are accepted after server-side signature and checksum checks. HEIC previews require a libvips installation with HEIF decoding support. QuickTime previews use the same isolated FFmpeg worker path as MP4. File signatures alone do not establish that a media container is valid.
