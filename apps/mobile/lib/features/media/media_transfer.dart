@@ -69,7 +69,8 @@ class MediaTransfer {
       }
       picked = (name: file.name, path: path);
     }
-    final path = picked.path;
+    final selected = picked;
+    final path = selected.path;
     final file = File(path);
     final size = await file.length();
     final checksum = (await sha256.bind(file.openRead()).first).toString();
@@ -102,8 +103,8 @@ class MediaTransfer {
       id: workspace,
       uploadRequest: UploadRequest(
         (b) => b
-          ..filename = picked.name
-          ..contentType = contentType(picked.name)
+          ..filename = selected.name
+          ..contentType = contentType(selected.name)
           ..sizeBytes = size
           ..checksum = checksum,
       ),
