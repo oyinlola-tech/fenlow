@@ -12,6 +12,8 @@ import '../../core/media_downloads.dart';
 import 'upload_part_file.dart';
 import 'media_selection.dart';
 
+class UploadPaused implements Exception {}
+
 class MediaTransfer {
   MediaTransfer(this.session);
   final FenlowSession session;
@@ -43,6 +45,7 @@ class MediaTransfer {
     String workspace,
     void Function(double) progress, [
     MediaSelection? selection,
+    bool Function()? shouldPause,
   ]) async {
     var picked = selection;
     if (picked == null) {
@@ -108,6 +111,9 @@ class MediaTransfer {
     await storage.write(key: key, value: plan.id);
     var sent = 0;
     for (final part in plan.parts) {
+      if (shouldPause?.call() ?? false) {
+        throw UploadPaused();
+      }
       if (!part.uploaded) {
         final start = (part.number - 1) * plan.partBytes;
         final result = await withUploadPart(file, start, part.sizeBytes, size, (

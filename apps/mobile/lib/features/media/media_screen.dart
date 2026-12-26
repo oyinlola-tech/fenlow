@@ -27,6 +27,8 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
   List<MediaFile> files = [];
   bool loading = true;
   bool transferring = false;
+  bool pauseRequested = false;
+  bool uploading = false;
   double progress = 0;
   Transfer? activeDownload;
   String? message;
@@ -132,6 +134,8 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
   Future<void> transfer([MediaFile? file, MediaSelection? selection]) async {
     setState(() {
       transferring = true;
+      uploading = file == null;
+      pauseRequested = false;
       progress = 0;
       message = null;
     });
@@ -142,7 +146,7 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
 
     try {
       if (file == null) {
-        if (!await service.upload(widget.workspaceId, update, selection))
+        if (!await service.upload(widget.workspaceId, update, selection, () => pauseRequested))
           return;
       } else {
         final download = await service.download(widget.workspaceId, file);
@@ -159,6 +163,10 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
               : 'Download saved in Fenlow documents.',
         );
       }
+    } on UploadPaused {
+      if (mounted) {
+        setState(() => message = 'Upload paused. Select the same file to resume.');
+      }
     } on Exception {
       if (mounted) {
         setState(
@@ -170,6 +178,7 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
       if (mounted) {
         setState(() {
           transferring = false;
+          uploading = false;
           activeDownload = null;
         });
       }
@@ -195,6 +204,11 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
         if (transferring && activeDownload == null)
           LinearProgressIndicator(value: progress),
         if (activeDownload != null) DownloadControls(transfer: activeDownload!),
+        if (uploading)
+          TextButton(
+            onPressed: pauseRequested ? null : () => setState(() => pauseRequested = true),
+            child: Text(pauseRequested ? 'Pausing after current part' : 'Pause upload'),
+          ),
         if (message != null) Text(message!),
         if (widget.canUpload)
           FilledButton(
