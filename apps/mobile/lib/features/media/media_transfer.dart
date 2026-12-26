@@ -28,6 +28,10 @@ class MediaTransfer {
         return 'image/gif';
       case 'webp':
         return 'image/webp';
+      case 'heic':
+        return 'image/heic';
+      case 'mov':
+        return 'video/quicktime';
       case 'mp4':
         return 'video/mp4';
       default:
@@ -44,7 +48,7 @@ class MediaTransfer {
     if (picked == null) {
       final file = await FilePicker.pickFile(
         type: FileType.custom,
-        allowedExtensions: ['jpg', 'jpeg', 'png', 'gif', 'webp', 'mp4'],
+        allowedExtensions: ['jpg', 'jpeg', 'png', 'gif', 'webp', 'heic', 'mov', 'mp4'],
       );
       if (file == null) return false;
       final path = file.path;

@@ -38,7 +38,7 @@ func validUpload(input UploadInput) bool {
 		}
 	}
 	switch input.ContentType {
-	case "image/jpeg", "image/png", "image/gif", "image/webp", "video/mp4":
+	case "image/jpeg", "image/png", "image/gif", "image/webp", "image/heic", "video/mp4", "video/quicktime":
 		return true
 	default:
 		return false

@@ -55,4 +55,18 @@ func TestMediaRenderingIntegration(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	quicktime := filepath.Join(dir, "source.mov")
+	if err := exec.CommandContext(ctx, "ffmpeg", "-nostdin", "-v", "error", "-i", video,
+		"-c", "copy", "-f", "mov", quicktime).Run(); err != nil {
+		t.Fatal(err)
+	}
+	metadata, err = inspectMedia(ctx, quicktime, "video/quicktime")
+	if err != nil || metadata.Width != 64 || metadata.Height != 48 {
+		t.Fatalf("QuickTime metadata: %+v %v", metadata, err)
+	}
+	outputs, err = renderMedia(ctx, dir, quicktime, "video/quicktime")
+	if err != nil || len(outputs) != 2 {
+		t.Fatalf("QuickTime render: %v", err)
+	}
+
 }

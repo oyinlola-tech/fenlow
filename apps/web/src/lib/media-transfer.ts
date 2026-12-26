@@ -92,7 +92,7 @@ async function transfer(
       ? await target.resume(pending.id)
       : await target.start({
           filename: file.name,
-          contentType: file.type,
+          contentType: mediaContentType(file),
           sizeBytes: file.size,
           checksum,
         });
@@ -123,4 +123,11 @@ async function transfer(
   localStorage.setItem(key, JSON.stringify(pending));
   await target.complete(pending.id);
   localStorage.removeItem(key);
+}
+
+export function mediaContentType(file: File): string {
+  const extension = file.name.split(".").pop()?.toLowerCase();
+  if (extension === "heic") return "image/heic";
+  if (extension === "mov") return "video/quicktime";
+  return file.type;
 }

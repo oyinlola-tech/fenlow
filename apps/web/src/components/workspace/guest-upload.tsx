@@ -44,7 +44,7 @@ export function GuestUpload({ token }: { token: string }) {
             <input
               type="file"
               name="file"
-              accept="image/jpeg,image/png,image/gif,image/webp,video/mp4"
+              accept="image/jpeg,image/png,image/gif,image/webp,image/heic,video/mp4,video/quicktime"
               required
               disabled={progress !== null}
             />

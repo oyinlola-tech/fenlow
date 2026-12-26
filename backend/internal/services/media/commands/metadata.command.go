@@ -27,7 +27,7 @@ func inspectMedia(ctx context.Context, source, contentType string) (mediaMetadat
 		}
 		return mediaMetadata{Width: width, Height: height}, nil
 	}
-	if contentType != "video/mp4" {
+	if contentType != "video/mp4" && contentType != "video/quicktime" {
 		return mediaMetadata{}, fmt.Errorf("unsupported media type")
 	}
 	output, err := exec.CommandContext(ctx, "ffprobe", "-v", "error", "-protocol_whitelist", "file,pipe",
