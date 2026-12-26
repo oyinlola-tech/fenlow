@@ -4,7 +4,10 @@ import 'gallery_picker.dart';
 import 'media_selection.dart';
 
 class MediaSelectionActions {
-  Future<MediaSelection?> recover(BuildContext context, String workspace) async {
+  Future<MediaSelection?> recover(
+    BuildContext context,
+    String workspace,
+  ) async {
     final selection = await GalleryPicker().recover(workspace);
     if (!context.mounted || selection == null) return null;
     final confirmed = await showDialog<bool>(
