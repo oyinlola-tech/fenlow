@@ -8,6 +8,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../core/fenlow_session.dart';
+import '../../core/media_downloads.dart';
 import 'upload_part_file.dart';
 
 class MediaTransfer {
@@ -33,8 +34,12 @@ class MediaTransfer {
     }
   }
 
-  Future<bool> upload(String workspace, void Function(double) progress) async {
-    final picked = await FilePicker.pickFile(
+  Future<bool> upload(
+    String workspace,
+    void Function(double) progress, [
+    PlatformFile? selection,
+  ]) async {
+    final picked = selection ?? await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: ['jpg', 'jpeg', 'png', 'gif', 'webp', 'mp4'],
     );
@@ -119,25 +124,16 @@ class MediaTransfer {
     return true;
   }
 
-  Future<void> download(
-    String workspace,
-    MediaFile media,
-    void Function(double) progress,
-  ) async {
+  Future<Transfer> download(String workspace, MediaFile media) async {
     final response = await session.client.getDefaultApi().downloadMedia(
       id: workspace,
       file: media.id,
     );
-    final task = DownloadTask(
+    return MediaDownloads().start(
       url: response.data!.url,
+      workspace: workspace,
+      media: media.id,
       filename: media.filename,
-      directory: 'Fenlow/${media.id}',
-      baseDirectory: BaseDirectory.applicationDocuments,
-      retries: 2,
     );
-    final result = await FileDownloader().download(task, onProgress: progress);
-    if (result.status != TaskStatus.complete) {
-      throw const FileSystemException('Download interrupted');
-    }
   }
 }

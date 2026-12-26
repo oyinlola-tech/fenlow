@@ -3,6 +3,7 @@ import 'android_integrity.dart';
 import 'ios_integrity.dart';
 import 'native_push.dart';
 import 'offline_message_store.dart';
+import 'media_downloads.dart';
 
 import 'package:dio/dio.dart';
 import 'package:fenlow_api_client/fenlow_api_client.dart';
@@ -95,6 +96,7 @@ class FenlowSession {
   Future<void> signOut() async {
     final token = await sessionToken();
     try {
+      await MediaDownloads().cancelActive();
       if (nativePush.available) {
         try {
           await nativePush.disable();

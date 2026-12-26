@@ -1,9 +1,13 @@
+import 'package:background_downloader/background_downloader.dart';
 import 'package:dio/dio.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:fenlow_api_client/fenlow_api_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/fenlow_session.dart';
+import 'download_controls.dart';
+import 'gallery_picker.dart';
 import 'media_transfer.dart';
 
 class MediaScreen extends ConsumerStatefulWidget {
@@ -24,12 +28,64 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
   bool loading = true;
   bool transferring = false;
   double progress = 0;
+  Transfer? activeDownload;
   String? message;
 
   @override
   void initState() {
     super.initState();
     load();
+    if (widget.canUpload) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => recoverSelection());
+    }
+  }
+
+  Future<void> recoverSelection() async {
+    try {
+      final selection = await GalleryPicker().recover(widget.workspaceId);
+      if (!mounted || selection == null) return;
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Resume selected media?'),
+          content: Text(selection.name),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Dismiss')),
+            TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Upload')),
+          ],
+        ),
+      );
+      if (mounted && confirmed == true) await transfer(null, selection);
+    } on Exception {
+      if (mounted) setState(() => message = 'Could not recover the selected media.');
+    }
+  }
+
+  Future<void> chooseUpload() async {
+    final source = await showModalBottomSheet<String>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(title: const Text('Photo library'), onTap: () => Navigator.pop(context, 'photo')),
+            ListTile(title: const Text('Video library'), onTap: () => Navigator.pop(context, 'video')),
+            ListTile(title: const Text('Files'), onTap: () => Navigator.pop(context, 'files')),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || source == null) return;
+    try {
+      if (source == 'files') {
+        await transfer();
+      } else {
+        final selection = await GalleryPicker().pick(widget.workspaceId, video: source == 'video');
+        if (mounted && selection != null) await transfer(null, selection);
+      }
+    } on Exception {
+      if (mounted) setState(() => message = 'Could not open the media library.');
+    }
   }
 
   Future<void> load() async {
@@ -51,7 +107,7 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
     }
   }
 
-  Future<void> transfer([MediaFile? file]) async {
+  Future<void> transfer([MediaFile? file, PlatformFile? selection]) async {
     setState(() {
       transferring = true;
       progress = 0;
@@ -64,9 +120,14 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
 
     try {
       if (file == null) {
-        if (!await service.upload(widget.workspaceId, update)) return;
+        if (!await service.upload(widget.workspaceId, update, selection)) return;
       } else {
-        await service.download(widget.workspaceId, file, update);
+        final download = await service.download(widget.workspaceId, file);
+        if (mounted) setState(() => activeDownload = download);
+        final result = await download.result;
+        if (result.status != TaskStatus.complete) {
+          throw const FormatException('Download interrupted');
+        }
       }
       if (mounted) {
         setState(
@@ -83,7 +144,12 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
         );
       }
     } finally {
-      if (mounted) setState(() => transferring = false);
+      if (mounted) {
+        setState(() {
+          transferring = false;
+          activeDownload = null;
+        });
+      }
     }
   }
 
@@ -103,11 +169,14 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
       padding: const EdgeInsets.all(16),
       children: [
         if (loading) const LinearProgressIndicator(),
-        if (transferring) LinearProgressIndicator(value: progress),
+        if (transferring && activeDownload == null)
+          LinearProgressIndicator(value: progress),
+        if (activeDownload != null)
+          DownloadControls(transfer: activeDownload!),
         if (message != null) Text(message!),
         if (widget.canUpload)
           FilledButton(
-            onPressed: transferring ? null : () => transfer(),
+            onPressed: transferring ? null : chooseUpload,
             child: const Text('Upload or resume'),
           ),
         if (files.isEmpty && !loading) const Text('No verified files yet.'),
