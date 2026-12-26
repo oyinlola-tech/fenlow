@@ -86,7 +86,7 @@ func (c *Client) CreateCheckout(ctx context.Context, input payments.CheckoutRequ
 	target, err := url.Parse(result.URL)
 	if err != nil || target.Scheme != "https" || target.User != nil ||
 		(target.Host != "checkout.bachs.io" && (!c.sandbox || target.Host != "sandbox-checkout.bachs.io")) ||
-		result.ID == "" || result.Reference != input.Reference {
+		result.ID == "" || (result.Reference != "" && result.Reference != input.Reference) {
 		return payments.Checkout{}, ErrInvalid
 	}
 	return payments.Checkout{ID: result.ID, URL: target.String(), Sandbox: c.sandbox}, nil
