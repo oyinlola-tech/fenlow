@@ -1,0 +1,46 @@
+name: PostgreSQL backup recovery
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/operations/**
+      - .github/workflows/backup-recovery.yml
+  pull_request:
+    paths:
+      - scripts/operations/**
+      - .github/workflows/backup-recovery.yml
+
+permissions:
+  contents: read
+
+jobs:
+  recovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: ci-only
+      PGDATABASE: fenlow_source
+      FENLOW_RESTORE_DATABASE: fenlow_restore
+      FENLOW_RESTORE_CONFIRM: fenlow_restore
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install recovery tools
+        run: sudo apt-get update && sudo apt-get install -y age postgresql-client-16
+      - name: Exercise encrypted recovery
+        run: bash scripts/ci/test-postgres-recovery.sh

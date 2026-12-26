@@ -8,9 +8,10 @@ import (
 	"encoding/base32"
 	"encoding/binary"
 	"fmt"
-	"fenlow/backend/internal/constants"
 	"strconv"
 	"time"
+
+	"fenlow/backend/internal/constants"
 )
 
 func NewMFASecret() ([]byte, error) {

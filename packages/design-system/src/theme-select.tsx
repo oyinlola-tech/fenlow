@@ -2,7 +2,10 @@ import type { ChangeEvent } from "react";
 
 export type ThemePreference = "light" | "dark" | "system";
 
-export function ThemeSelect({ value, onChange }: {
+export function ThemeSelect({
+  value,
+  onChange,
+}: {
   value: ThemePreference;
   onChange: (value: ThemePreference) => void;
 }) {

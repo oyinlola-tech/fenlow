@@ -4,6 +4,7 @@ sql:
     schema:
       - migrations/001_foundation.sql
       - migrations/012_billing.sql
+      - migrations/036_payment_reconciliation.sql
     queries: billing_queries
     gen:
       go:

@@ -2,6 +2,15 @@ package main
 
 import (
 	"context"
+	"fmt"
+	"log"
+	"os"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/riverqueue/river"
+	"github.com/riverqueue/river/riverdriver/riverpgxv5"
+
 	"fenlow/backend/internal/configs"
 	"fenlow/backend/internal/constants"
 	"fenlow/backend/internal/databases/admindbgen"
@@ -12,13 +21,6 @@ import (
 	"fenlow/backend/internal/loaders"
 	"fenlow/backend/internal/repositories"
 	"fenlow/backend/internal/validators"
-	"fmt"
-	"github.com/jackc/pgx/v5"
-	"github.com/riverqueue/river"
-	"github.com/riverqueue/river/riverdriver/riverpgxv5"
-	"log"
-	"os"
-	"time"
 )
 
 func main() {

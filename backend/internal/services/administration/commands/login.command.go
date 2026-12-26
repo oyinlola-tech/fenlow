@@ -3,6 +3,10 @@ package commands
 import (
 	"context"
 	"errors"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+
 	"fenlow/backend/internal/constants"
 	"fenlow/backend/internal/databases/admindbgen"
 	"fenlow/backend/internal/databases/dbgen"
@@ -11,14 +15,12 @@ import (
 	"fenlow/backend/internal/services/administration"
 	"fenlow/backend/internal/services/administration/queries"
 	"fenlow/backend/internal/validators"
-	"github.com/jackc/pgx/v5"
-	"time"
 )
 
 func Login(ctx context.Context, service *administration.Service, email, password, code string) (string, administration.Principal, error) {
 	email, err := validators.Email(email)
 	if err != nil || len(password) > 128 {
-		return "", administration.Principal{}, appErrors.Unauthenticated
+		return "", administration.Principal{}, appErrors.ErrUnauthenticated
 	}
 	var token string
 	var principal administration.Principal
@@ -26,7 +28,7 @@ func Login(ctx context.Context, service *administration.Service, email, password
 		account, err := q.GetStaffForUpdate(ctx, email)
 		if errors.Is(err, pgx.ErrNoRows) {
 			lib.CheckPassword(password, service.DummyHash)
-			return appErrors.Unauthenticated
+			return appErrors.ErrUnauthenticated
 		}
 		if err != nil {
 			return err
@@ -36,7 +38,7 @@ func Login(ctx context.Context, service *administration.Service, email, password
 			return err
 		}
 		if !lib.CheckPassword(password, user.PasswordHash) {
-			return appErrors.Unauthenticated
+			return appErrors.ErrUnauthenticated
 		}
 		secret, err := lib.Open(service.Config.Key, account.SecretCiphertext)
 		if err != nil {
@@ -44,7 +46,7 @@ func Login(ctx context.Context, service *administration.Service, email, password
 		}
 		counter, valid := lib.VerifyMFA(secret, code, account.LastCounter, time.Now())
 		if !valid {
-			return appErrors.Unauthenticated
+			return appErrors.ErrUnauthenticated
 		}
 		tokenValue, hash, err := lib.NewToken()
 		if err != nil {
@@ -75,7 +77,7 @@ func Logout(ctx context.Context, service *administration.Service, token string) 
 		hash := lib.TokenHash(token)
 		account, err := q.GetStaffSession(ctx, hash)
 		if errors.Is(err, pgx.ErrNoRows) {
-			return appErrors.Unauthenticated
+			return appErrors.ErrUnauthenticated
 		}
 		if err != nil {
 			return err

@@ -2,11 +2,12 @@ package configs
 
 import (
 	"fmt"
+	"os"
+	"strconv"
+
 	"fenlow/backend/internal/payments"
 	"fenlow/backend/internal/payments/providers/bachs"
 	"fenlow/backend/internal/services/billing"
-	"os"
-	"strconv"
 )
 
 func LoadBilling() (billing.Settings, payments.Provider, error) {
@@ -17,7 +18,7 @@ func LoadBilling() (billing.Settings, payments.Provider, error) {
 	}
 	settings.Currency = "USD"
 	fields := []struct {
-		name string
+		name  string
 		value *int64
 	}{
 		{"FENLOW_FIXED_BYTES", &settings.FixedBytes},

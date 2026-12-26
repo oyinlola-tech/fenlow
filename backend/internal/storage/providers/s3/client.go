@@ -17,16 +17,17 @@ var ErrInvalid = errors.New("invalid storage configuration or request")
 type StatusError int
 
 func (s StatusError) Error() string { return fmt.Sprintf("storage returned status %d", s) }
+
 var bucketPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$`)
 var keyPattern = regexp.MustCompile(`^[a-zA-Z0-9/_-]+$`)
 
 type Client struct {
 	endpoint string
-	region string
-	bucket string
-	access string
-	secret string
-	http *http.Client
+	region   string
+	bucket   string
+	access   string
+	secret   string
+	http     *http.Client
 }
 
 func New(endpoint, region, bucket, access, secret string) (*Client, error) {
@@ -37,7 +38,7 @@ func New(endpoint, region, bucket, access, secret string) (*Client, error) {
 		return nil, ErrInvalid
 	}
 	return &Client{
-		endpoint: parsed.Scheme+"://"+strings.ToLower(parsed.Host), region: region, bucket: bucket,
+		endpoint: parsed.Scheme + "://" + strings.ToLower(parsed.Host), region: region, bucket: bucket,
 		access: access, secret: secret,
 		http: &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }},
 	}, nil
@@ -49,7 +50,7 @@ func (c *Client) objectURL(key string) (*url.URL, error) {
 	if !keyPattern.MatchString(key) || strings.HasPrefix(key, "/") || strings.Contains(key, "//") {
 		return nil, ErrInvalid
 	}
-	return url.Parse(c.endpoint+"/"+c.bucket+"/"+key)
+	return url.Parse(c.endpoint + "/" + c.bucket + "/" + key)
 }
 
 func (c *Client) request(ctx context.Context, method, key string, query url.Values, body string) (*http.Response, error) {

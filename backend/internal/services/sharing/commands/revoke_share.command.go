@@ -2,13 +2,15 @@ package commands
 
 import (
 	"context"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
 	"fenlow/backend/internal/databases/dbgen"
 	"fenlow/backend/internal/databases/sharingdbgen"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/repositories"
 	"fenlow/backend/internal/services/workspaces"
-	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
 )
 
 func RevokeShare(ctx context.Context, store *repositories.Store, workspaceID, actorID, id uuid.UUID) error {
@@ -21,7 +23,7 @@ func RevokeShare(ctx context.Context, store *repositories.Store, workspaceID, ac
 			return err
 		}
 		if count == 0 {
-			return appErrors.NotFound
+			return appErrors.ErrNotFound
 		}
 		return q.AddAuditLog(ctx, dbgen.AddAuditLogParams{WorkspaceID: workspaceID, ActorID: actorID, Action: "share.revoked"})
 	})

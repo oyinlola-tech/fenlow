@@ -4,22 +4,24 @@ import (
 	"context"
 	"crypto/tls"
 	"encoding/json"
-	"fenlow/backend/internal/configs"
-	"fenlow/backend/internal/lib"
 	"fmt"
-	"github.com/riverqueue/river"
-	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5/pgxpool"
 	"net"
 	"net/smtp"
 	"strings"
 	"time"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/riverqueue/river"
+
+	"fenlow/backend/internal/configs"
+	"fenlow/backend/internal/lib"
 )
 
 type EmailWorker struct {
 	river.WorkerDefaults[EmailArgs]
 	Config configs.Config
-	Pool *pgxpool.Pool
+	Pool   *pgxpool.Pool
 }
 
 func (w *EmailWorker) Work(ctx context.Context, job *river.Job[EmailArgs]) error {
@@ -35,12 +37,22 @@ func (w *EmailWorker) Work(ctx context.Context, job *river.Job[EmailArgs]) error
 		return sendEmail(ctx, w.Config, message)
 	}
 	user, err := uuid.Parse(message.VerificationUserID)
-	if err != nil { return err }
-	if w.Pool == nil { return fmt.Errorf("verification delivery audit database unavailable") }
+	if err != nil {
+		return err
+	}
+	if w.Pool == nil {
+		return fmt.Errorf("verification delivery audit database unavailable")
+	}
 	var delivered bool
-	if err := w.Pool.QueryRow(ctx, "SELECT EXISTS(SELECT 1 FROM signup_security_events WHERE delivery_job_id=$1)", job.ID).Scan(&delivered); err != nil { return err }
-	if delivered { return nil }
-	if err := sendEmail(ctx, w.Config, message); err != nil { return err }
+	if err := w.Pool.QueryRow(ctx, "SELECT EXISTS(SELECT 1 FROM signup_security_events WHERE delivery_job_id=$1)", job.ID).Scan(&delivered); err != nil {
+		return err
+	}
+	if delivered {
+		return nil
+	}
+	if err := sendEmail(ctx, w.Config, message); err != nil {
+		return err
+	}
 	_, err = w.Pool.Exec(ctx, `INSERT INTO signup_security_events(outcome,user_id,correlation_id,delivery_job_id)
 		VALUES ('verification_email_sent',$1,$2,$3) ON CONFLICT (delivery_job_id) DO NOTHING`,
 		user, message.CorrelationID, job.ID)
@@ -94,7 +106,9 @@ func sendEmail(ctx context.Context, config configs.Config, message EmailMessage)
 		return err
 	}
 	body, contentType, err := emailMIME(message, config.WebURL)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	_, err = fmt.Fprintf(writer, "From: %s\r\nTo: %s\r\nSubject: %s\r\nMIME-Version: 1.0\r\nContent-Type: %s\r\n\r\n%s", config.MailFrom, message.To, emailSubject(message.Subject), contentType, body)
 	if err != nil {
 		return err

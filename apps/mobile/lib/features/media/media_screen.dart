@@ -1,13 +1,23 @@
+import 'package:background_downloader/background_downloader.dart';
 import 'package:dio/dio.dart';
 import 'package:fenlow_api_client/fenlow_api_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/fenlow_session.dart';
+import 'download_controls.dart';
+import 'gallery_picker.dart';
 import 'media_transfer.dart';
+import 'media_selection.dart';
+import 'media_selection_actions.dart';
+import 'download_share.dart';
 
 class MediaScreen extends ConsumerStatefulWidget {
-  const MediaScreen({super.key, required this.workspaceId, required this.canUpload});
+  const MediaScreen({
+    super.key,
+    required this.workspaceId,
+    required this.canUpload,
+  });
   final String workspaceId;
   final bool canUpload;
 
@@ -19,19 +29,67 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
   List<MediaFile> files = [];
   bool loading = true;
   bool transferring = false;
+  bool pauseRequested = false;
+  bool uploading = false;
   double progress = 0;
+  Transfer? activeDownload;
+  String? downloadedPath;
   String? message;
 
   @override
   void initState() {
     super.initState();
     load();
+    if (widget.canUpload) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => recoverSelection());
+    }
+  }
+
+  Future<void> recoverSelection() async {
+    try {
+      final selection = await MediaSelectionActions().recover(
+        context,
+        widget.workspaceId,
+      );
+      if (mounted && selection != null) await transfer(null, selection);
+    } on Exception {
+      if (mounted) {
+        setState(() => message = 'Could not recover the selected media.');
+      }
+    }
+  }
+
+  Future<void> chooseUpload() async {
+    final source = await MediaSelectionActions().chooseSource(context);
+    if (!mounted || source == null) return;
+    try {
+      if (source == 'files') {
+        await transfer();
+      } else {
+        final selection = await GalleryPicker().pick(
+          widget.workspaceId,
+          video: source == 'video',
+        );
+        if (mounted && selection != null) await transfer(null, selection);
+      }
+    } on Exception {
+      if (mounted) {
+        setState(() => message = 'Could not open the media library.');
+      }
+    }
   }
 
   Future<void> load() async {
-    setState(() { loading = true; message = null; });
+    setState(() {
+      loading = true;
+      message = null;
+    });
     try {
-      final response = await ref.read(sessionProvider).client.getDefaultApi().listMedia(id: widget.workspaceId);
+      final response = await ref
+          .read(sessionProvider)
+          .client
+          .getDefaultApi()
+          .listMedia(id: widget.workspaceId);
       if (mounted) setState(() => files = response.data!.toList());
     } on DioException {
       if (mounted) setState(() => message = 'Could not load media.');
@@ -40,51 +98,122 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
     }
   }
 
-  Future<void> transfer([MediaFile? file]) async {
-    setState(() { transferring = true; progress = 0; message = null; });
+  Future<void> transfer([MediaFile? file, MediaSelection? selection]) async {
+    setState(() {
+      transferring = true;
+      uploading = file == null;
+      pauseRequested = false;
+      progress = 0;
+      message = null;
+      downloadedPath = null;
+    });
     final service = MediaTransfer(ref.read(sessionProvider));
     void update(double value) {
       if (mounted) setState(() => progress = value.clamp(0.0, 1.0).toDouble());
     }
+
     try {
       if (file == null) {
-        await service.upload(widget.workspaceId, update);
+        final completed = await service.upload(
+          widget.workspaceId,
+          update,
+          selection,
+          () => pauseRequested,
+        );
+        if (!completed) {
+          return;
+        }
       } else {
-        await service.download(widget.workspaceId, file, update);
+        final download = await service.download(widget.workspaceId, file);
+        if (mounted) setState(() => activeDownload = download);
+        final result = await download.result;
+        if (result.status != TaskStatus.complete) {
+          throw const FormatException('Download interrupted');
+        }
+        final saved = await download.file;
+        if (mounted) setState(() => downloadedPath = saved.path);
       }
-      if (mounted) setState(() => message = file == null
-        ? 'Upload submitted. Refresh after verification.'
-        : 'Download saved in Fenlow documents.');
+      if (mounted) {
+        setState(
+          () => message = file == null
+              ? 'Upload submitted. Refresh after verification.'
+              : 'Download saved in Fenlow documents.',
+        );
+      }
+    } on UploadPaused {
+      if (mounted) {
+        setState(
+          () => message = 'Upload paused. Select the same file to resume.',
+        );
+      }
     } on Exception {
-      if (mounted) setState(() => message = 'Transfer interrupted. Select the same file to retry an upload.');
+      if (mounted) {
+        setState(
+          () => message = file == null
+              ? 'Upload interrupted. Select the same file to retry.'
+              : 'Download interrupted. Select download to retry.',
+        );
+      }
     } finally {
-      if (mounted) setState(() => transferring = false);
+      if (mounted) {
+        setState(() {
+          transferring = false;
+          uploading = false;
+          activeDownload = null;
+        });
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Media library'), actions: [
-      IconButton(onPressed: loading ? null : load, icon: const Icon(Icons.refresh), tooltip: 'Refresh'),
-    ]),
-    body: ListView(padding: const EdgeInsets.all(16), children: [
-      if (loading) const LinearProgressIndicator(),
-      if (transferring) LinearProgressIndicator(value: progress),
-      if (message != null) Text(message!),
-      if (widget.canUpload) FilledButton(
-        onPressed: transferring ? null : () => transfer(),
-        child: const Text('Upload or resume'),
-      ),
-      if (files.isEmpty && !loading) const Text('No verified files yet.'),
-      for (final file in files) Card(child: ListTile(
-        title: Text(file.filename),
-        subtitle: Text('${file.contentType} · ${file.sizeBytes} bytes'),
-        trailing: IconButton(
-          onPressed: transferring ? null : () => transfer(file),
-          icon: const Icon(Icons.download),
-          tooltip: 'Download',
+    appBar: AppBar(
+      title: const Text('Media library'),
+      actions: [
+        IconButton(
+          onPressed: loading ? null : load,
+          icon: const Icon(Icons.refresh),
+          tooltip: 'Refresh',
         ),
-      )),
-    ]),
+      ],
+    ),
+    body: ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        if (loading) const LinearProgressIndicator(),
+        if (transferring && activeDownload == null)
+          LinearProgressIndicator(value: progress),
+        if (activeDownload != null) DownloadControls(transfer: activeDownload!),
+        if (uploading)
+          TextButton(
+            onPressed: pauseRequested
+                ? null
+                : () => setState(() => pauseRequested = true),
+            child: Text(
+              pauseRequested ? 'Pausing after current part' : 'Pause upload',
+            ),
+          ),
+        if (message != null) Text(message!),
+        if (downloadedPath != null) DownloadShare(path: downloadedPath!),
+        if (widget.canUpload)
+          FilledButton(
+            onPressed: transferring ? null : chooseUpload,
+            child: const Text('Upload or resume'),
+          ),
+        if (files.isEmpty && !loading) const Text('No verified files yet.'),
+        for (final file in files)
+          Card(
+            child: ListTile(
+              title: Text(file.filename),
+              subtitle: Text('${file.contentType} · ${file.sizeBytes} bytes'),
+              trailing: IconButton(
+                onPressed: transferring ? null : () => transfer(file),
+                icon: const Icon(Icons.download),
+                tooltip: 'Download',
+              ),
+            ),
+          ),
+      ],
+    ),
   );
 }

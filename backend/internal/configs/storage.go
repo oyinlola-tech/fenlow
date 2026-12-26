@@ -1,12 +1,13 @@
 package configs
 
 import (
+	"os"
+
 	"fenlow/backend/internal/enums"
 	"fenlow/backend/internal/storage/providers/b2"
 	"fenlow/backend/internal/storage/providers/r2"
 	"fenlow/backend/internal/storage/providers/s3"
 	"fenlow/backend/internal/storage/routing"
-	"os"
 )
 
 func LoadStorage() (*routing.Router, error) {

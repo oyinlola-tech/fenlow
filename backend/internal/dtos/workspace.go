@@ -1,9 +1,11 @@
 package dtos
 
 import (
-	"fenlow/backend/internal/databases/dbgen"
-	"github.com/google/uuid"
 	"time"
+
+	"github.com/google/uuid"
+
+	"fenlow/backend/internal/databases/dbgen"
 )
 
 type Workspace struct {

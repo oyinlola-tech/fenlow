@@ -1,23 +1,35 @@
 package routes
 
 import (
-	"fenlow/backend/internal/controllers"
-	"fenlow/backend/internal/middleware"
-	"fenlow/backend/internal/repositories"
-	"github.com/go-chi/chi/v5"
-	chimiddleware "github.com/go-chi/chi/v5/middleware"
-	"github.com/redis/go-redis/v9"
 	"net/http"
 	"net/netip"
 	"time"
+
+	"github.com/go-chi/chi/v5"
+	chimiddleware "github.com/go-chi/chi/v5/middleware"
+	"github.com/redis/go-redis/v9"
+
+	"fenlow/backend/internal/configs"
+	"fenlow/backend/internal/controllers"
+	"fenlow/backend/internal/middleware"
+	"fenlow/backend/internal/repositories"
 )
 
-func New(auth *controllers.AuthController, workspace *controllers.WorkspaceController, store *repositories.Store, redisClient *redis.Client, webURL string, staff *controllers.StaffController, staffOrigins []string, billing *controllers.BillingController, proxies []netip.Prefix) http.Handler {
+func New(auth *controllers.AuthController, workspace *controllers.WorkspaceController, store *repositories.Store, redisClient *redis.Client, webURL string, staff *controllers.StaffController, staffOrigins []string, billing *controllers.BillingController, proxies []netip.Prefix, security configs.RequestSecurity) http.Handler {
 	router := chi.NewRouter()
 	router.Use(middleware.TrustedProxies(proxies))
+	router.Use(middleware.RequestAudit(store, security))
 	router.Use(chimiddleware.RequestID, chimiddleware.Recoverer, middleware.HTTPTimeout(30*time.Second))
 	router.Use(middleware.Origin(webURL, staffOrigins...))
+	router.Use(middleware.AuthRateLimit(redisClient, security.AuthAttempts))
+	router.Use(middleware.AuthChallenge(auth.Signup, security, redisClient))
 	router.Get("/health", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusOK) })
+	device := &controllers.IOSDeviceController{Service: security.IOS}
+	router.Group(func(r chi.Router) {
+		r.Use(middleware.RateLimit(redisClient, 30, time.Minute))
+		r.Post("/v1/device/ios/challenge", device.Challenge)
+		r.Post("/v1/device/ios/enroll", device.Enroll)
+	})
 	if staff != nil {
 		router.Route("/v1/admin", func(r chi.Router) {
 			r.Use(middleware.RateLimit(redisClient, 30, time.Minute))
@@ -38,6 +50,8 @@ func New(auth *controllers.AuthController, workspace *controllers.WorkspaceContr
 			r.Post("/support/{id}/notes", staff.SupportNotes)
 			r.Get("/search", staff.Search)
 			r.Get("/audit", staff.Audit)
+			r.Get("/requests", staff.RequestAudit)
+			r.Post("/requests/search", staff.RequestAudit)
 			r.Get("/trial-campaigns", staff.TrialCampaigns)
 			r.Post("/trial-campaigns", staff.TrialCampaigns)
 			r.Post("/trial-campaigns/{id}/{action}", staff.TrialCampaigns)
@@ -52,8 +66,10 @@ func New(auth *controllers.AuthController, workspace *controllers.WorkspaceContr
 			r.Post("/auth/register", auth.Register)
 			r.Post("/auth/verify", auth.Verify)
 			r.Post("/auth/verify-code", auth.VerifyEmailCode)
+			r.Post("/auth/password/forgot", auth.RequestPasswordReset)
+			r.Post("/auth/password/reset", auth.ResetPassword)
+			r.Post("/auth/verification/resend", auth.ResendVerification)
 			r.Post("/auth/login", auth.Login)
-			r.Post("/auth/passkey/login/begin", auth.BeginPasskeyLogin)
 			r.Post("/auth/passkey/login/finish", auth.FinishPasskeyLogin)
 		})
 		r.Group(func(r chi.Router) {
@@ -75,6 +91,8 @@ func New(auth *controllers.AuthController, workspace *controllers.WorkspaceContr
 				r.Post("/notification-settings", auth.UpdateNotificationPreferences)
 				r.Post("/push-subscriptions", auth.SavePushSubscription)
 				r.Post("/push-subscriptions/remove", auth.DeletePushSubscription)
+				r.Post("/native-push/register", auth.SaveNativePush)
+				r.Post("/native-push/remove", auth.DeleteNativePush)
 				r.Post("/auth/security/authenticator/begin", auth.BeginCustomerMFA)
 				r.Post("/auth/security/authenticator/confirm", auth.ConfirmCustomerMFA)
 				r.Post("/auth/security/authenticator/disable", auth.DisableCustomerMFA)
@@ -108,11 +126,11 @@ func New(auth *controllers.AuthController, workspace *controllers.WorkspaceContr
 			r.Get("/workspaces/{id}/billing", billing.Overview)
 			r.Post("/workspaces/{id}/billing/checkout", billing.Checkout)
 			r.Get("/notifications/socket", workspace.NotificationSocket)
-		r.Get("/workspaces/{id}/notifications", workspace.MessageNotifications)
-		r.Post("/workspaces/{id}/notifications/{notification}/read", workspace.ReadMessageNotification)
-		r.Get("/workspaces/{id}/conversations/{conversation}/mute", workspace.ConversationMuted)
-		r.Put("/workspaces/{id}/conversations/{conversation}/mute", workspace.SetConversationMuted)
-		r.Get("/workspaces/{id}/conversations", workspace.ListConversations)
+			r.Get("/workspaces/{id}/notifications", workspace.MessageNotifications)
+			r.Post("/workspaces/{id}/notifications/{notification}/read", workspace.ReadMessageNotification)
+			r.Get("/workspaces/{id}/conversations/{conversation}/mute", workspace.ConversationMuted)
+			r.Put("/workspaces/{id}/conversations/{conversation}/mute", workspace.SetConversationMuted)
+			r.Get("/workspaces/{id}/conversations", workspace.ListConversations)
 			r.Post("/workspaces/{id}/conversations", workspace.CreateConversation)
 			r.Put("/workspaces/{id}/conversations/{conversation}/members/{member}", workspace.ChangeParticipant)
 			r.Delete("/workspaces/{id}/conversations/{conversation}/members/{member}", workspace.ChangeParticipant)

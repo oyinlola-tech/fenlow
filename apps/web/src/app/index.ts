@@ -1,5 +1,9 @@
 export { default as HomePage } from "./page";
-export { default as RootLayout, metadata as rootMetadata, viewport as rootViewport } from "./layout";
+export {
+  default as RootLayout,
+  metadata as rootMetadata,
+  viewport as rootViewport,
+} from "./layout";
 export { default as NotFoundPage, metadata as notFoundMetadata } from "./not-found";
 export { default as ErrorBoundary } from "./error";
 export { default as GlobalErrorBoundary } from "./global-error";

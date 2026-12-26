@@ -1,0 +1,176 @@
+.console-lifecycle-summary {
+  display: grid;
+  gap: 5px;
+}
+
+.console-lifecycle-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.console-lifecycle-actions .console-button {
+  min-height: 36px;
+  padding: 7px 10px;
+  font-size: 12px;
+}
+
+.console-attempt-list {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.console-attempt-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--surface-secondary);
+  color: var(--content-secondary);
+  font-size: 12px;
+}
+
+.console-attempt-list strong {
+  color: var(--content-primary);
+  text-transform: capitalize;
+}
+
+.console-resource-forms,
+.console-resource-lists {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.console-resource-form {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--stroke-primary);
+  border-radius: 10px;
+  background: var(--surface-secondary);
+}
+
+.console-resource-form h3,
+.console-resource-lists h3 {
+  font: 500 17px / 1.2 var(--font-sans);
+}
+
+.console-resource-form > p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.console-resource-form label {
+  display: grid;
+  gap: 6px;
+  color: var(--content-secondary);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.console-resource-form input,
+.console-resource-form select {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid var(--stroke-hover);
+  border-radius: 8px;
+  background: var(--surface-primary);
+  color: var(--content-primary);
+  font: 400 14px / 1.3 var(--font-sans);
+}
+
+.console-capability-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.console-capability-options legend {
+  margin-bottom: 8px;
+  color: var(--content-secondary);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.console-capability-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.console-resource-form .console-capability-options input[type="checkbox"] {
+  width: 16px;
+  min-height: 16px;
+  margin: 0;
+  accent-color: var(--content-primary);
+}
+
+.console-resource-lists > section {
+  min-width: 0;
+}
+
+.console-lineage-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 12px;
+  margin: 18px 0;
+  padding: 16px;
+  border: 1px solid var(--stroke-primary);
+  border-radius: 10px;
+  background: var(--surface-secondary);
+}
+
+.console-lineage-form label {
+  display: grid;
+  gap: 7px;
+  color: var(--content-secondary);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.console-lineage-form input,
+.console-lineage-form select {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid var(--stroke-hover);
+  border-radius: 8px;
+  background: var(--surface-primary);
+  color: var(--content-primary);
+  font: 400 14px / 1.3 var(--font-sans);
+}
+
+.console-lineage-form select[multiple] {
+  min-height: 120px;
+}
+
+.console-lineage-explorer {
+  display: grid;
+  gap: 14px;
+}
+
+.console-lineage-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.console-lineage-filters label {
+  display: grid;
+  gap: 7px;
+  color: var(--content-secondary);
+  font-size: 13px;
+}

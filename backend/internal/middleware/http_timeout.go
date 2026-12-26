@@ -1,10 +1,11 @@
 package middleware
 
 import (
-	chimiddleware "github.com/go-chi/chi/v5/middleware"
 	"net/http"
 	"strings"
 	"time"
+
+	chimiddleware "github.com/go-chi/chi/v5/middleware"
 )
 
 func HTTPTimeout(timeout time.Duration) func(http.Handler) http.Handler {

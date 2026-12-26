@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ThemeSelect, type ThemePreference } from "@fenlow/design-system";
+import { Logo, ThemeSelect, type ThemePreference } from "@fenlow/design-system";
 import { StaffAuth } from "../features/auth/staff-auth";
 import { OperationsWorkspace } from "../features/operations/operations-workspace";
 import { createStaffApi } from "../shared/api";
@@ -26,7 +26,9 @@ export function AdminApp() {
 
   async function signOut() {
     if (session) {
-      try { await createStaffApi(session.token).staffLogout(); } catch { }
+      try {
+        await createStaffApi(session.token).staffLogout();
+      } catch {}
     }
     setSession(null);
   }
@@ -34,13 +36,30 @@ export function AdminApp() {
   return (
     <div className="admin-app">
       <header className="admin-header">
-        <strong>Fenlow Admin</strong>
+        <div className="admin-brand">
+          <Logo />
+          <span>Admin</span>
+        </div>
         <div className="header-actions">
-          <ThemeSelect value={theme} onChange={(value) => { setTheme(value); saveTheme(value); }} />
-          {session && <button className="secondary" onClick={signOut}>Sign out</button>}
+          <ThemeSelect
+            value={theme}
+            onChange={(value) => {
+              setTheme(value);
+              saveTheme(value);
+            }}
+          />
+          {session && (
+            <button className="secondary" onClick={signOut}>
+              Sign out
+            </button>
+          )}
         </div>
       </header>
-      {session ? <OperationsWorkspace session={session} /> : <StaffAuth onSession={setSession} />}
+      {session ? (
+        <OperationsWorkspace session={session} />
+      ) : (
+        <StaffAuth onSession={setSession} />
+      )}
     </div>
   );
 }

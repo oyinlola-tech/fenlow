@@ -19,10 +19,10 @@ import (
 
 func PreviewURL(ctx context.Context, store *repositories.Store, router *routing.Router, workspaceID, actorID, mediaID uuid.UUID, kind string) (string, error) {
 	if router == nil {
-		return "", appErrors.Unavailable
+		return "", appErrors.ErrUnavailable
 	}
 	if kind != constants.MediaThumbnail && kind != constants.MediaVideoPreview {
-		return "", appErrors.Invalid
+		return "", appErrors.ErrInvalid
 	}
 	if err := workspaces.RequireMembership(ctx, store.Queries, workspaceID, actorID, false); err != nil {
 		return "", err
@@ -32,7 +32,7 @@ func PreviewURL(ctx context.Context, store *repositories.Store, router *routing.
 		WorkspaceID: workspaceID, MediaFileID: mediaID, Kind: kind,
 	})
 	if errors.Is(err, pgx.ErrNoRows) {
-		return "", appErrors.NotFound
+		return "", appErrors.ErrNotFound
 	}
 	if err != nil {
 		return "", err
@@ -42,7 +42,7 @@ func PreviewURL(ctx context.Context, store *repositories.Store, router *routing.
 		return "", err
 	}
 	if reservation.Status != "completed" {
-		return "", appErrors.Conflict
+		return "", appErrors.ErrConflict
 	}
 	client, err := router.For(enums.StorageProvider(reservation.Provider), reservation.Bucket)
 	if err != nil {

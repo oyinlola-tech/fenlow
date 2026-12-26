@@ -2,6 +2,14 @@ package commands
 
 import (
 	"context"
+	"errors"
+	"fmt"
+	"strings"
+	"time"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
 	"fenlow/backend/internal/constants"
 	"fenlow/backend/internal/databases/admindbgen"
 	"fenlow/backend/internal/databases/dbgen"
@@ -10,17 +18,12 @@ import (
 	"fenlow/backend/internal/lib"
 	"fenlow/backend/internal/services/administration"
 	"fenlow/backend/internal/services/administration/queries"
-	"fmt"
-	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
-	"strings"
-	"time"
 )
 
 type Proof struct {
-	Password string `json:"password"`
-	Code string `json:"code"`
-	Reason string `json:"reason"`
+	Password     string `json:"password"`
+	Code         string `json:"code"`
+	Reason       string `json:"reason"`
 	Confirmation string `json:"confirmation"`
 }
 
@@ -29,25 +32,25 @@ func verifyStepUp(ctx context.Context, service *administration.Service, q *admin
 	reason := strings.TrimSpace(proof.Reason)
 	if len(reason) < constants.StaffReasonMinLength || len(reason) > constants.StaffReasonMaxLength ||
 		proof.Confirmation != constants.StaffConfirmAction || len(proof.Password) > 128 {
-		return administration.Principal{}, appErrors.Invalid
+		return administration.Principal{}, appErrors.ErrInvalid
 	}
 	account, err := q.GetStaffByIDForUpdate(ctx, actor)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return administration.Principal{}, appErrors.Forbidden
+		return administration.Principal{}, appErrors.ErrForbidden
 	}
 	if err != nil {
 		return administration.Principal{}, err
 	}
 	principal, err := queries.AccountPrincipal(ctx, q, account.UserID, account.Role)
 	if err != nil || !principal.Has(permission) {
-		return administration.Principal{}, appErrors.Forbidden
+		return administration.Principal{}, appErrors.ErrForbidden
 	}
 	user, err := users.GetUserByID(ctx, actor)
 	if err != nil {
 		return administration.Principal{}, err
 	}
 	if !lib.CheckPassword(proof.Password, user.PasswordHash) {
-		return administration.Principal{}, appErrors.Forbidden
+		return administration.Principal{}, appErrors.ErrForbidden
 	}
 	secret, err := lib.Open(service.Config.Key, account.SecretCiphertext)
 	if err != nil {
@@ -55,7 +58,7 @@ func verifyStepUp(ctx context.Context, service *administration.Service, q *admin
 	}
 	counter, valid := lib.VerifyMFA(secret, proof.Code, account.LastCounter, time.Now())
 	if !valid {
-		return administration.Principal{}, appErrors.Forbidden
+		return administration.Principal{}, appErrors.ErrForbidden
 	}
 	if err := q.SetStaffCounter(ctx, admindbgen.SetStaffCounterParams{UserID: actor, LastCounter: counter}); err != nil {
 		return administration.Principal{}, err

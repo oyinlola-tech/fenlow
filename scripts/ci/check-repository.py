@@ -3,7 +3,7 @@ import re
 import sys
 
 root = Path(__file__).resolve().parents[2]
-excluded = {"node_modules", ".next", ".git", ".dart_tool", "build", "target", "dist", "generated", "dbgen", "admindbgen", "librarydbgen", "messagingdbgen", "storagedbgen", "sharingdbgen", "billingdbgen", "gen"}
+excluded = {"node_modules", ".next", ".git", ".dart_tool", "build", "target", "dist", "generated", "dbgen", "admindbgen", "librarydbgen", "messagingdbgen", "storagedbgen", "sharingdbgen", "billingdbgen", "activitydbgen", "gen"}
 extensions = {".go", ".ts", ".tsx", ".dart", ".rs", ".css"}
 violations = []
 
@@ -40,9 +40,17 @@ for base in ("backend", "apps", "packages"):
             if not re.fullmatch(r"[a-z][A-Za-z0-9]*\.(command|query)\.tsx?", path.name):
                 violations.append(f"{relative}: invalid TypeScript feature filename")
         if path.name == "index.ts":
-            lines = [line.strip() for line in content.splitlines() if line.strip()]
-            if any(not line.startswith("export ") for line in lines):
-                violations.append(f"{relative}: index.ts must contain exports only")
+            exports = re.compile(
+                r"""\s*export\s+(?:type\s+)?(?:\{[^{}]*\}|\*(?:\s+as\s+\w+)?)"""
+                r"""(?:\s+from\s+["'][^"'\n]+["'])?\s*;?"""
+            )
+            remaining = content.strip()
+            while remaining:
+                match = exports.match(remaining)
+                if not match:
+                    violations.append(f"{relative}: index.ts must contain exports only")
+                    break
+                remaining = remaining[match.end():].strip()
 
 for message in sorted(set(violations)):
     print(message)

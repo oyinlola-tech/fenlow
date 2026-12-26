@@ -5,10 +5,11 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
-	"fenlow/backend/internal/payments"
 	"strconv"
 	"strings"
 	"time"
+
+	"fenlow/backend/internal/payments"
 )
 
 func minorUnits(value string) (int64, error) {
@@ -18,50 +19,80 @@ func minorUnits(value string) (int64, error) {
 	}
 	fraction := "00"
 	if len(parts) == 2 {
-		if len(parts[1]) == 0 || len(parts[1]) > 2 { return 0, ErrInvalid }
-		fraction = (parts[1]+"00")[:2]
+		if len(parts[1]) == 0 || len(parts[1]) > 2 {
+			return 0, ErrInvalid
+		}
+		fraction = (parts[1] + "00")[:2]
 	}
-	digits := parts[0]+fraction
+	digits := parts[0] + fraction
 	for _, ch := range digits {
-		if ch < '0' || ch > '9' { return 0, ErrInvalid }
+		if ch < '0' || ch > '9' {
+			return 0, ErrInvalid
+		}
 	}
 	return strconv.ParseInt(digits, 10, 64)
 }
 
-func (c *Client) VerifyEvent(signature string, body []byte, now time.Time) (payments.PaidEvent, bool, error) {
-	var empty payments.PaidEvent
-	var timestamp, value string
+func (c *Client) verifySignature(signature string, body []byte, now time.Time) error {
+	var timestamp string
+	var signatures []string
 	for _, field := range strings.Split(signature, ",") {
-		key, val, ok := strings.Cut(strings.TrimSpace(field), "=")
-		if !ok { return empty, false, ErrInvalid }
+		key, value, ok := strings.Cut(strings.TrimSpace(field), "=")
+		if !ok {
+			return ErrInvalid
+		}
 		switch key {
-		case "t": timestamp = val
-		case "v1": value = val
+		case "t":
+			if timestamp != "" {
+				return ErrInvalid
+			}
+			timestamp = value
+		case "v1":
+			signatures = append(signatures, value)
 		}
 	}
 	seconds, err := strconv.ParseInt(timestamp, 10, 64)
 	if err != nil || seconds < now.Add(-5*time.Minute).Unix() || seconds > now.Add(5*time.Minute).Unix() {
-		return empty, false, ErrInvalid
+		return ErrInvalid
 	}
-	provided, err := hex.DecodeString(value)
-	if err != nil { return empty, false, ErrInvalid }
 	mac := hmac.New(sha256.New, []byte(c.webhookSecret))
-	_, _ = mac.Write([]byte(timestamp+"."))
+	_, _ = mac.Write([]byte(timestamp + "."))
 	_, _ = mac.Write(body)
-	if !hmac.Equal(provided, mac.Sum(nil)) { return empty, false, ErrInvalid }
+	expected := mac.Sum(nil)
+	valid := false
+	for _, signature := range signatures {
+		provided, err := hex.DecodeString(signature)
+		if err == nil && hmac.Equal(provided, expected) {
+			valid = true
+		}
+	}
+	if !valid {
+		return ErrInvalid
+	}
+	return nil
+}
+
+func (c *Client) VerifyEvent(signature string, body []byte, now time.Time) (payments.PaidEvent, bool, error) {
+	var empty payments.PaidEvent
+	if err := c.verifySignature(signature, body, now); err != nil {
+		return empty, false, err
+	}
 	var event struct {
-		ID string `json:"id"`
+		ID   string `json:"id"`
 		Type string `json:"type"`
 		Data struct {
-			CheckoutID string `json:"checkout_id"`
+			Mode          string `json:"mode"`
+			CheckoutID    string `json:"checkout_id"`
 			PaymentStatus string `json:"payment_status"`
-			Amount string `json:"amount"`
-			Currency string `json:"currency"`
-			Reference string `json:"reference"`
+			Amount        string `json:"amount"`
+			Currency      string `json:"currency"`
+			Reference     string `json:"reference"`
 		} `json:"data"`
 	}
-	if err := json.Unmarshal(body, &event); err != nil { return empty, false, ErrInvalid }
-	if event.Type != "checkout.completed" || event.Data.PaymentStatus != "paid" {
+	if err := json.Unmarshal(body, &event); err != nil {
+		return empty, false, ErrInvalid
+	}
+	if event.Type != "checkout.completed" || event.Data.PaymentStatus != "paid" || (event.Data.Mode != "" && event.Data.Mode != "payment") {
 		return empty, false, nil
 	}
 	amount, err := minorUnits(event.Data.Amount)

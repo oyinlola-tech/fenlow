@@ -3,10 +3,12 @@ package jobs
 import (
 	"context"
 	"encoding/json"
-	"fenlow/backend/internal/lib"
 	"fmt"
+
 	"github.com/jackc/pgx/v5"
 	"github.com/riverqueue/river"
+
+	"fenlow/backend/internal/lib"
 )
 
 type EmailArgs struct {
@@ -16,11 +18,11 @@ type EmailArgs struct {
 func (EmailArgs) Kind() string { return "send_email" }
 
 type EmailMessage struct {
-	To      string `json:"to"`
-	Subject string `json:"subject"`
-	Body    string `json:"body"`
+	To                 string `json:"to"`
+	Subject            string `json:"subject"`
+	Body               string `json:"body"`
 	VerificationUserID string `json:"verificationUserId,omitempty"`
-	CorrelationID string `json:"correlationId,omitempty"`
+	CorrelationID      string `json:"correlationId,omitempty"`
 }
 
 type EmailQueue struct {

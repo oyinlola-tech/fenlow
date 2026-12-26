@@ -19,8 +19,13 @@ export default function ProductIndexPage() {
         primary={{ label: "Explore the dashboard", href: LINKS.dashboard }}
         secondary={{ label: "Explore upload requests", href: LINKS.cli }}
       />
-      <div className="page-visual shell"><DeviceStage width={1208} height={812} label="Fenlow workspace preview"><MediaWorkspacePreview /></DeviceStage></div>
-      <LinkCards title="Product tools"
+      <div className="page-visual shell">
+        <DeviceStage width={1208} height={812} label="Fenlow workspace preview">
+          <MediaWorkspacePreview />
+        </DeviceStage>
+      </div>
+      <LinkCards
+        title="Product tools"
         cards={PRODUCT_PAGES.map((item) => ({
           href: productHref(item.slug),
           icon: item.icon,

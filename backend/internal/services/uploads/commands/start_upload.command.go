@@ -2,27 +2,28 @@ package commands
 
 import (
 	"context"
+	"strings"
+	"unicode"
+	"unicode/utf8"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
 	"fenlow/backend/internal/constants"
 	"fenlow/backend/internal/databases/dbgen"
 	"fenlow/backend/internal/databases/storagedbgen"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/repositories"
 	storage "fenlow/backend/internal/services/storage/commands"
-	"fenlow/backend/internal/storage/routing"
 	"fenlow/backend/internal/storage/providers/s3"
-	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
-	"strings"
-	"time"
-	"unicode"
-	"unicode/utf8"
+	"fenlow/backend/internal/storage/routing"
 )
 
 type UploadInput struct {
-	Filename string `json:"filename"`
+	Filename    string `json:"filename"`
 	ContentType string `json:"contentType"`
-	SizeBytes int64 `json:"sizeBytes"`
-	Checksum string `json:"checksum"`
+	SizeBytes   int64  `json:"sizeBytes"`
+	Checksum    string `json:"checksum"`
 }
 
 func validUpload(input UploadInput) bool {
@@ -37,7 +38,7 @@ func validUpload(input UploadInput) bool {
 		}
 	}
 	switch input.ContentType {
-	case "image/jpeg", "image/png", "image/gif", "image/webp", "video/mp4":
+	case "image/jpeg", "image/png", "image/gif", "image/webp", "image/heic", "video/mp4", "video/quicktime":
 		return true
 	default:
 		return false
@@ -46,10 +47,10 @@ func validUpload(input UploadInput) bool {
 
 func StartUpload(ctx context.Context, store *repositories.Store, router *routing.Router, workspaceID, actorID uuid.UUID, input UploadInput) (UploadPlan, error) {
 	if router == nil {
-		return UploadPlan{}, appErrors.Unavailable
+		return UploadPlan{}, appErrors.ErrUnavailable
 	}
 	if !validUpload(input) {
-		return UploadPlan{}, appErrors.Invalid
+		return UploadPlan{}, appErrors.ErrInvalid
 	}
 	provider, client := router.Primary()
 	reservation, err := storage.ReserveStorage(ctx, store, workspaceID, actorID, storage.Placement{Provider: provider, Bucket: client.Bucket()}, input.SizeBytes, input.Checksum)

@@ -6,5 +6,9 @@ export const metadata: Metadata = { title: "Shared delivery | Fenlow", referrer:
 
 export default async function SharePage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  return <SitePage showCta={false}><SharedDelivery token={token} /></SitePage>;
+  return (
+    <SitePage showCta={false}>
+      <SharedDelivery token={token} />
+    </SitePage>
+  );
 }

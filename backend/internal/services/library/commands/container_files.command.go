@@ -2,19 +2,21 @@ package commands
 
 import (
 	"context"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
 	"fenlow/backend/internal/databases/dbgen"
 	"fenlow/backend/internal/databases/librarydbgen"
 	"fenlow/backend/internal/enums"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/repositories"
 	"fenlow/backend/internal/services/workspaces"
-	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
 )
 
 func SetContainerFile(ctx context.Context, store *repositories.Store, workspaceID, actorID, containerID, fileID uuid.UUID, kind enums.LibraryKind, attach bool) error {
 	if !kind.Valid() {
-		return appErrors.Invalid
+		return appErrors.ErrInvalid
 	}
 	return store.Transaction(ctx, func(q *dbgen.Queries, tx pgx.Tx) error {
 		if err := workspaces.LockForManagement(ctx, q, workspaceID, actorID); err != nil {
@@ -39,9 +41,9 @@ func SetContainerFile(ctx context.Context, store *repositories.Store, workspaceI
 		}
 		if count == 0 {
 			if attach {
-				return appErrors.Conflict
+				return appErrors.ErrConflict
 			}
-			return appErrors.NotFound
+			return appErrors.ErrNotFound
 		}
 		return q.AddAuditLog(ctx, dbgen.AddAuditLogParams{WorkspaceID: workspaceID, ActorID: actorID, Action: action})
 	})

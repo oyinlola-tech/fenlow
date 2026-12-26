@@ -57,7 +57,8 @@
   border-radius: calc(var(--u) * 10);
 }
 
-.media-preview-main h2, .transfer-preview h2 {
+.media-preview-main h2,
+.transfer-preview h2 {
   font: 400 calc(var(--u) * 38) / 1.2 var(--font-serif);
 }
 
@@ -79,7 +80,8 @@
   height: calc(var(--u) * 180);
 }
 
-.media-preview-grid strong, .media-preview-grid small {
+.media-preview-grid strong,
+.media-preview-grid small {
   display: block;
   padding: calc(var(--u) * 8) calc(var(--u) * 12);
 }

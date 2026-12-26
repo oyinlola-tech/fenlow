@@ -24,7 +24,7 @@ async function main() {
           const headers = {
             "access-control-allow-origin": "http://localhost:3000",
             "access-control-allow-credentials": "true",
-            "access-control-allow-headers": "content-type",
+            "access-control-allow-headers": "content-type, x-fenlow-client, x-fenlow-app-version, x-fenlow-platform",
             "access-control-allow-methods": "POST, OPTIONS",
           };
           if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers });
@@ -45,8 +45,27 @@ async function main() {
         await page.waitForFunction((value) => document.documentElement.dataset.theme === value, expected);
         await page.screenshot({ path: `browser-artifacts/signup-${theme}-${scheme}-${width}.png`, fullPage: true });
         await page.getByRole("button", { name: "Register" }).click();
-        await page.getByText("Check your email to verify your account.").waitFor();
+        await page.getByRole("heading", { name: "Verify email" }).waitFor();
         if (!submitted) throw new Error("Signup token missing");
+        if (theme !== "system") {
+          for (const [name, path] of [
+            ["home", "/"],
+            ["login", "/login"],
+            ["workspace", "/workspace"],
+            ["delivery", "/share/visual-review"],
+            ["upload", "/upload/visual-review"],
+          ]) {
+            await page.goto(`http://localhost:3000${path}`);
+            await page.getByRole("heading", { level: 1 }).first().waitFor();
+            await page.evaluate(() => document.fonts.ready);
+            await page.waitForFunction((value) => document.documentElement.dataset.theme === value, expected);
+            await page.screenshot({
+              path: `browser-artifacts/${name}-${theme}-${width}.png`,
+              fullPage: true,
+              animations: "disabled",
+            });
+          }
+        }
         await context.close();
       }
     }

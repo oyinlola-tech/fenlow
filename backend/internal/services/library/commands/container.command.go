@@ -3,6 +3,11 @@ package commands
 import (
 	"context"
 	"errors"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
+
 	"fenlow/backend/internal/databases/dbgen"
 	"fenlow/backend/internal/databases/librarydbgen"
 	"fenlow/backend/internal/enums"
@@ -10,15 +15,12 @@ import (
 	"fenlow/backend/internal/repositories"
 	"fenlow/backend/internal/services/workspaces"
 	"fenlow/backend/internal/validators"
-	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
 )
 
 func CreateContainer(ctx context.Context, store *repositories.Store, workspaceID, actorID uuid.UUID, kind enums.LibraryKind, name string) (librarydbgen.LibraryContainer, error) {
 	var result librarydbgen.LibraryContainer
 	if !kind.Valid() {
-		return result, appErrors.Invalid
+		return result, appErrors.ErrInvalid
 	}
 	name, err := validators.Name(name)
 	if err != nil {
@@ -42,11 +44,11 @@ func CreateContainer(ctx context.Context, store *repositories.Store, workspaceID
 
 func containerError(err error) error {
 	if errors.Is(err, pgx.ErrNoRows) {
-		return appErrors.NotFound
+		return appErrors.ErrNotFound
 	}
 	var pgErr *pgconn.PgError
 	if errors.As(err, &pgErr) && pgErr.Code == "23505" {
-		return appErrors.Conflict
+		return appErrors.ErrConflict
 	}
 	return err
 }

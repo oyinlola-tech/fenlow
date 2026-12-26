@@ -40,12 +40,22 @@ export function DesktopNav() {
   }, [open]);
 
   return (
-    <nav className="gallery-nav" aria-label="Main navigation" ref={root}
+    <nav
+      className="gallery-nav"
+      aria-label="Main navigation"
+      ref={root}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
-      }}>
-      <button ref={trigger} className="gallery-nav-trigger" type="button"
-        aria-expanded={open} aria-controls="gallery-nav-panel" onClick={() => setOpen(!open)}>
+      }}
+    >
+      <button
+        ref={trigger}
+        className="gallery-nav-trigger"
+        type="button"
+        aria-expanded={open}
+        aria-controls="gallery-nav-panel"
+        onClick={() => setOpen(!open)}
+      >
         <Icon name={open ? "close" : "menu"} size={19} />
         <span>{open ? "Close" : "Menu"}</span>
       </button>
@@ -55,10 +65,21 @@ export function DesktopNav() {
           <ul>
             {destinations.map((item, index) => (
               <li key={item.href}>
-                <SmartLink href={item.href} className="gallery-nav-link" onClick={() => setOpen(false)}>
+                <SmartLink
+                  href={item.href}
+                  className="gallery-nav-link"
+                  onClick={() => setOpen(false)}
+                >
                   <span className="gallery-nav-number">{String(index + 1).padStart(2, "0")}</span>
                   <span>{item.label}</span>
-                  <Image src={DEMO_MEDIA[item.image].image.replace(".png", "-nav.webp")} alt="" width={64} height={42} unoptimized loading="eager" />
+                  <Image
+                    src={DEMO_MEDIA[item.image].image.replace(".png", "-nav.webp")}
+                    alt=""
+                    width={64}
+                    height={42}
+                    unoptimized
+                    loading="eager"
+                  />
                 </SmartLink>
               </li>
             ))}

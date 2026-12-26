@@ -31,7 +31,7 @@ func TestMessageMutationsRequireOwnershipAndPreserveHistory(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := commands.MutateMessage(ctx, store, ws.ID, ws.ID, uuid.New(), message.ID, "Unauthorized", false); !errors.Is(err, appErrors.Forbidden) {
+	if err := commands.MutateMessage(ctx, store, ws.ID, ws.ID, uuid.New(), message.ID, "Unauthorized", false); !errors.Is(err, appErrors.ErrForbidden) {
 		t.Fatalf("unauthorized edit: %v", err)
 	}
 	if err := commands.MutateMessage(ctx, store, ws.ID, ws.ID, user.ID, message.ID, "Edited", false); err != nil {
@@ -48,7 +48,7 @@ func TestMessageMutationsRequireOwnershipAndPreserveHistory(t *testing.T) {
 	if err != nil || deleted.Body != "" || deleted.Sequence != message.Sequence {
 		t.Fatalf("deleted message: %v %v", deleted, err)
 	}
-	if err := commands.MutateMessage(ctx, store, ws.ID, ws.ID, user.ID, message.ID, "Restore", false); !errors.Is(err, appErrors.NotFound) {
+	if err := commands.MutateMessage(ctx, store, ws.ID, ws.ID, user.ID, message.ID, "Restore", false); !errors.Is(err, appErrors.ErrNotFound) {
 		t.Fatalf("edited deleted message: %v", err)
 	}
 }

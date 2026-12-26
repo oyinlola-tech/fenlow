@@ -3,6 +3,12 @@ package commands
 import (
 	"context"
 	"errors"
+	"fmt"
+	"time"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
 	"fenlow/backend/internal/constants"
 	"fenlow/backend/internal/databases/admindbgen"
 	"fenlow/backend/internal/databases/dbgen"
@@ -12,17 +18,13 @@ import (
 	"fenlow/backend/internal/lib"
 	"fenlow/backend/internal/services/administration"
 	"fenlow/backend/internal/validators"
-	"fmt"
-	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
-	"time"
 )
 
 func InviteStaff(ctx context.Context, service *administration.Service, actor uuid.UUID,
 	email string, role enums.StaffRole, permissions []string, proof Proof) error {
 	email, err := validators.Email(email)
 	if err != nil || !role.Valid() || (role == enums.SuperAdmin && len(permissions) != 0) {
-		return appErrors.Invalid
+		return appErrors.ErrInvalid
 	}
 	if permissions == nil {
 		permissions = []string{}
@@ -52,20 +54,20 @@ func InviteStaff(ctx context.Context, service *administration.Service, actor uui
 			return err
 		}
 		if principal.Role != string(enums.SuperAdmin) {
-			return appErrors.Forbidden
+			return appErrors.ErrForbidden
 		}
 		if err := validatePermissions(ctx, q, permissions); err != nil {
 			return err
 		}
 		user, err := users.GetUserByEmail(ctx, email)
 		if errors.Is(err, pgx.ErrNoRows) || (err == nil && !user.VerifiedAt.Valid) {
-			return appErrors.Invalid
+			return appErrors.ErrInvalid
 		}
 		if err != nil {
 			return err
 		}
 		if _, err := q.GetAnyStaffAccount(ctx, user.ID); err == nil {
-			return appErrors.Conflict
+			return appErrors.ErrConflict
 		} else if !errors.Is(err, pgx.ErrNoRows) {
 			return err
 		}
@@ -96,7 +98,7 @@ func validatePermissions(ctx context.Context, q *admindbgen.Queries, requested [
 	}
 	for _, permission := range requested {
 		if !registry[permission] {
-			return appErrors.Invalid
+			return appErrors.ErrInvalid
 		}
 		delete(registry, permission)
 	}

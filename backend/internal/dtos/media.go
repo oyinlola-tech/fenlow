@@ -1,17 +1,19 @@
 package dtos
 
 import (
-	"fenlow/backend/internal/databases/storagedbgen"
-	"github.com/google/uuid"
 	"time"
+
+	"github.com/google/uuid"
+
+	"fenlow/backend/internal/databases/storagedbgen"
 )
 
 type MediaFile struct {
-	ID uuid.UUID `json:"id"`
-	Filename string `json:"filename"`
-	ContentType string `json:"contentType"`
-	SizeBytes int64 `json:"sizeBytes"`
-	CreatedAt time.Time `json:"createdAt"`
+	ID          uuid.UUID `json:"id"`
+	Filename    string    `json:"filename"`
+	ContentType string    `json:"contentType"`
+	SizeBytes   int64     `json:"sizeBytes"`
+	CreatedAt   time.Time `json:"createdAt"`
 }
 
 func MediaFrom(row storagedbgen.MediaFile) MediaFile {

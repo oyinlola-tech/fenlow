@@ -25,6 +25,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - name: Check shared design tokens
+        run: python3 scripts/ci/check-design-tokens.py
       - uses: pnpm/setup@v3
         with:
           runtime: node@24
@@ -37,7 +39,9 @@ jobs:
         run: pnpm install --lockfile-only --no-frozen-lockfile
       - name: Generate API client
         run: |
-          curl --fail --location --retry 3 -o "$RUNNER_TEMP/openapi.jar" https://repo.maven.apache.org/maven2/org/openapitools/openapi-generator-cli/7.14.0/openapi-generator-cli-7.14.0.jar
+          artifact=org/openapitools/openapi-generator-cli/7.14.0/openapi-generator-cli-7.14.0.jar
+          curl --fail --location --retry 2 -o "$RUNNER_TEMP/openapi.jar" "https://repo.maven.apache.org/maven2/$artifact" ||
+            curl --fail --location --retry 3 -o "$RUNNER_TEMP/openapi.jar" "https://maven-central.storage-download.googleapis.com/maven2/$artifact"
           java -jar "$RUNNER_TEMP/openapi.jar" validate -i packages/api-contracts/openapi.json
           export OPENAPI_GENERATOR_JAR="$RUNNER_TEMP/openapi.jar"
           bash scripts/ci/generate-admin-client.sh
@@ -78,7 +82,7 @@ jobs:
   web:
     name: Web checks and build
     needs: prepare
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
@@ -115,6 +119,15 @@ jobs:
             sleep 2
           done
           node scripts/ci/signup-browser.cjs
+          node scripts/ci/web-design-matrix.cjs
+          pnpm --filter fenlow-admin dev > "$RUNNER_TEMP/fenlow-admin.log" 2>&1 &
+          admin=$!
+          trap 'kill "$server" "$admin" || true' EXIT
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:1420 > /dev/null; then break; fi
+            sleep 2
+          done
+          node scripts/ci/admin-design-browser.cjs || { cat "$RUNNER_TEMP/fenlow-admin.log"; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -148,7 +161,7 @@ jobs:
       - name: Check Go imports
         run: |
           go install golang.org/x/tools/cmd/goimports@latest
-          files="$(find . -name '*.go' ! -path '*/dbgen/*' ! -path '*/admindbgen/*' ! -path '*/librarydbgen/*' ! -path '*/messagingdbgen/*' ! -path '*/storagedbgen/*' ! -path '*/sharingdbgen/*' ! -path '*/billingdbgen/*' -print0 | xargs "$(go env GOPATH)/bin/goimports" -l -local fenlow/backend)"
+          files="$(find . -name '*.go' ! -path '*/dbgen/*' ! -path '*/admindbgen/*' ! -path '*/librarydbgen/*' ! -path '*/messagingdbgen/*' ! -path '*/storagedbgen/*' ! -path '*/sharingdbgen/*' ! -path '*/billingdbgen/*' -print0 | xargs -0 "$(go env GOPATH)/bin/goimports" -l -local fenlow/backend)"
           if [ -n "$files" ]; then printf '%s\n' "$files"; exit 1; fi
       - uses: golangci/golangci-lint-action@v9
         with:
@@ -202,6 +215,10 @@ jobs:
           go-version-file: backend/go.mod
           cache-dependency-path: backend/go.sum
       - run: go test -race ./...
+      - name: Exercise realtime fanout across gateways
+        env:
+          FENLOW_WS_LOAD_CONNECTIONS: '16'
+        run: go test -race ./tests -run '^TestRealtimeLoad$' -count=1 -timeout=3m -v
       - name: Verify repeatable migrations
         run: |
           go run ./cmd/migrate
@@ -272,6 +289,13 @@ jobs:
         if: ${{ !cancelled() && steps.mobile-dependencies.outcome == 'success' }}
         working-directory: apps/mobile
         run: flutter test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-auth-visuals
+          path: apps/mobile/visual-artifacts
+          if-no-files-found: ignore
+          retention-days: 3
       - name: Build Android APK
         id: android-build
         if: ${{ !cancelled() && steps.mobile-dependencies.outcome == 'success' }}

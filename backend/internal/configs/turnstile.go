@@ -7,7 +7,7 @@ import (
 )
 
 type Turnstile struct {
-	Secret string
+	Secret   string
 	Hostname string
 }
 

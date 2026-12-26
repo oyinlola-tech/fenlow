@@ -3,14 +3,16 @@ package commands
 import (
 	"context"
 	"errors"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+
 	"fenlow/backend/internal/databases/admindbgen"
 	"fenlow/backend/internal/databases/dbgen"
+	"fenlow/backend/internal/enums"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/lib"
- "fenlow/backend/internal/enums"
 	"fenlow/backend/internal/services/administration"
-	"github.com/jackc/pgx/v5"
-	"time"
 )
 
 func BeginEnrollment(ctx context.Context, service *administration.Service, token, password string) (string, error) {
@@ -45,7 +47,7 @@ func CompleteEnrollment(ctx context.Context, service *administration.Service, to
 		}
 		counter, valid := lib.VerifyMFA(secret, code, -1, time.Now())
 		if !valid {
-			return appErrors.Unauthenticated
+			return appErrors.ErrUnauthenticated
 		}
 		if err := q.CreateStaffAccount(ctx, admindbgen.CreateStaffAccountParams{
 			UserID: user.ID, Role: invite.Role, SecretCiphertext: invite.SecretCiphertext, LastCounter: counter,
@@ -69,28 +71,28 @@ func CompleteEnrollment(ctx context.Context, service *administration.Service, to
 func enrollmentIdentity(ctx context.Context, service *administration.Service, q *admindbgen.Queries,
 	users *dbgen.Queries, token, password string) (admindbgen.StaffInvite, dbgen.User, error) {
 	if token == "" || len(password) > 128 {
-		return admindbgen.StaffInvite{}, dbgen.User{}, appErrors.Unauthenticated
+		return admindbgen.StaffInvite{}, dbgen.User{}, appErrors.ErrUnauthenticated
 	}
 	invite, err := q.GetStaffInviteForUpdate(ctx, lib.TokenHash(token))
 	if errors.Is(err, pgx.ErrNoRows) {
-		return invite, dbgen.User{}, appErrors.Unauthenticated
+		return invite, dbgen.User{}, appErrors.ErrUnauthenticated
 	}
 	if err != nil {
 		return invite, dbgen.User{}, err
 	}
 	inviter, err := q.GetStaffByIDForUpdate(ctx, invite.InvitedBy)
 	if err != nil || inviter.Role != string(enums.SuperAdmin) {
-		return invite, dbgen.User{}, appErrors.Forbidden
+		return invite, dbgen.User{}, appErrors.ErrForbidden
 	}
 	user, err := users.GetUserByEmail(ctx, invite.Email)
 	if err != nil {
 		return invite, user, err
 	}
 	if !user.VerifiedAt.Valid || !lib.CheckPassword(password, user.PasswordHash) {
-		return invite, user, appErrors.Unauthenticated
+		return invite, user, appErrors.ErrUnauthenticated
 	}
 	if _, err := q.GetAnyStaffAccount(ctx, user.ID); err == nil {
-		return invite, user, appErrors.Conflict
+		return invite, user, appErrors.ErrConflict
 	} else if !errors.Is(err, pgx.ErrNoRows) {
 		return invite, user, err
 	}

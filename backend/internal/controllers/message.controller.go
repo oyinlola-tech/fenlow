@@ -1,20 +1,22 @@
 package controllers
 
 import (
+	"net/http"
+
+	"github.com/go-chi/chi/v5"
+	"github.com/google/uuid"
+
 	"fenlow/backend/internal/dtos"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/middleware"
 	"fenlow/backend/internal/services/messaging/commands"
 	"fenlow/backend/internal/services/messaging/queries"
-	"github.com/go-chi/chi/v5"
-	"github.com/google/uuid"
-	"net/http"
 )
 
 func (c *WorkspaceController) ListMessages(w http.ResponseWriter, r *http.Request) {
 	id, err := uuid.Parse(chi.URLParam(r, "id"))
 	if err != nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return
 	}
 	rows, err := queries.ListMessages(r.Context(), c.Store, id, middleware.UserID(r.Context()))
@@ -36,7 +38,7 @@ func (c *WorkspaceController) ListMessages(w http.ResponseWriter, r *http.Reques
 func (c *WorkspaceController) SendMessage(w http.ResponseWriter, r *http.Request) {
 	id, err := uuid.Parse(chi.URLParam(r, "id"))
 	if err != nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return
 	}
 	var input dtos.MessageRequest
@@ -50,4 +52,3 @@ func (c *WorkspaceController) SendMessage(w http.ResponseWriter, r *http.Request
 	}
 	respond(w, http.StatusCreated, dtos.MessageFrom(row))
 }
-

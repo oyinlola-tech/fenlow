@@ -3,21 +3,23 @@ package queries
 import (
 	"context"
 	"errors"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
 	"fenlow/backend/internal/constants"
 	"fenlow/backend/internal/databases/dbgen"
 	"fenlow/backend/internal/databases/storagedbgen"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/repositories"
-	"fenlow/backend/internal/services/workspaces"
 	"fenlow/backend/internal/services/billing"
-	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
+	"fenlow/backend/internal/services/workspaces"
 )
 
 type Usage struct {
-	LimitBytes int64 `json:"limitBytes"`
+	LimitBytes    int64 `json:"limitBytes"`
 	ReservedBytes int64 `json:"reservedBytes"`
-	UsedBytes int64 `json:"usedBytes"`
+	UsedBytes     int64 `json:"usedBytes"`
 }
 
 func ReadUsage(ctx context.Context, q *storagedbgen.Queries, workspaceID uuid.UUID) (Usage, error) {
@@ -37,7 +39,7 @@ func WorkspaceUsage(ctx context.Context, store *repositories.Store, workspaceID,
 	err := store.Transaction(ctx, func(q *dbgen.Queries, tx pgx.Tx) error {
 		workspace, err := q.LockWorkspace(ctx, workspaceID)
 		if errors.Is(err, pgx.ErrNoRows) {
-			return appErrors.Forbidden
+			return appErrors.ErrForbidden
 		} else if err != nil {
 			return err
 		}
@@ -45,10 +47,14 @@ func WorkspaceUsage(ctx context.Context, store *repositories.Store, workspaceID,
 			return err
 		}
 		usage, err = ReadUsage(ctx, storagedbgen.New(tx), workspaceID)
-		if err != nil { return err }
+		if err != nil {
+			return err
+		}
 		limit, err := billing.Capacity(ctx, tx, workspaceID, workspace.TrialEndsAt, usage.UsedBytes, usage.ReservedBytes, 0)
 		usage.LimitBytes = limit
-		if errors.Is(err, appErrors.LimitReached) { return nil }
+		if errors.Is(err, appErrors.ErrLimitReached) {
+			return nil
+		}
 		return err
 	})
 	return usage, err

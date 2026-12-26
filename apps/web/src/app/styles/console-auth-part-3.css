@@ -1,0 +1,35 @@
+@media (max-height: 800px) {
+  .auth-page .console-auth-card {
+    padding: 12px clamp(20px, 3vw, 40px);
+  }
+
+  .auth-page .console-auth-card h1 {
+    font-size: clamp(30px, 6vh, 48px);
+  }
+
+  .auth-page .console-form {
+    gap: 9px;
+  }
+
+  .auth-page .console-form input {
+    min-height: 38px;
+    padding-block: 7px;
+  }
+
+  .auth-page .console-form label {
+    gap: 4px;
+  }
+
+  .auth-page .auth-art {
+    width: min(100%, 340px, 32vh);
+  }
+
+  .auth-page .auth-switch {
+    margin-top: 4px;
+    padding-top: 4px;
+  }
+
+  .auth-page .auth-recovery-links {
+    margin-top: 5px;
+  }
+}

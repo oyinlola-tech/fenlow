@@ -10,8 +10,8 @@ import (
 )
 
 type mediaMetadata struct {
-	Width int32
-	Height int32
+	Width      int32
+	Height     int32
 	DurationMS *int64
 }
 
@@ -27,7 +27,7 @@ func inspectMedia(ctx context.Context, source, contentType string) (mediaMetadat
 		}
 		return mediaMetadata{Width: width, Height: height}, nil
 	}
-	if contentType != "video/mp4" {
+	if contentType != "video/mp4" && contentType != "video/quicktime" {
 		return mediaMetadata{}, fmt.Errorf("unsupported media type")
 	}
 	output, err := exec.CommandContext(ctx, "ffprobe", "-v", "error", "-protocol_whitelist", "file,pipe",
@@ -38,8 +38,8 @@ func inspectMedia(ctx context.Context, source, contentType string) (mediaMetadat
 	}
 	var result struct {
 		Streams []struct {
-			Width int32 `json:"width"`
-			Height int32 `json:"height"`
+			Width    int32  `json:"width"`
+			Height   int32  `json:"height"`
 			Duration string `json:"duration"`
 		} `json:"streams"`
 	}

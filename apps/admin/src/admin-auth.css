@@ -1,0 +1,97 @@
+.staff-auth-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-height: calc(100dvh - 68px);
+}
+
+.staff-auth-brand {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 36px;
+  padding: clamp(28px, 5vw, 80px);
+  border-right: 1px solid var(--stroke-primary);
+  background: var(--surface-primary);
+}
+
+.staff-auth-brand h2 {
+  font: 400 clamp(36px, 4vw, 60px) / 1.1 var(--font-serif);
+  letter-spacing: -0.03em;
+}
+
+.staff-auth-brand p {
+  max-width: 420px;
+  color: var(--content-secondary);
+}
+
+.staff-auth-art {
+  position: relative;
+  width: min(100%, 420px);
+  aspect-ratio: 1.15;
+  align-self: center;
+}
+
+.staff-auth-sheet {
+  position: absolute;
+  border: 1px solid var(--stroke-primary);
+  border-radius: 18px;
+  background: var(--surface-secondary);
+  box-shadow: 0 16px 40px var(--stroke-primary);
+}
+
+.staff-auth-sheet-back {
+  inset: 12% 15% 13%;
+  transform: rotate(-10deg);
+  background: var(--surface-secondary) url("./assets/studio-portrait-nav.webp")
+    center / cover;
+}
+
+.staff-auth-sheet-front {
+  inset: 10% 12% 12% 18%;
+  padding: 12px;
+  transform: rotate(5deg);
+}
+
+.staff-auth-art-image {
+  height: 76%;
+  border-radius: 10px;
+  background: var(--stage-glow) url("./assets/coastal-film-nav.webp") center /
+    cover;
+}
+
+.staff-auth-art-lines {
+  display: grid;
+  gap: 8px;
+  padding: 16px 4px;
+}
+
+.staff-auth-art-lines i {
+  width: 55%;
+  height: 7px;
+  border-radius: 8px;
+  background: var(--stroke-hover);
+}
+
+.staff-auth-art-lines i + i {
+  width: 34%;
+}
+
+.staff-auth-layout .auth-panel {
+  align-self: center;
+  justify-self: center;
+  width: min(calc(100% - 40px), 480px);
+  margin: 24px auto;
+  padding: clamp(24px, 4vw, 44px);
+  border: 0;
+  background: transparent;
+}
+
+@media (max-width: 800px) {
+  .staff-auth-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .staff-auth-brand {
+    display: none;
+  }
+}

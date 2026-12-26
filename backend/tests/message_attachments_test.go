@@ -29,8 +29,17 @@ func TestMessageAttachmentsStayWithinWorkspace(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	other, err := createTrialWorkspace(ctx, store, user.ID, "Other Studio")
+	otherUser, err := store.Queries.CreateUser(ctx, dbgen.CreateUserParams{
+		Email: "other-attachments@example.test", PasswordHash: "unused", DisplayName: "Other",
+	})
 	if err != nil {
+		t.Fatal(err)
+	}
+	other, err := createTrialWorkspace(ctx, store, otherUser.ID, "Other Studio")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := store.Queries.AddMember(ctx, dbgen.AddMemberParams{WorkspaceID: other.ID, UserID: user.ID, Role: "editor"}); err != nil {
 		t.Fatal(err)
 	}
 	file := uuid.New()
@@ -46,7 +55,7 @@ func TestMessageAttachmentsStayWithinWorkspace(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := commands.SendMessageWithAttachments(ctx, store, other.ID, other.ID, user.ID, uuid.New(), "", nil, []uuid.UUID{file}); !errors.Is(err, appErrors.Invalid) {
+	if _, err := commands.SendMessageWithAttachments(ctx, store, other.ID, other.ID, user.ID, uuid.New(), "", nil, []uuid.UUID{file}); !errors.Is(err, appErrors.ErrInvalid) {
 		t.Fatalf("cross-workspace attachment: %v", err)
 	}
 	client := uuid.New()

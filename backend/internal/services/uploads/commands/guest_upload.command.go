@@ -4,6 +4,12 @@ import (
 	"context"
 	"encoding/hex"
 	"errors"
+	"strings"
+	"time"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
 	"fenlow/backend/internal/constants"
 	"fenlow/backend/internal/databases/dbgen"
 	"fenlow/backend/internal/databases/sharingdbgen"
@@ -11,35 +17,31 @@ import (
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/lib"
 	"fenlow/backend/internal/repositories"
+	"fenlow/backend/internal/services/billing"
 	storageQueries "fenlow/backend/internal/services/storage/queries"
 	"fenlow/backend/internal/services/workspaces"
-	"fenlow/backend/internal/services/billing"
 	"fenlow/backend/internal/storage/routing"
-	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
-	"strings"
-	"time"
 )
 
 func activeRequest(ctx context.Context, q *sharingdbgen.Queries, token string) (sharingdbgen.UploadRequest, error) {
 	var empty sharingdbgen.UploadRequest
 	if len(token) != 43 {
-		return empty, appErrors.NotFound
+		return empty, appErrors.ErrNotFound
 	}
 	request, err := q.GetActiveUploadRequest(ctx, lib.TokenHash(token))
 	if errors.Is(err, pgx.ErrNoRows) {
-		return empty, appErrors.NotFound
+		return empty, appErrors.ErrNotFound
 	}
 	return request, err
 }
 
 func StartGuestUpload(ctx context.Context, store *repositories.Store, router *routing.Router, token string, input UploadInput) (UploadPlan, error) {
 	if router == nil {
-		return UploadPlan{}, appErrors.Unavailable
+		return UploadPlan{}, appErrors.ErrUnavailable
 	}
 	digest, err := hex.DecodeString(input.Checksum)
 	if !validUpload(input) || err != nil || len(digest) != 32 || input.Checksum != strings.ToLower(input.Checksum) {
-		return UploadPlan{}, appErrors.Invalid
+		return UploadPlan{}, appErrors.ErrInvalid
 	}
 	request, err := activeRequest(ctx, sharingdbgen.New(store.Pool), token)
 	if err != nil {
@@ -70,7 +72,7 @@ func StartGuestUpload(ctx context.Context, store *repositories.Store, router *ro
 			return err
 		}
 		if count >= int64(current.MaxFiles) || bytes > current.MaxBytes || input.SizeBytes > current.MaxBytes-bytes {
-			return appErrors.LimitReached
+			return appErrors.ErrLimitReached
 		}
 		storage := storagedbgen.New(tx)
 		usage, err := storageQueries.ReadUsage(ctx, storage, current.WorkspaceID)
@@ -87,7 +89,7 @@ func StartGuestUpload(ctx context.Context, store *repositories.Store, router *ro
 		}
 		reservation, err = storage.CreateStorageReservation(ctx, storagedbgen.CreateStorageReservationParams{
 			ID: id, WorkspaceID: current.WorkspaceID, ActorID: current.CreatedBy, Provider: string(provider),
-			Bucket: client.Bucket(), ObjectKey: current.WorkspaceID.String()+"/staging/"+id.String(),
+			Bucket: client.Bucket(), ObjectKey: current.WorkspaceID.String() + "/staging/" + id.String(),
 			SizeBytes: input.SizeBytes, Checksum: input.Checksum, ExpiresAt: expires,
 		})
 		if err != nil {

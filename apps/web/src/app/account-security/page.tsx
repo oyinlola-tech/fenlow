@@ -3,5 +3,13 @@ import { NotificationSettings } from "../../components/workspace/notification-se
 import { AccountSecurity } from "../../components/workspace/account-security";
 
 export default function AccountSecurityPage() {
-  return <><AuthHeader /><AccountSecurity /><div className="account-security"><NotificationSettings /></div></>;
+  return (
+    <>
+      <AuthHeader />
+      <AccountSecurity />
+      <div className="account-security">
+        <NotificationSettings />
+      </div>
+    </>
+  );
 }
