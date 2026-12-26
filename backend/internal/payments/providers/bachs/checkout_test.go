@@ -28,9 +28,9 @@ func TestCreateCheckoutResponseReference(t *testing.T) {
 				}
 				var input struct {
 					Reference string `json:"reference"`
-					Pricing struct {
+					Pricing   struct {
 						Currency string `json:"currency"`
-						Amount string `json:"amount"`
+						Amount   string `json:"amount"`
 					} `json:"pricing"`
 				}
 				if json.NewDecoder(r.Body).Decode(&input) != nil ||
