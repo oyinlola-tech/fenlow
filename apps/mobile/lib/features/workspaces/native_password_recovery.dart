@@ -11,10 +11,12 @@ class NativePasswordRecovery extends ConsumerStatefulWidget {
   const NativePasswordRecovery({super.key});
 
   @override
-  ConsumerState<NativePasswordRecovery> createState() => _NativePasswordRecoveryState();
+  ConsumerState<NativePasswordRecovery> createState() =>
+      _NativePasswordRecoveryState();
 }
 
-class _NativePasswordRecoveryState extends ConsumerState<NativePasswordRecovery> {
+class _NativePasswordRecoveryState
+    extends ConsumerState<NativePasswordRecovery> {
   final form = GlobalKey<FormState>();
   final email = TextEditingController();
   bool busy = false;
@@ -35,13 +37,17 @@ class _NativePasswordRecoveryState extends ConsumerState<NativePasswordRecovery>
     try {
       await ref.read(sessionProvider).requestAccountRecovery(email.text.trim());
       if (mounted) {
-        setState(() => message = 'If an account exists, a reset link was requested. Check your inbox and spam or junk folder.');
+        setState(
+          () => message = 'If an account exists, a reset link was requested. Check your inbox and spam or junk folder.',
+        );
       }
     } on DioException catch (error) {
       if (mounted) {
-        setState(() => message = error.response?.statusCode == 429
-            ? 'Too many requests. Please try again later.'
-            : 'Could not request a reset link. Check your connection and device verification.');
+        setState(
+          () => message = error.response?.statusCode == 429
+              ? 'Too many requests. Please try again later.'
+              : 'Could not request a reset link. Check your connection and device verification.',
+        );
       }
     } finally {
       if (mounted) setState(() => busy = false);
@@ -62,14 +68,21 @@ class _NativePasswordRecoveryState extends ConsumerState<NativePasswordRecovery>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text('Reset your password', style: Theme.of(context).textTheme.headlineMedium),
+                  Text(
+                    'Reset your password',
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: email,
                     keyboardType: TextInputType.emailAddress,
                     autofillHints: const [AutofillHints.email],
-                    decoration: const InputDecoration(labelText: 'Email address'),
-                    validator: (value) => !(value ?? '').contains('@') ? 'Enter an email address' : null,
+                    decoration: const InputDecoration(
+                      labelText: 'Email address',
+                    ),
+                    validator: (value) => !(value ?? '').contains('@')
+                        ? 'Enter an email address'
+                        : null,
                   ),
                   const SizedBox(height: 16),
                   if (message != null) ...[

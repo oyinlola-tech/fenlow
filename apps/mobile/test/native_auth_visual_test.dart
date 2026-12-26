@@ -11,7 +11,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('native account screens follow shared themes and sizes', (tester) async {
+  testWidgets('native account screens follow shared themes and sizes', (
+    tester,
+  ) async {
     await tester.runAsync(() async {
       for (final font in [
         ('Inter Tight', 'InterTight.ttf'),
@@ -57,14 +59,24 @@ void main() {
             ),
           );
           await tester.pumpAndSettle();
-          expect(Theme.of(tester.element(find.byType(screen.runtimeType))).brightness, brightness);
+          expect(
+            Theme.of(tester.element(find.byType(screen.runtimeType)))
+                .brightness,
+            brightness,
+          );
           expect(tester.takeException(), isNull);
           await tester.runAsync(() async {
-            final boundary = boundaryKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+            final boundary =
+                boundaryKey.currentContext!.findRenderObject()!
+                    as RenderRepaintBoundary;
             final image = await boundary.toImage();
-            final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+            final bytes = await image.toByteData(
+              format: ui.ImageByteFormat.png,
+            );
             image.dispose();
-            final file = File('visual-artifacts/$screenName-$themeName-${width.toInt()}.png');
+            final file = File(
+              'visual-artifacts/$screenName-$themeName-${width.toInt()}.png',
+            );
             await file.create(recursive: true);
             await file.writeAsBytes(bytes!.buffer.asUint8List());
           });
