@@ -146,7 +146,12 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
 
     try {
       if (file == null) {
-        if (!await service.upload(widget.workspaceId, update, selection, () => pauseRequested))
+        if (!await service.upload(
+          widget.workspaceId,
+          update,
+          selection,
+          () => pauseRequested,
+        ))
           return;
       } else {
         final download = await service.download(widget.workspaceId, file);
@@ -165,7 +170,9 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
       }
     } on UploadPaused {
       if (mounted) {
-        setState(() => message = 'Upload paused. Select the same file to resume.');
+        setState(
+          () => message = 'Upload paused. Select the same file to resume.',
+        );
       }
     } on Exception {
       if (mounted) {
@@ -206,8 +213,12 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
         if (activeDownload != null) DownloadControls(transfer: activeDownload!),
         if (uploading)
           TextButton(
-            onPressed: pauseRequested ? null : () => setState(() => pauseRequested = true),
-            child: Text(pauseRequested ? 'Pausing after current part' : 'Pause upload'),
+            onPressed: pauseRequested
+                ? null
+                : () => setState(() => pauseRequested = true),
+            child: Text(
+              pauseRequested ? 'Pausing after current part' : 'Pause upload',
+            ),
           ),
         if (message != null) Text(message!),
         if (widget.canUpload)
