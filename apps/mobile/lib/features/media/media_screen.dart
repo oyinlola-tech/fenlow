@@ -47,7 +47,10 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
 
   Future<void> recoverSelection() async {
     try {
-      final selection = await MediaSelectionActions().recover(context, widget.workspaceId);
+      final selection = await MediaSelectionActions().recover(
+        context,
+        widget.workspaceId,
+      );
       if (mounted && selection != null) await transfer(null, selection);
     } on Exception {
       if (mounted) {
