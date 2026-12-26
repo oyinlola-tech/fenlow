@@ -4,21 +4,24 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('registration validates fields and reveals passwords on request', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      const ProviderScope(child: MaterialApp(home: NativeRegistrationScreen())),
-    );
-    await tester.ensureVisible(find.text('Create account').last);
-    await tester.tap(find.text('Create account').last);
-    await tester.pump();
-    expect(find.text('Enter your name'), findsOneWidget);
-    expect(find.text('Enter an email address'), findsOneWidget);
-    expect(find.text('Use at least 12 characters'), findsWidgets);
-    await tester.ensureVisible(find.byTooltip('Show password'));
-    await tester.tap(find.byTooltip('Show password'));
-    await tester.pump();
-    expect(find.byTooltip('Hide password'), findsOneWidget);
-  });
+  testWidgets(
+    'registration validates fields and reveals passwords on request',
+    (tester) async {
+      await tester.pumpWidget(
+        const ProviderScope(
+          child: MaterialApp(home: NativeRegistrationScreen()),
+        ),
+      );
+      await tester.ensureVisible(find.text('Create account').last);
+      await tester.tap(find.text('Create account').last);
+      await tester.pump();
+      expect(find.text('Enter your name'), findsOneWidget);
+      expect(find.text('Enter an email address'), findsOneWidget);
+      expect(find.text('Use at least 12 characters'), findsWidgets);
+      await tester.ensureVisible(find.byTooltip('Show password'));
+      await tester.tap(find.byTooltip('Show password'));
+      await tester.pump();
+      expect(find.byTooltip('Hide password'), findsOneWidget);
+    },
+  );
 }

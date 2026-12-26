@@ -3,7 +3,11 @@ import 'package:fenlow_api_client/fenlow_api_client.dart';
 import 'fenlow_session.dart';
 
 extension NativeRegistration on FenlowSession {
-  Future<void> registerAccount(String name, String email, String password) async {
+  Future<void> registerAccount(
+    String name,
+    String email,
+    String password,
+  ) async {
     await client.getDefaultApi().register(
       registerRequest: RegisterRequest(
         (request) => request
@@ -26,7 +30,9 @@ extension NativeRegistration on FenlowSession {
 
   Future<void> resendAccountVerification(String email) async {
     await client.getDefaultApi().resendVerification(
-      passwordResetRequest: PasswordResetRequest((request) => request..email = email),
+      passwordResetRequest: PasswordResetRequest(
+        (request) => request..email = email,
+      ),
     );
   }
 }
