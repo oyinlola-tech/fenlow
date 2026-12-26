@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/fenlow_session.dart';
 import '../../core/native_registration.dart';
+import '../../shared/fenlow_brand.dart';
 
 class NativePasswordRecovery extends ConsumerStatefulWidget {
   const NativePasswordRecovery({super.key});
@@ -49,7 +50,7 @@ class _NativePasswordRecoveryState extends ConsumerState<NativePasswordRecovery>
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Forgot password')),
+    appBar: AppBar(title: const FenlowBrand()),
     body: SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
