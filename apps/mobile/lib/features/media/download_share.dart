@@ -24,7 +24,9 @@ class DownloadShare extends StatelessWidget {
           } on Exception {
             if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Could not share the downloaded file.')),
+                const SnackBar(
+                  content: Text('Could not share the downloaded file.'),
+                ),
               );
             }
           }
