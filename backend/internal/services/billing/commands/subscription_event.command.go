@@ -24,19 +24,19 @@ func ApplySubscriptionEvent(ctx context.Context, service *billing.Service, event
 		return appErrors.ErrInvalid
 	}
 	return service.Store.Transaction(ctx, func(q *dbgen.Queries, tx pgx.Tx) error {
-		var workspace uuid.UUID
-		if err := tx.QueryRow(ctx, "SELECT workspace_id FROM fixed_subscriptions WHERE id=$1", id).Scan(&workspace); err != nil {
+		var workspace, actor uuid.UUID
+		if err := tx.QueryRow(ctx, "SELECT workspace_id,actor_id FROM fixed_subscriptions WHERE id=$1", id).Scan(&workspace, &actor); err != nil {
 			return err
 		}
 		if _, err := q.LockWorkspace(ctx, workspace); err != nil {
 			return err
 		}
-		var product, subscription string
+		var product, subscription, previousStatus string
 		var last *time.Time
 		var amount, capacity, rate int64
-		if err := tx.QueryRow(ctx, `SELECT product_id,COALESCE(provider_subscription_id,''),last_event_at,
+		if err := tx.QueryRow(ctx, `SELECT product_id,COALESCE(provider_subscription_id,''),status,last_event_at,
 			amount_minor,max_bytes,rate_minor_per_gb FROM fixed_subscriptions WHERE id=$1 FOR UPDATE`, id).
-			Scan(&product, &subscription, &last, &amount, &capacity, &rate); err != nil {
+			Scan(&product, &subscription, &previousStatus, &last, &amount, &capacity, &rate); err != nil {
 			return err
 		}
 		if product != event.ProductID || event.Currency != "USD" || event.AmountMinor != amount || (subscription != "" && subscription != event.SubscriptionID) {
@@ -67,6 +67,14 @@ func ApplySubscriptionEvent(ctx context.Context, service *billing.Service, event
 		}
 		_, err := tx.Exec(ctx, `UPDATE fixed_subscriptions SET status=$2,provider_subscription_id=$3,
 			provider_customer_id=$4,last_event_at=$5 WHERE id=$1`, id, event.Status, event.SubscriptionID, event.CustomerID, event.UpdatedAt)
-		return err
+		if err != nil {
+			return err
+		}
+		if previousStatus != event.Status {
+			return q.AddAuditLog(ctx, dbgen.AddAuditLogParams{
+				WorkspaceID: workspace, ActorID: actor, Action: "billing.subscription_" + event.Status,
+			})
+		}
+		return nil
 	})
 }
