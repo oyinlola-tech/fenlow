@@ -49,11 +49,12 @@ func (c *BillingController) Checkout(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var result payments.Checkout
-	if input.Purpose == "subscription" {
+	switch input.Purpose {
+	case "subscription":
 		result, err = commands.StartSubscription(r.Context(), c.Service, id, middleware.UserID(r.Context()), input.Country, middleware.SessionToken(r))
-	} else if input.Purpose == "subscription_portal" {
+	case "subscription_portal":
 		result, err = commands.SubscriptionPortal(r.Context(), c.Service, id, middleware.UserID(r.Context()), middleware.SessionToken(r))
-	} else {
+	default:
 		result, err = commands.CreateCheckout(r.Context(), c.Service, id, middleware.UserID(r.Context()), input.Purpose, input.Country, middleware.SessionToken(r))
 	}
 	if errors.Is(err, appErrors.ErrPasskeyRequired) {
