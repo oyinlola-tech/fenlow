@@ -9,6 +9,7 @@ import 'download_controls.dart';
 import 'gallery_picker.dart';
 import 'media_transfer.dart';
 import 'media_selection.dart';
+import 'media_selection_actions.dart';
 import 'download_share.dart';
 
 class MediaScreen extends ConsumerStatefulWidget {
@@ -46,26 +47,8 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
 
   Future<void> recoverSelection() async {
     try {
-      final selection = await GalleryPicker().recover(widget.workspaceId);
-      if (!mounted || selection == null) return;
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Resume selected media?'),
-          content: Text(selection.name),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Dismiss'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Upload'),
-            ),
-          ],
-        ),
-      );
-      if (mounted && confirmed == true) await transfer(null, selection);
+      final selection = await MediaSelectionActions().recover(context, widget.workspaceId);
+      if (mounted && selection != null) await transfer(null, selection);
     } on Exception {
       if (mounted) {
         setState(() => message = 'Could not recover the selected media.');
@@ -74,28 +57,7 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
   }
 
   Future<void> chooseUpload() async {
-    final source = await showModalBottomSheet<String>(
-      context: context,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              title: const Text('Photo library'),
-              onTap: () => Navigator.pop(context, 'photo'),
-            ),
-            ListTile(
-              title: const Text('Video library'),
-              onTap: () => Navigator.pop(context, 'video'),
-            ),
-            ListTile(
-              title: const Text('Files'),
-              onTap: () => Navigator.pop(context, 'files'),
-            ),
-          ],
-        ),
-      ),
-    );
+    final source = await MediaSelectionActions().chooseSource(context);
     if (!mounted || source == null) return;
     try {
       if (source == 'files') {
