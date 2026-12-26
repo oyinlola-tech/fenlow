@@ -59,3 +59,9 @@ The web design matrix also captures public routes, linked product and solution p
 | Authentication artwork | `apps/web/src/components/workspace/auth-brand.tsx` | Admin uses the same media artwork |
 
 Keep the landing header, hero, editorial sections and footer composition intact. For new workspace screens, inspect the existing workspace controls and use the corresponding semantic tokens for focus, disabled, success and error states. Native controls should preserve platform accessibility and navigation conventions.
+
+## Transactional email
+
+The shared email template uses the web palette with email-safe tables and inline styles. Its compact wordmark header draws on the navigation gallery, the centered editorial heading on the hero gallery, and the large wordmark and link row on the footer gallery. The templates remain readable without web fonts, scripts or remote images. Mail clients may override colors in dark mode and vary in support for rounded corners.
+
+The verification screen confirms that the request was queued and points people to their spam or junk folder. SMTP acceptance and inbox placement are separate events. Password recovery retains a generic response to protect account privacy.

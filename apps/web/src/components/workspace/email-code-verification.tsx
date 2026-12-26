@@ -12,9 +12,12 @@ export function EmailCodeVerification() {
   const [challenge, setChallenge] = useState("");
   const [resetChallenge, setResetChallenge] = useState(0);
   const [email, setEmail] = useState("");
+  const [requested, setRequested] = useState(false);
   useEffect(() => {
     try {
-      setEmail(sessionStorage.getItem("fenlow-verification-email") ?? "");
+      const address = sessionStorage.getItem("fenlow-verification-email") ?? "";
+      setEmail(address);
+      setRequested(Boolean(address));
       sessionStorage.removeItem("fenlow-verification-email");
     } catch {}
   }, []);
@@ -51,7 +54,7 @@ export function EmailCodeVerification() {
         }
       }}
     >
-      {email && (
+      {requested && (
         <p role="status">
           Check your email for the verification code. If you cannot find it, check your spam or junk
           folder.
