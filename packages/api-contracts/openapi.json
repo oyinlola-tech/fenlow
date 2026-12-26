@@ -3806,7 +3806,7 @@
         "operationId": "verifyEmailCode",
         "summary": "auth verify-code",
         "responses": {
-          "200": {
+          "204": {
             "description": "Successful response"
           },
           "400": {

@@ -126,6 +126,10 @@ class _WorkspaceSignInState extends ConsumerState<WorkspaceSignIn> {
               ),
               const SizedBox(height: 16),
               TextButton(
+                onPressed: busy ? null : () => context.go('/forgot-password'),
+                child: const Text('Forgot password?'),
+              ),
+              TextButton(
                 onPressed: busy ? null : () => context.go('/register'),
                 child: const Text('Create an account'),
               ),
