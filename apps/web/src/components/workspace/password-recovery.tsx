@@ -59,10 +59,10 @@ export function PasswordRecovery({
               if (!response.ok) throw new Error();
               setMessage(
                 verification
-                  ? "If verification is needed, an email has been sent."
+                  ? "If verification is needed, an email has been sent. Check your spam or junk folder too."
                   : reset
                     ? "Password updated. You can sign in now."
-                    : "If an eligible account exists, a reset link has been sent.",
+                    : "If an eligible account exists, a reset link has been sent. Check your spam or junk folder too.",
               );
               if (reset) window.history.replaceState(null, "", window.location.pathname);
             } catch {
