@@ -62,13 +62,19 @@ class _NativeRegistrationScreenState
       if (resend) {
         await session.resendAccountVerification(email.text.trim());
         if (mounted) {
-          setState(() => message = 'If needed, a new code was requested. Check your inbox and spam folder.');
+          setState(
+            () => message = 'If needed, a new code was requested. Check your inbox and spam folder.',
+          );
         }
       } else if (verifying) {
         await session.verifyAccountEmail(email.text.trim(), code.text.trim());
         if (mounted) context.go('/');
       } else {
-        await session.registerAccount(name.text.trim(), email.text.trim(), password.text);
+        await session.registerAccount(
+          name.text.trim(),
+          email.text.trim(),
+          password.text,
+        );
         password.clear();
         confirmation.clear();
         if (mounted) {
@@ -80,9 +86,11 @@ class _NativeRegistrationScreenState
       }
     } on DioException catch (error) {
       if (mounted) {
-        setState(() => message = error.response?.statusCode == 429
-            ? 'Too many attempts. Please try again later.'
-            : 'Could not complete the request. Check your details and device verification.');
+        setState(
+          () => message = error.response?.statusCode == 429
+              ? 'Too many attempts. Please try again later.'
+              : 'Could not complete the request. Check your details and device verification.',
+        );
       }
     } finally {
       if (mounted) setState(() => busy = false);
@@ -103,14 +111,20 @@ class _NativeRegistrationScreenState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(verifying ? 'Verify your email' : 'Create your Fenlow account',
-                      style: Theme.of(context).textTheme.headlineMedium),
+                  Text(
+                    verifying
+                        ? 'Verify your email'
+                        : 'Create your Fenlow account',
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
                   const SizedBox(height: 16),
                   if (!verifying) ...[
                     TextFormField(
                       controller: name,
                       decoration: const InputDecoration(labelText: 'Name'),
-                      validator: (value) => (value ?? '').trim().length < 2 ? 'Enter your name' : null,
+                      validator: (value) => (value ?? '').trim().length < 2
+                          ? 'Enter your name'
+                          : null,
                     ),
                     const SizedBox(height: 16),
                     TextFormField(
@@ -118,7 +132,9 @@ class _NativeRegistrationScreenState
                       keyboardType: TextInputType.emailAddress,
                       autofillHints: const [AutofillHints.email],
                       decoration: const InputDecoration(labelText: 'Email'),
-                      validator: (value) => !(value ?? '').contains('@') ? 'Enter an email address' : null,
+                      validator: (value) => !(value ?? '').contains('@')
+                          ? 'Enter an email address'
+                          : null,
                     ),
                     const SizedBox(height: 16),
                     TextFormField(
@@ -132,17 +148,25 @@ class _NativeRegistrationScreenState
                         suffixIcon: IconButton(
                           tooltip: visible ? 'Hide password' : 'Show password',
                           onPressed: () => setState(() => visible = !visible),
-                          icon: Icon(visible ? Icons.visibility_off : Icons.visibility),
+                          icon: Icon(
+                            visible ? Icons.visibility_off : Icons.visibility,
+                          ),
                         ),
                       ),
-                      validator: (value) => (value ?? '').length < 12 ? 'Use at least 12 characters' : null,
+                      validator: (value) => (value ?? '').length < 12
+                          ? 'Use at least 12 characters'
+                          : null,
                     ),
                     const SizedBox(height: 16),
                     TextFormField(
                       controller: confirmation,
                       obscureText: !visible,
-                      decoration: const InputDecoration(labelText: 'Confirm password'),
-                      validator: (value) => value != password.text ? 'Passwords do not match' : null,
+                      decoration: const InputDecoration(
+                        labelText: 'Confirm password',
+                      ),
+                      validator: (value) => value != password.text
+                          ? 'Passwords do not match'
+                          : null,
                     ),
                   ] else
                     TextFormField(
@@ -150,8 +174,13 @@ class _NativeRegistrationScreenState
                       keyboardType: TextInputType.number,
                       autofillHints: const [AutofillHints.oneTimeCode],
                       maxLength: 6,
-                      decoration: const InputDecoration(labelText: 'Verification code'),
-                      validator: (value) => !RegExp(r'^\d{6}$').hasMatch(value ?? '') ? 'Enter the six-digit code' : null,
+                      decoration: const InputDecoration(
+                        labelText: 'Verification code',
+                      ),
+                      validator: (value) =>
+                          !RegExp(r'^\d{6}$').hasMatch(value ?? '')
+                          ? 'Enter the six-digit code'
+                          : null,
                     ),
                   const SizedBox(height: 16),
                   if (message != null) ...[
@@ -160,7 +189,13 @@ class _NativeRegistrationScreenState
                   ],
                   FilledButton(
                     onPressed: busy ? null : () => submit(),
-                    child: Text(busy ? 'Please wait…' : verifying ? 'Verify email' : 'Create account'),
+                    child: Text(
+                      busy
+                          ? 'Please wait…'
+                          : verifying
+                          ? 'Verify email'
+                          : 'Create account',
+                    ),
                   ),
                   if (verifying)
                     TextButton(
