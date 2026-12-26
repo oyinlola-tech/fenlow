@@ -16,8 +16,8 @@ Investigate discrepancies against the provider and upload audit records before t
 
 ## Provider sandbox checks
 
-Configure a protected GitHub environment named `provider-sandbox` with dedicated, non-production R2 and B2 buckets. Set the environment secrets `SANDBOX_R2_ACCOUNT_ID`, `SANDBOX_R2_BUCKET`, `SANDBOX_R2_ACCESS_KEY`, `SANDBOX_R2_SECRET_KEY`, `SANDBOX_B2_REGION`, `SANDBOX_B2_BUCKET`, `SANDBOX_B2_ACCESS_KEY` and `SANDBOX_B2_SECRET_KEY`.
+Configure a protected GitHub environment named `provider-sandbox` with dedicated, non-production R2 and B2 buckets. Set the environment secrets `SANDBOX_R2_ACCOUNT_ID`, `SANDBOX_R2_BUCKET`, `SANDBOX_R2_ACCESS_KEY`, `SANDBOX_R2_SECRET_KEY`, `SANDBOX_B2_REGION`, `SANDBOX_B2_BUCKET`, `SANDBOX_B2_ACCESS_KEY`, `SANDBOX_B2_SECRET_KEY` and `SANDBOX_WEB_ORIGIN` for the permitted web origin.
 
 Run the Storage provider sandbox workflow and enter `SANDBOX`. Each provider creates a random object under `fenlow-sandbox-check/`, checks signed upload, multipart listing and completion, signed download, object size and abort, and deletes its object. Restrict credentials to the sandbox buckets. Configure lifecycle cleanup for abandoned multipart uploads in case a runner stops before cleanup.
 
-The check does not verify browser CORS or production bucket policy. Review those separately before release.
+The check also sends PUT and GET CORS preflights for the configured origin. Review production bucket policies and browser behavior separately before release.

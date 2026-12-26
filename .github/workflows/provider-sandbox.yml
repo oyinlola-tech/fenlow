@@ -31,6 +31,7 @@ jobs:
         working-directory: backend
         env:
           FENLOW_RUN_PROVIDER_SANDBOX: '1'
+          FENLOW_SANDBOX_WEB_ORIGIN: ${{ secrets.SANDBOX_WEB_ORIGIN }}
           FENLOW_SANDBOX_PROVIDER: ${{ matrix.provider }}
           R2_ACCOUNT_ID: ${{ secrets.SANDBOX_R2_ACCOUNT_ID }}
           R2_BUCKET: ${{ secrets.SANDBOX_R2_BUCKET }}
