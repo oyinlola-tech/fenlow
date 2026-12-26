@@ -84,7 +84,7 @@ func GetBilling(ctx context.Context, service *billing.Service, workspaceID, acto
 			return priceErr
 		}
 		result.Enabled = service.Provider != nil && priceErr == nil
-		result.SubscriptionAvailable = result.Enabled && currency == "USD" && service.SubscriptionProductUSD != ""
+		result.SubscriptionAvailable = result.Enabled && currency == "USD" && service.SubscriptionProductUSD != "" && (accountErr != nil || (account.Mode == "fixed" && !account.PaidUntil.After(time.Now())))
 		err = tx.QueryRow(ctx, `SELECT status FROM fixed_subscriptions WHERE workspace_id=$1
 			ORDER BY created_at DESC LIMIT 1`, workspaceID).Scan(&result.SubscriptionStatus)
 		if err != nil && !errors.Is(err, pgx.ErrNoRows) {

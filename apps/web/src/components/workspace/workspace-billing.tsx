@@ -128,7 +128,7 @@ export function WorkspaceBilling({ workspaceId, owner }: { workspaceId: string; 
             ) : (
               data.subscriptionAvailable &&
               data.mode !== "payg" &&
-              (!data.paidUntil || new Date(data.paidUntil).getTime() <= Date.now()) && (
+               (
                 <>
                   <p>
                     Auto-renewal charges {money(data.fixedPriceMinor, data.currency)} each month
