@@ -12,8 +12,9 @@ void main() {
           child: MaterialApp(home: NativeRegistrationScreen()),
         ),
       );
-      await tester.ensureVisible(find.text('Create account').last);
-      await tester.tap(find.text('Create account').last);
+      final submit = find.widgetWithText(FilledButton, 'Create account');
+      await tester.ensureVisible(submit);
+      await tester.tap(submit);
       await tester.pump();
       expect(find.text('Enter your name'), findsOneWidget);
       expect(find.text('Enter an email address'), findsOneWidget);
