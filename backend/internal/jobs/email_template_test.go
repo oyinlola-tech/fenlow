@@ -28,3 +28,31 @@ func TestEmailPresentationEscapesAndScopesLinks(t *testing.T) {
 		t.Fatal("untrusted action link")
 	}
 }
+
+func TestEmailPresentationShowsCodeAndCategory(t *testing.T) {
+	html, err := renderEmail(EmailMessage{
+		Subject: "Verify your Fenlow email",
+		Body: "Verification code: 123456\nVerify your email: https://fenlow.example/verify-email?token=abc",
+	}, "https://fenlow.example")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, expected := range []string{"ACCOUNT SECURITY", "123456", "Verification code", "Verify email", "/account-security"} {
+		if !strings.Contains(html, expected) {
+			t.Fatalf("missing %s", expected)
+		}
+	}
+}
+
+func TestEmailPresentationOmitsUnsafeHomeAndClassifiesMessages(t *testing.T) {
+	html, err := renderEmail(EmailMessage{
+		Subject: "You have unread Fenlow messages",
+		Body: "Open https://fenlow.example/workspace",
+	}, "https://user@fenlow.example")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(html, "MESSAGES") || strings.Contains(html, "user@fenlow.example") {
+		t.Fatal("unexpected email presentation")
+	}
+}
