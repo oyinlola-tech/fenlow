@@ -78,7 +78,7 @@ func (c *BillingController) Webhook(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if provider, ok := c.Service.Provider.(payments.Subscriptions); ok {
-		subscription, err := provider.ReadSubscriptionEvent(r.Header.Get("X-Bachs-Signature-V2"), body, time.Now())
+		subscription, err := provider.ReadSubscriptionEvent(r.Context(), r.Header.Get("X-Bachs-Signature-V2"), body, time.Now())
 		if err != nil {
 			fail(w, appErrors.ErrUnauthenticated)
 			return
