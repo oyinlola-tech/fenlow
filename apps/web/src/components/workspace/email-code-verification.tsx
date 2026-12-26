@@ -51,6 +51,7 @@ export function EmailCodeVerification() {
         }
       }}
     >
+      {email && <p role="status">Check your email for the verification code. If you cannot find it, check your spam or junk folder.</p>}
       <label>
         Email address
         <input
