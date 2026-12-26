@@ -1,6 +1,7 @@
 import 'dart:io';
 
-import 'package:file_picker/file_picker.dart';
+import 'media_selection.dart';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -9,7 +10,7 @@ class GalleryPicker {
   final _storage = const FlutterSecureStorage();
   final _picker = ImagePicker();
 
-  Future<PlatformFile?> pick(String workspace, {required bool video}) async {
+  Future<MediaSelection?> pick(String workspace, {required bool video}) async {
     await _storage.write(key: _pendingWorkspace, value: workspace);
     try {
       final file = video
@@ -18,13 +19,13 @@ class GalleryPicker {
               source: ImageSource.gallery,
               requestFullMetadata: false,
             );
-      return file == null ? null : _selection(file);
+      return file == null ? null : await _selection(file);
     } finally {
       await _storage.delete(key: _pendingWorkspace);
     }
   }
 
-  Future<PlatformFile?> recover(String workspace) async {
+  Future<MediaSelection?> recover(String workspace) async {
     if (!Platform.isAndroid ||
         await _storage.read(key: _pendingWorkspace) != workspace) {
       return null;
@@ -37,11 +38,7 @@ class GalleryPicker {
     return _selection(response.files!.first);
   }
 
-  Future<PlatformFile> _selection(XFile file) async {
-    return PlatformFile(
-      name: file.name,
-      path: file.path,
-      size: await file.length(),
-    );
+  Future<MediaSelection> _selection(XFile file) async {
+    return (name: file.name, path: file.path);
   }
 }
