@@ -10,6 +10,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../../core/fenlow_session.dart';
 import '../../core/media_downloads.dart';
 import 'upload_part_file.dart';
+import 'media_selection.dart';
 
 class MediaTransfer {
   MediaTransfer(this.session);
@@ -37,19 +38,22 @@ class MediaTransfer {
   Future<bool> upload(
     String workspace,
     void Function(double) progress, [
-    PlatformFile? selection,
+    MediaSelection? selection,
   ]) async {
-    final picked =
-        selection ??
-        await FilePicker.pickFile(
-          type: FileType.custom,
-          allowedExtensions: ['jpg', 'jpeg', 'png', 'gif', 'webp', 'mp4'],
-        );
-    if (picked == null) return false;
-    final path = picked.path;
-    if (path == null) {
-      throw const FileSystemException('Selected file is unavailable');
+    var picked = selection;
+    if (picked == null) {
+      final file = await FilePicker.pickFile(
+        type: FileType.custom,
+        allowedExtensions: ['jpg', 'jpeg', 'png', 'gif', 'webp', 'mp4'],
+      );
+      if (file == null) return false;
+      final path = file.path;
+      if (path == null) {
+        throw const FileSystemException('Selected file is unavailable');
+      }
+      picked = (name: file.name, path: path);
     }
+    final path = picked.path;
     final file = File(path);
     final size = await file.length();
     final checksum = (await sha256.bind(file.openRead()).first).toString();

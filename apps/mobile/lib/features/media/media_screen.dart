@@ -1,6 +1,5 @@
 import 'package:background_downloader/background_downloader.dart';
 import 'package:dio/dio.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:fenlow_api_client/fenlow_api_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +8,7 @@ import '../../core/fenlow_session.dart';
 import 'download_controls.dart';
 import 'gallery_picker.dart';
 import 'media_transfer.dart';
+import 'media_selection.dart';
 
 class MediaScreen extends ConsumerStatefulWidget {
   const MediaScreen({
@@ -63,8 +63,9 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
       );
       if (mounted && confirmed == true) await transfer(null, selection);
     } on Exception {
-      if (mounted)
+      if (mounted) {
         setState(() => message = 'Could not recover the selected media.');
+      }
     }
   }
 
@@ -103,8 +104,9 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
         if (mounted && selection != null) await transfer(null, selection);
       }
     } on Exception {
-      if (mounted)
+      if (mounted) {
         setState(() => message = 'Could not open the media library.');
+      }
     }
   }
 
@@ -127,7 +129,7 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
     }
   }
 
-  Future<void> transfer([MediaFile? file, PlatformFile? selection]) async {
+  Future<void> transfer([MediaFile? file, MediaSelection? selection]) async {
     setState(() {
       transferring = true;
       progress = 0;

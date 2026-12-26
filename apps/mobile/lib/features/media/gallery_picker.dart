@@ -1,9 +1,9 @@
 import 'dart:io';
 
-import 'media_selection.dart';
-
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:image_picker/image_picker.dart';
+
+import 'media_selection.dart';
 
 class GalleryPicker {
   static const _pendingWorkspace = 'fenlow-gallery-workspace';
@@ -19,7 +19,7 @@ class GalleryPicker {
               source: ImageSource.gallery,
               requestFullMetadata: false,
             );
-      return file == null ? null : await _selection(file);
+      return file == null ? null : _selection(file);
     } finally {
       await _storage.delete(key: _pendingWorkspace);
     }
@@ -38,7 +38,7 @@ class GalleryPicker {
     return _selection(response.files!.first);
   }
 
-  Future<MediaSelection> _selection(XFile file) async {
+  MediaSelection _selection(XFile file) {
     return (name: file.name, path: file.path);
   }
 }
