@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/fenlow_session.dart';
 import '../../core/native_registration.dart';
+import '../../shared/fenlow_brand.dart';
 
 class NativeRegistrationScreen extends ConsumerStatefulWidget {
   const NativeRegistrationScreen({super.key});
@@ -99,7 +100,7 @@ class _NativeRegistrationScreenState
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(verifying ? 'Verify email' : 'Create account')),
+    appBar: AppBar(title: const FenlowBrand()),
     body: SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
