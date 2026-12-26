@@ -32,7 +32,7 @@ func TestEmailPresentationEscapesAndScopesLinks(t *testing.T) {
 func TestEmailPresentationShowsCodeAndCategory(t *testing.T) {
 	html, err := renderEmail(EmailMessage{
 		Subject: "Verify your Fenlow email",
-		Body: "Verification code: 123456\nVerify your email: https://fenlow.example/verify-email?token=abc",
+		Body:    "Verification code: 123456\nVerify your email: https://fenlow.example/verify-email?token=abc",
 	}, "https://fenlow.example")
 	if err != nil {
 		t.Fatal(err)
@@ -47,7 +47,7 @@ func TestEmailPresentationShowsCodeAndCategory(t *testing.T) {
 func TestEmailPresentationOmitsUnsafeHomeAndClassifiesMessages(t *testing.T) {
 	html, err := renderEmail(EmailMessage{
 		Subject: "You have unread Fenlow messages",
-		Body: "Open https://fenlow.example/workspace",
+		Body:    "Open https://fenlow.example/workspace",
 	}, "https://user@fenlow.example")
 	if err != nil {
 		t.Fatal(err)
