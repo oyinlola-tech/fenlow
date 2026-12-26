@@ -26,7 +26,8 @@ class MediaDownloads {
     );
     return FileDownloader().transfers.getOrStart(
       task,
-      matchBy: (existing) => existing.group == group && existing.metaData == identity,
+      matchBy: (existing) =>
+          existing.group == group && existing.metaData == identity,
     );
   }
 
