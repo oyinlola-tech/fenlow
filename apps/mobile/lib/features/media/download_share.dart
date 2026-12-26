@@ -1,6 +1,4 @@
-import 'package:cross_file/cross_file.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/rendering.dart' show RenderBox;
 import 'package:share_plus/share_plus.dart';
 
 class DownloadShare extends StatelessWidget {
