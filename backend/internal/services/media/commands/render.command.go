@@ -28,7 +28,7 @@ func renderMedia(ctx context.Context, dir, source, contentType string) ([]mediaO
 			return nil, fmt.Errorf("image thumbnail: %w", err)
 		}
 		return []mediaOutput{{constants.MediaThumbnail, thumbnail, "image/jpeg"}}, nil
-	case contentType == "video/mp4":
+	case contentType == "video/mp4" || contentType == "video/quicktime":
 		return renderVideo(ctx, dir, source, thumbnail)
 	default:
 		return nil, nil
