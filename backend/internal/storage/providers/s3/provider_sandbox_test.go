@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"strings"
 	"testing"
 	"time"
 
@@ -59,6 +60,33 @@ func sandboxTransfer(t *testing.T, ctx context.Context, method, target string, b
 	return data
 }
 
+func sandboxCORS(t *testing.T, ctx context.Context, target, method string) {
+	t.Helper()
+	origin := os.Getenv("FENLOW_SANDBOX_WEB_ORIGIN")
+	if origin == "" {
+		t.Fatal("sandbox web origin is required")
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodOptions, target, nil)
+	if err != nil {
+		t.Fatal("could not create sandbox preflight")
+	}
+	req.Header.Set("Origin", origin)
+	req.Header.Set("Access-Control-Request-Method", method)
+	response, err := (&http.Client{Timeout: 30 * time.Second,
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+	}).Do(req)
+	if err != nil {
+		t.Fatal("sandbox CORS preflight failed")
+	}
+	defer func() { _ = response.Body.Close() }()
+	allowed := response.Header.Get("Access-Control-Allow-Origin")
+	methods := "," + strings.ReplaceAll(response.Header.Get("Access-Control-Allow-Methods"), " ", "") + ","
+	if response.StatusCode < 200 || response.StatusCode >= 300 || (allowed != origin && allowed != "*") ||
+		(!strings.Contains(methods, ","+method+",") && !strings.Contains(methods, ",*,")) {
+		t.Fatalf("sandbox CORS preflight rejected %s", method)
+	}
+}
+
 func TestProviderSandboxMultipart(t *testing.T) {
 	if os.Getenv("FENLOW_RUN_PROVIDER_SANDBOX") != "1" {
 		t.Skip("requires an explicitly configured provider sandbox")
@@ -105,6 +133,7 @@ func TestProviderSandboxMultipart(t *testing.T) {
 	if err != nil {
 		t.Fatal("could not sign sandbox part")
 	}
+	sandboxCORS(t, ctx, signed, http.MethodPut)
 	sandboxTransfer(t, ctx, http.MethodPut, signed, body)
 	parts, err := client.ListParts(ctx, key, id)
 	if err != nil || len(parts) != 1 || parts[0].Number != 1 || parts[0].Size != int64(len(body)) {
@@ -122,6 +151,7 @@ func TestProviderSandboxMultipart(t *testing.T) {
 	if err != nil {
 		t.Fatal("could not sign sandbox download")
 	}
+	sandboxCORS(t, ctx, signed, http.MethodGet)
 	if !bytes.Equal(sandboxTransfer(t, ctx, http.MethodGet, signed, nil), body) {
 		t.Fatal("sandbox object content did not match")
 	}
