@@ -36,3 +36,11 @@ extension NativeRegistration on FenlowSession {
     );
   }
 }
+
+extension NativePasswordRecovery on FenlowSession {
+  Future<void> requestAccountRecovery(String email) async {
+    await client.getDefaultApi().requestPasswordReset(
+      passwordResetRequest: PasswordResetRequest((request) => request..email = email),
+    );
+  }
+}
