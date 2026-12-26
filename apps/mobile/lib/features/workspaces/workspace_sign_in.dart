@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/fenlow_session.dart';
 
@@ -124,8 +125,9 @@ class _WorkspaceSignInState extends ConsumerState<WorkspaceSignIn> {
                 child: Text(busy ? 'Signing in…' : 'Sign in'),
               ),
               const SizedBox(height: 16),
-              const Text(
-                'Create an account on the Fenlow website to complete signup verification.',
+              TextButton(
+                onPressed: busy ? null : () => context.go('/register'),
+                child: const Text('Create an account'),
               ),
             ],
           ),

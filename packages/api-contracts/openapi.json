@@ -3803,7 +3803,7 @@
     },
     "/v1/auth/verify-code": {
       "post": {
-        "operationId": "postV1AuthVerifyCode",
+        "operationId": "verifyEmailCode",
         "summary": "auth verify-code",
         "responses": {
           "200": {
@@ -3821,19 +3821,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "email": {
-                    "type": "string"
-                  },
-                  "code": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "email",
-                  "code"
-                ]
+                "$ref": "#/components/schemas/EmailCodeRequest"
               }
             }
           }
@@ -4966,6 +4954,21 @@
   },
   "components": {
     "schemas": {
+      "EmailCodeRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "code"
+        ]
+      },
       "RegisterRequest": {
         "type": "object",
         "properties": {
@@ -4985,8 +4988,7 @@
         "required": [
           "email",
           "name",
-          "password",
-          "turnstileToken"
+          "password"
         ]
       },
       "LoginRequest": {

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/fenlow_session.dart';
 import '../features/workspaces/workspace_screen.dart';
+import '../features/workspaces/native_registration_screen.dart';
 import '../features/messages/workspace_messages.dart';
 import '../features/media/media_screen.dart';
 import '../shared/fenlow_theme.dart';
@@ -25,6 +26,10 @@ class _FenlowAppState extends ConsumerState<FenlowApp> {
         path: '/',
         builder: (context, state) =>
             WorkspaceScreen(themeMode: themeMode, onThemeChanged: changeTheme),
+      ),
+      GoRoute(
+        path: '/register',
+        builder: (context, state) => const NativeRegistrationScreen(),
       ),
       GoRoute(
         path: '/workspaces/:id/media',
