@@ -63,3 +63,5 @@ Web and mobile messaging use the conversation API and realtime connections. Mess
 The Flutter library supports file selection and native photo and video selection. Android picker recovery asks for confirmation before uploading a recovered selection to its original workspace. Downloads use native background tasks with pause, resume and cancellation, and active download handles are canceled on sign-out. Uploads resume from verified multipart progress after selecting the same original again. Native operating systems may suspend transfers, and device testing is required to establish behavior after termination.
 
 JPEG, PNG, GIF, WebP, HEIC and MP4/QuickTime originals are accepted after server-side signature and checksum checks. HEIC previews require a libvips installation with HEIF decoding support. QuickTime previews use the same isolated FFmpeg worker path as MP4. File signatures alone do not establish that a media container is valid.
+
+Completed mobile downloads can be exported through the native share sheet. The user chooses the destination explicitly. If a previously downloaded file has been removed, the library requests a fresh authorized download.
