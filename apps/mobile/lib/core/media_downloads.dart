@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:background_downloader/background_downloader.dart';
 
 class MediaDownloads {
@@ -8,7 +10,7 @@ class MediaDownloads {
     required String workspace,
     required String media,
     required String filename,
-  }) {
+  }) async {
     final identity = '$workspace/$media';
     final safeName = filename.replaceAll(RegExp(r'[/\\]'), '_');
     final task = DownloadTask(
@@ -24,11 +26,17 @@ class MediaDownloads {
       retries: 2,
       updates: Updates.statusAndProgress,
     );
-    return FileDownloader().transfers.getOrStart(
+    final transfers = FileDownloader().transfers;
+    final transfer = await transfers.getOrStart(
       task,
       matchBy: (existing) =>
           existing.group == group && existing.metaData == identity,
     );
+    if (transfer.status == TaskStatus.complete &&
+        !await File(await transfer.task.filePath()).exists()) {
+      return transfers.start(task);
+    }
+    return transfer;
   }
 
   Future<void> cancelActive() async {

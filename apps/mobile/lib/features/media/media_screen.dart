@@ -9,6 +9,7 @@ import 'download_controls.dart';
 import 'gallery_picker.dart';
 import 'media_transfer.dart';
 import 'media_selection.dart';
+import 'download_share.dart';
 
 class MediaScreen extends ConsumerStatefulWidget {
   const MediaScreen({
@@ -31,6 +32,7 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
   bool uploading = false;
   double progress = 0;
   Transfer? activeDownload;
+  String? downloadedPath;
   String? message;
 
   @override
@@ -138,6 +140,7 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
       pauseRequested = false;
       progress = 0;
       message = null;
+      downloadedPath = null;
     });
     final service = MediaTransfer(ref.read(sessionProvider));
     void update(double value) {
@@ -162,6 +165,8 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
         if (result.status != TaskStatus.complete) {
           throw const FormatException('Download interrupted');
         }
+        final saved = await download.file;
+        if (mounted) setState(() => downloadedPath = saved.path);
       }
       if (mounted) {
         setState(
@@ -179,8 +184,9 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
     } on Exception {
       if (mounted) {
         setState(
-          () => message =
-              'Transfer interrupted. Select the same file to retry an upload.',
+          () => message = file == null
+              ? 'Upload interrupted. Select the same file to retry.'
+              : 'Download interrupted. Select download to retry.',
         );
       }
     } finally {
@@ -223,6 +229,7 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
             ),
           ),
         if (message != null) Text(message!),
+        if (downloadedPath != null) DownloadShare(path: downloadedPath!),
         if (widget.canUpload)
           FilledButton(
             onPressed: transferring ? null : chooseUpload,
