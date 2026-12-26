@@ -4,10 +4,10 @@ import "testing"
 
 func TestMediaContainerSignatures(t *testing.T) {
 	cases := []struct {
-		name string
-		header []byte
+		name        string
+		header      []byte
 		contentType string
-		valid bool
+		valid       bool
 	}{
 		{"quicktime", []byte("\x00\x00\x00\x10ftypqt  \x00\x00\x00\x00"), "video/quicktime", true},
 		{"heic", []byte("\x00\x00\x00\x10ftypheic\x00\x00\x00\x00"), "image/heic", true},

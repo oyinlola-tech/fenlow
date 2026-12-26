@@ -48,7 +48,16 @@ class MediaTransfer {
     if (picked == null) {
       final file = await FilePicker.pickFile(
         type: FileType.custom,
-        allowedExtensions: ['jpg', 'jpeg', 'png', 'gif', 'webp', 'heic', 'mov', 'mp4'],
+        allowedExtensions: [
+          'jpg',
+          'jpeg',
+          'png',
+          'gif',
+          'webp',
+          'heic',
+          'mov',
+          'mp4',
+        ],
       );
       if (file == null) return false;
       final path = file.path;
