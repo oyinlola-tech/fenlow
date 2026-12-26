@@ -6,6 +6,6 @@ import 'app/fenlow_app.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await FileDownloader().start();
+  await FileDownloader().start(autoCleanDatabase: true);
   runApp(const ProviderScope(child: FenlowApp()));
 }
