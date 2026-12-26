@@ -50,14 +50,21 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
           title: const Text('Resume selected media?'),
           content: Text(selection.name),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Dismiss')),
-            TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Upload')),
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Dismiss'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Upload'),
+            ),
           ],
         ),
       );
       if (mounted && confirmed == true) await transfer(null, selection);
     } on Exception {
-      if (mounted) setState(() => message = 'Could not recover the selected media.');
+      if (mounted)
+        setState(() => message = 'Could not recover the selected media.');
     }
   }
 
@@ -68,9 +75,18 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ListTile(title: const Text('Photo library'), onTap: () => Navigator.pop(context, 'photo')),
-            ListTile(title: const Text('Video library'), onTap: () => Navigator.pop(context, 'video')),
-            ListTile(title: const Text('Files'), onTap: () => Navigator.pop(context, 'files')),
+            ListTile(
+              title: const Text('Photo library'),
+              onTap: () => Navigator.pop(context, 'photo'),
+            ),
+            ListTile(
+              title: const Text('Video library'),
+              onTap: () => Navigator.pop(context, 'video'),
+            ),
+            ListTile(
+              title: const Text('Files'),
+              onTap: () => Navigator.pop(context, 'files'),
+            ),
           ],
         ),
       ),
@@ -80,11 +96,15 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
       if (source == 'files') {
         await transfer();
       } else {
-        final selection = await GalleryPicker().pick(widget.workspaceId, video: source == 'video');
+        final selection = await GalleryPicker().pick(
+          widget.workspaceId,
+          video: source == 'video',
+        );
         if (mounted && selection != null) await transfer(null, selection);
       }
     } on Exception {
-      if (mounted) setState(() => message = 'Could not open the media library.');
+      if (mounted)
+        setState(() => message = 'Could not open the media library.');
     }
   }
 
@@ -120,7 +140,8 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
 
     try {
       if (file == null) {
-        if (!await service.upload(widget.workspaceId, update, selection)) return;
+        if (!await service.upload(widget.workspaceId, update, selection))
+          return;
       } else {
         final download = await service.download(widget.workspaceId, file);
         if (mounted) setState(() => activeDownload = download);
@@ -171,8 +192,7 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
         if (loading) const LinearProgressIndicator(),
         if (transferring && activeDownload == null)
           LinearProgressIndicator(value: progress),
-        if (activeDownload != null)
-          DownloadControls(transfer: activeDownload!),
+        if (activeDownload != null) DownloadControls(transfer: activeDownload!),
         if (message != null) Text(message!),
         if (widget.canUpload)
           FilledButton(

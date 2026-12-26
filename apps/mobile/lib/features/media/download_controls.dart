@@ -19,7 +19,9 @@ class DownloadControls extends StatelessWidget {
               builder: (context, progress, _) =>
                   LinearProgressIndicator(value: progress),
             ),
-            Text(status == TaskStatus.paused ? 'Download paused' : 'Downloading'),
+            Text(
+              status == TaskStatus.paused ? 'Download paused' : 'Downloading',
+            ),
             Wrap(
               children: [
                 TextButton(

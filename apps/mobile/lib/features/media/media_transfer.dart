@@ -39,10 +39,12 @@ class MediaTransfer {
     void Function(double) progress, [
     PlatformFile? selection,
   ]) async {
-    final picked = selection ?? await FilePicker.pickFile(
-      type: FileType.custom,
-      allowedExtensions: ['jpg', 'jpeg', 'png', 'gif', 'webp', 'mp4'],
-    );
+    final picked =
+        selection ??
+        await FilePicker.pickFile(
+          type: FileType.custom,
+          allowedExtensions: ['jpg', 'jpeg', 'png', 'gif', 'webp', 'mp4'],
+        );
     if (picked == null) return false;
     final path = picked.path;
     if (path == null) {
