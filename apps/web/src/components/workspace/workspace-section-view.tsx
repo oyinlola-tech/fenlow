@@ -1,4 +1,4 @@
-import type { MediaFile, Member, Workspace } from "@fenlow/api-client";
+import type { Member, Workspace } from "@fenlow/api-client";
 import { WorkspaceMembers } from "./workspace-members";
 import { LibraryContainers } from "./library-containers";
 import { WorkspaceMessages } from "./workspace-messages";
@@ -12,8 +12,6 @@ import { UploadRequestManager } from "./upload-request-manager";
 type Props = {
   current: Workspace;
   section: WorkspaceSection;
-  deliveryFiles: MediaFile[];
-  deliveryError: string;
   notificationConversation?: string;
   members: Member[];
   busy: boolean;
@@ -25,8 +23,6 @@ type Props = {
 export function WorkspaceSectionView({
   current,
   section,
-  deliveryFiles,
-  deliveryError,
   notificationConversation,
   members,
   busy,
@@ -51,8 +47,7 @@ export function WorkspaceSectionView({
         />
       ) : section === "deliveries" ? (
         <div className="console-overview">
-          {deliveryError && <p role="alert">{deliveryError}</p>}
-          <ShareManager key={current.id} workspaceId={current.id} files={deliveryFiles} />
+          <ShareManager key={current.id} workspaceId={current.id} />
         </div>
       ) : section === "requests" ? (
         <UploadRequestManager key={current.id} workspaceId={current.id} />

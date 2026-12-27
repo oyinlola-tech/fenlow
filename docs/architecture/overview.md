@@ -50,6 +50,8 @@ See [the updated architecture plan](master-plan.md) and [staff access](../securi
 
 ## Library organization
 
+Media listing uses a workspace-scoped cursor ordered by creation time and ID. Web and mobile libraries load additional pages without losing older originals. Delivery and attachment pickers also support loading more media.
+
 The library API manages workspace-scoped folders and collections. Members can list them, while owners, administrators and editors can create, rename and delete them. Upload verification, media derivatives, archives and scoped guest delivery use separate services. The storage reconciliation worker checks completed objects against their recorded provider size.
 
 ## Messaging

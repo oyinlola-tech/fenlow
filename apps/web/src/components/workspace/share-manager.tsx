@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { MediaFile, ShareSummary } from "@fenlow/api-client";
+import type { ShareSummary } from "@fenlow/api-client";
 import { api } from "../../lib/api-client";
+import { useMediaPages } from "../../lib/use-media-pages";
 
-export function ShareManager({ workspaceId, files }: { workspaceId: string; files: MediaFile[] }) {
+export function ShareManager({ workspaceId }: { workspaceId: string }) {
+  const media = useMediaPages(workspaceId);
+  const files = media.files;
   const [shares, setShares] = useState<ShareSummary[]>([]);
   const [link, setLink] = useState("");
   const [message, setMessage] = useState("");
@@ -35,6 +38,12 @@ export function ShareManager({ workspaceId, files }: { workspaceId: string; file
 
   return (
     <div className="console-overview">
+      {media.error && <p role="alert">{media.error}</p>}
+      {media.hasMore && (
+        <button type="button" className="console-button" disabled={media.loading} onClick={() => void media.loadMore()}>
+          Load more library media
+        </button>
+      )}
       <form
         className="console-create-org"
         onSubmit={async (event) => {

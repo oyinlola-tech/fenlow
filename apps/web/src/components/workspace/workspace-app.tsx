@@ -9,7 +9,6 @@ import { WorkspaceAuthForm } from "./workspace-auth-form";
 import { AuthHeader } from "./auth-page";
 import type { WorkspaceSection } from "./workspace-home";
 import { WorkspaceNavigation, sectionTitles } from "./workspace-navigation";
-import type { MediaFile } from "@fenlow/api-client";
 import { WorkspaceSectionView } from "./workspace-section-view";
 
 type Mode = "login" | "register";
@@ -31,8 +30,6 @@ export function WorkspaceApp({
   const [notificationConversation, setNotificationConversation] = useState<string | undefined>();
   const [section, setSection] = useState<WorkspaceSection>("overview");
   const [collapsed, setCollapsed] = useState(false);
-  const [deliveryFiles, setDeliveryFiles] = useState<MediaFile[]>([]);
-  const [deliveryError, setDeliveryError] = useState("");
   const current = workspaces?.find((item) => item.id === selected);
 
   async function refresh() {
@@ -68,24 +65,6 @@ export function WorkspaceApp({
       })
       .catch(() => {
         if (active) setMessage("Could not load workspace members.");
-      });
-    return () => {
-      active = false;
-    };
-  }, [section, selected]);
-
-  useEffect(() => {
-    if (section !== "deliveries" || !selected) return;
-    let active = true;
-    setDeliveryFiles([]);
-    setDeliveryError("");
-    api
-      .listMedia({ id: selected })
-      .then((files) => {
-        if (active) setDeliveryFiles(files);
-      })
-      .catch(() => {
-        if (active) setDeliveryError("Could not load delivery files.");
       });
     return () => {
       active = false;
@@ -201,8 +180,6 @@ export function WorkspaceApp({
               <WorkspaceSectionView
                 current={current}
                 section={section}
-                deliveryFiles={deliveryFiles}
-                deliveryError={deliveryError}
                 notificationConversation={notificationConversation}
                 members={members}
                 busy={busy}
