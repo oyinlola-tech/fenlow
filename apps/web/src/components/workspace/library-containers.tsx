@@ -63,7 +63,11 @@ export function LibraryContainers({
     <div className="console-overview">
       {media.error && <p role="alert">{media.error}</p>}
       {media.hasMore && (
-        <button className="console-button" disabled={media.loading} onClick={() => void media.loadMore()}>
+        <button
+          className="console-button"
+          disabled={media.loading}
+          onClick={() => void media.loadMore()}
+        >
           Load more library media
         </button>
       )}

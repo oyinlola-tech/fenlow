@@ -62,7 +62,11 @@ export function ChatMediaPicker({
             );
           })}
       </div>
-      {hasMore && <button type="button" disabled={loading} onClick={() => void loadMore()}>Load more</button>}
+      {hasMore && (
+        <button type="button" disabled={loading} onClick={() => void loadMore()}>
+          Load more
+        </button>
+      )}
       <p>{selected.length} of 10 selected</p>
     </section>
   );

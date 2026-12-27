@@ -40,7 +40,12 @@ export function ShareManager({ workspaceId }: { workspaceId: string }) {
     <div className="console-overview">
       {media.error && <p role="alert">{media.error}</p>}
       {media.hasMore && (
-        <button type="button" className="console-button" disabled={media.loading} onClick={() => void media.loadMore()}>
+        <button
+          type="button"
+          className="console-button"
+          disabled={media.loading}
+          onClick={() => void media.loadMore()}
+        >
           Load more library media
         </button>
       )}
