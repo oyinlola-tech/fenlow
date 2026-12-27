@@ -24,5 +24,14 @@ VALUES ($1, $2, $3, $4, $5, $6);
 -- name: ListMediaFiles :many
 SELECT * FROM media_files WHERE workspace_id = $1 ORDER BY created_at DESC, id DESC LIMIT 100;
 
+-- name: ListMediaFilesBefore :many
+SELECT * FROM media_files
+WHERE workspace_id = sqlc.arg(workspace_id)
+  AND (created_at, id) < (
+    SELECT created_at, id FROM media_files AS cursor
+    WHERE cursor.workspace_id = sqlc.arg(workspace_id) AND cursor.id = sqlc.arg(before_id)
+  )
+ORDER BY created_at DESC, id DESC LIMIT 100;
+
 -- name: GetMediaFile :one
 SELECT * FROM media_files WHERE workspace_id = $1 AND id = $2;

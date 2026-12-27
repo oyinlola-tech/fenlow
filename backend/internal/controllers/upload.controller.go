@@ -78,7 +78,16 @@ func (c *WorkspaceController) ListMedia(w http.ResponseWriter, r *http.Request) 
 	if !ok {
 		return
 	}
-	rows, err := queries.ListMedia(r.Context(), c.Store, workspace, middleware.UserID(r.Context()))
+	before := uuid.Nil
+	if value := r.URL.Query().Get("before"); value != "" {
+		var err error
+		before, err = uuid.Parse(value)
+		if err != nil || before == uuid.Nil {
+			fail(w, appErrors.ErrInvalid)
+			return
+		}
+	}
+	rows, err := queries.ListMedia(r.Context(), c.Store, workspace, middleware.UserID(r.Context()), before)
 	if err != nil {
 		fail(w, err)
 		return

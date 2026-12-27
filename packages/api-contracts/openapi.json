@@ -2154,6 +2154,17 @@
       ],
       "get": {
         "operationId": "listMedia",
+        "parameters": [
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
         "security": [
           {
             "session": []

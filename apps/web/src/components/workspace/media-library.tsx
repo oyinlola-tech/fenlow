@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import type { MediaFile } from "@fenlow/api-client";
-import { api } from "../../lib/api-client";
+import { useRef, useState } from "react";
+import { useMediaPages } from "../../lib/use-media-pages";
 import { transferFile } from "../../lib/media-transfer";
 import { MediaResults } from "./media-results";
 
@@ -13,34 +12,10 @@ export function MediaLibrary({
   workspaceId: string;
   canUpload: boolean;
 }) {
-  const [files, setFiles] = useState<MediaFile[]>([]);
+  const { files, loading, hasMore, error, refresh, loadMore } = useMediaPages(workspaceId);
   const [message, setMessage] = useState("");
   const [progress, setProgress] = useState<number | null>(null);
   const controller = useRef<AbortController | null>(null);
-
-  async function refresh() {
-    try {
-      setFiles(await api.listMedia({ id: workspaceId }));
-    } catch {
-      setMessage("Could not load media.");
-    }
-  }
-
-  useEffect(() => {
-    let active = true;
-    api
-      .listMedia({ id: workspaceId })
-      .then((rows) => {
-        if (active) setFiles(rows);
-      })
-      .catch(() => {
-        if (active) setMessage("Could not load media.");
-      });
-    return () => {
-      active = false;
-      controller.current?.abort();
-    };
-  }, [workspaceId]);
 
   return (
     <div className="console-overview">
@@ -105,6 +80,13 @@ export function MediaLibrary({
           </button>
         </div>
         <MediaResults workspaceId={workspaceId} files={files} />
+        {hasMore && (
+          <button className="console-button" disabled={loading} onClick={() => void loadMore()}>
+            Load more
+          </button>
+        )}
+        {loading && <p role="status">Loading media…</p>}
+        {error && <p role="alert">{error}</p>}
       </section>
       {message && <p role="status">{message}</p>}
     </div>

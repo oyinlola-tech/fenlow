@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { MediaFile } from "@fenlow/api-client";
-import { api } from "../../lib/api-client";
+import { useMediaPages } from "../../lib/use-media-pages";
 
 export function ChatMediaPicker({
   workspace,
@@ -15,27 +15,8 @@ export function ChatMediaPicker({
   onChange: (files: MediaFile[]) => void;
   onClose: () => void;
 }) {
-  const [files, setFiles] = useState<MediaFile[]>([]);
-  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const { files, loading, hasMore, error, loadMore } = useMediaPages(workspace);
   const [search, setSearch] = useState("");
-
-  useEffect(() => {
-    let active = true;
-    api
-      .listMedia({ id: workspace })
-      .then((rows) => {
-        if (active) {
-          setFiles(rows);
-          setStatus("ready");
-        }
-      })
-      .catch(() => {
-        if (active) setStatus("error");
-      });
-    return () => {
-      active = false;
-    };
-  }, [workspace]);
 
   return (
     <section className="chat-media-picker" aria-label="Select workspace media">
@@ -51,9 +32,9 @@ export function ChatMediaPicker({
         value={search}
         onChange={(event) => setSearch(event.target.value)}
       />
-      {status === "loading" && <p role="status">Loading media…</p>}
-      {status === "error" && <p role="alert">Could not load workspace media.</p>}
-      {status === "ready" && !files.length && <p>No workspace media available.</p>}
+      {loading && <p role="status">Loading media…</p>}
+      {error && <p role="alert">{error}</p>}
+      {!loading && !error && !files.length && <p>No workspace media available.</p>}
       <div className="chat-media-options">
         {files
           .filter((file) => file.filename.toLowerCase().includes(search.toLowerCase()))
@@ -81,6 +62,7 @@ export function ChatMediaPicker({
             );
           })}
       </div>
+      {hasMore && <button disabled={loading} onClick={() => void loadMore()}>Load more</button>}
       <p>{selected.length} of 10 selected</p>
     </section>
   );

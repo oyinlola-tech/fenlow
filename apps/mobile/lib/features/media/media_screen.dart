@@ -28,6 +28,7 @@ class MediaScreen extends ConsumerStatefulWidget {
 class _MediaScreenState extends ConsumerState<MediaScreen> {
   List<MediaFile> files = [];
   bool loading = true;
+  bool hasMore = false;
   bool transferring = false;
   bool pauseRequested = false;
   bool uploading = false;
@@ -79,7 +80,9 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
     }
   }
 
-  Future<void> load() async {
+  Future<void> load([bool more = false]) async {
+    if (more && (loading || !hasMore || files.isEmpty)) return;
+    final before = more ? files.last.id : null;
     setState(() {
       loading = true;
       message = null;
@@ -89,8 +92,14 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
           .read(sessionProvider)
           .client
           .getDefaultApi()
-          .listMedia(id: widget.workspaceId);
-      if (mounted) setState(() => files = response.data!.toList());
+          .listMedia(id: widget.workspaceId, before: before);
+      if (mounted) {
+        final rows = response.data!.toList();
+        setState(() {
+          files = more ? [...files, ...rows] : rows;
+          hasMore = rows.length == 100;
+        });
+      }
     } on DioException {
       if (mounted) setState(() => message = 'Could not load media.');
     } finally {
@@ -212,6 +221,11 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
                 tooltip: 'Download',
               ),
             ),
+          ),
+        if (hasMore)
+          TextButton(
+            onPressed: loading ? null : () => load(true),
+            child: const Text('Load more'),
           ),
       ],
     ),

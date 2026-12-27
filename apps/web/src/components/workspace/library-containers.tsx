@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import type { LibraryContainer } from "@fenlow/api-client";
 import { api } from "../../lib/api-client";
-import type { MediaFile } from "@fenlow/api-client";
+import { useMediaPages } from "../../lib/use-media-pages";
 import { ContainerFiles } from "./container-files";
 
 type Kind = "folder" | "collection";
@@ -22,23 +22,9 @@ export function LibraryContainers({
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const [files, setFiles] = useState<MediaFile[]>([]);
+  const media = useMediaPages(workspaceId);
+  const files = media.files;
   const [editing, setEditing] = useState("");
-
-  useEffect(() => {
-    let active = true;
-    api
-      .listMedia({ id: workspaceId })
-      .then((rows) => {
-        if (active) setFiles(rows);
-      })
-      .catch(() => {
-        if (active) setMessage("Could not load media.");
-      });
-    return () => {
-      active = false;
-    };
-  }, [workspaceId]);
 
   useEffect(() => {
     let active = true;
@@ -75,6 +61,12 @@ export function LibraryContainers({
 
   return (
     <div className="console-overview">
+      {media.error && <p role="alert">{media.error}</p>}
+      {media.hasMore && (
+        <button className="console-button" disabled={media.loading} onClick={() => void media.loadMore()}>
+          Load more library media
+        </button>
+      )}
       <section className="console-record-section">
         <div className="console-section-heading">
           <h2>{kind === "folder" ? "Folders" : "Collections"}</h2>

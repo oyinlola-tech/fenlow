@@ -17,11 +17,20 @@ import (
 	"fenlow/backend/internal/storage/routing"
 )
 
-func ListMedia(ctx context.Context, store *repositories.Store, workspaceID, actorID uuid.UUID) ([]storagedbgen.MediaFile, error) {
+func ListMedia(ctx context.Context, store *repositories.Store, workspaceID, actorID, before uuid.UUID) ([]storagedbgen.MediaFile, error) {
 	if err := workspaces.RequireMembership(ctx, store.Queries, workspaceID, actorID, false); err != nil {
 		return nil, err
 	}
-	return storagedbgen.New(store.Pool).ListMediaFiles(ctx, workspaceID)
+	storage := storagedbgen.New(store.Pool)
+	if before == uuid.Nil {
+		return storage.ListMediaFiles(ctx, workspaceID)
+	}
+	if _, err := storage.GetMediaFile(ctx, storagedbgen.GetMediaFileParams{WorkspaceID: workspaceID, ID: before}); errors.Is(err, pgx.ErrNoRows) {
+		return nil, appErrors.ErrNotFound
+	} else if err != nil {
+		return nil, err
+	}
+	return storage.ListMediaFilesBefore(ctx, storagedbgen.ListMediaFilesBeforeParams{WorkspaceID: workspaceID, BeforeID: before})
 }
 
 func DownloadURL(ctx context.Context, store *repositories.Store, router *routing.Router, workspaceID, actorID, id uuid.UUID) (string, error) {
