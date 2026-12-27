@@ -63,11 +63,11 @@ func (c *AuthController) FinishPasskeyLogin(w http.ResponseWriter, r *http.Reque
 		fail(w, err)
 		return
 	}
-	http.SetCookie(w, &http.Cookie{Name: "fenlow_trusted_device", Value: device, Path: "/", HttpOnly: true, Secure: c.SecureCookies, SameSite: http.SameSiteLaxMode, MaxAge: int(commands.TrustedDeviceDuration.Seconds())})
-	if meta := requestmeta.From(r.Context()); meta != nil && (meta.Source == requestmeta.Mobile || meta.Source == requestmeta.Desktop) && meta.Decision == "native_attestation" {
+	if meta := requestmeta.From(r.Context()); meta.VerifiedNative() {
 		respond(w, http.StatusOK, map[string]string{"token": token})
 		return
 	}
+	http.SetCookie(w, &http.Cookie{Name: "fenlow_trusted_device", Value: device, Path: "/", HttpOnly: true, Secure: c.SecureCookies, SameSite: http.SameSiteLaxMode, MaxAge: int(commands.TrustedDeviceDuration.Seconds())})
 	http.SetCookie(w, &http.Cookie{Name: "fenlow_session", Value: token, Path: "/", HttpOnly: true, Secure: c.SecureCookies, SameSite: http.SameSiteLaxMode, MaxAge: int(constants.SessionDuration.Seconds())})
 	respond(w, http.StatusNoContent, nil)
 }

@@ -64,3 +64,14 @@ func Authenticated(ctx context.Context, id uuid.UUID) {
 		request.AuthOutcome = "authenticated"
 	}
 }
+
+func (r *Request) VerifiedNative() bool {
+	if r == nil || (r.Source != Mobile && r.Source != Desktop) || r.Challenge != "passed" {
+		return false
+	}
+	switch r.Decision {
+	case "native_attestation", "ios_app_attest", "android_integrity":
+		return true
+	}
+	return false
+}

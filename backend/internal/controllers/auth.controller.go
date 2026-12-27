@@ -128,7 +128,7 @@ func (c *AuthController) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	c.Signup.LoginSuccess(r.Context(), r.RemoteAddr)
-	if meta := requestmeta.From(r.Context()); meta != nil && (meta.Source == requestmeta.Mobile || meta.Source == requestmeta.Desktop) && meta.Decision == "native_attestation" {
+	if meta := requestmeta.From(r.Context()); meta.VerifiedNative() {
 		respond(w, http.StatusOK, map[string]string{"token": token})
 		return
 	}

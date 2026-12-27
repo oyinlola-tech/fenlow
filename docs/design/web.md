@@ -65,3 +65,7 @@ Keep the landing header, hero, editorial sections and footer composition intact.
 The shared email template uses the web palette with email-safe tables and inline styles. Its compact wordmark header draws on the navigation gallery, the centered editorial heading on the hero gallery, and the large wordmark and link row on the footer gallery. The templates remain readable without web fonts, scripts or remote images. Mail clients may override colors in dark mode and vary in support for rounded corners.
 
 The verification screen confirms that the request was queued and points people to their spam or junk folder. SMTP acceptance and inbox placement are separate events. Password recovery retains a generic response to protect account privacy.
+
+The shared web wordmark and mark are implemented in `packages/design-system/src/logo.tsx`. The authentication visual panel uses `apps/web/src/components/workspace/auth-brand.tsx`. Public navigation and footer use the existing site shell and shared theme controls. Request-security views in the admin application should reuse its existing panels, form controls and shared semantic tokens.
+
+For each new screen, review the corresponding web component and the light, dark and system states in the hosted screenshot artifacts. Check keyboard focus, narrow layouts, error feedback and contrast before accepting the visual change.

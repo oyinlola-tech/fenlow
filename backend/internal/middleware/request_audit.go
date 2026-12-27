@@ -15,6 +15,7 @@ import (
 	"github.com/google/uuid"
 
 	"fenlow/backend/internal/configs"
+	"fenlow/backend/internal/databases/dbgen"
 	"fenlow/backend/internal/repositories"
 	"fenlow/backend/internal/requestmeta"
 )
@@ -116,11 +117,7 @@ func RequestAudit(store *repositories.Store, config configs.RequestSecurity) fun
 			w.Header().Set("X-Fenlow-Request-ID", id)
 			wrapped := chimiddleware.NewWrapResponseWriter(w, r.ProtoMajor)
 			next.ServeHTTP(wrapped, r.WithContext(requestmeta.With(r.Context(), meta)))
-			if meta.Actor != uuid.Nil && strings.HasPrefix(r.URL.Path, "/v1/workspaces/") {
-				if id, err := uuid.Parse(chi.URLParam(r, "id")); err == nil {
-					meta.Workspace = id
-				}
-			}
+
 			status := wrapped.Status()
 			if status == 0 {
 				status = http.StatusOK
@@ -164,6 +161,13 @@ func RequestAudit(store *repositories.Store, config configs.RequestSecurity) fun
 			}
 			ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), 3*time.Second)
 			defer cancel()
+			if meta.Actor != uuid.Nil && strings.HasPrefix(r.URL.Path, "/v1/workspaces/") {
+				if id, parseErr := uuid.Parse(chi.URLParam(r, "id")); parseErr == nil {
+					if _, membershipErr := store.Queries.GetMembership(ctx, dbgen.GetMembershipParams{WorkspaceID: id, UserID: meta.Actor}); membershipErr == nil {
+						workspace = id
+					}
+				}
+			}
 			_, err = store.Pool.Exec(ctx, `UPDATE request_audit SET route=$2,actor_id=$3,workspace_id=$4,
 				status=$5,duration_ms=$6,decision=$7,challenge_action=$8,challenge_outcome=$9,auth_outcome=$10,challenge_reason=$11,hostname_validation=$12,rate_limit=$13,abuse_result=$14 WHERE id=$1`,
 				id, route, actor, workspace, status, time.Since(meta.Started).Milliseconds(), decision, meta.Action, meta.Challenge, authOutcome, meta.ChallengeReason, meta.HostnameValidation, meta.RateLimit, meta.Abuse)
