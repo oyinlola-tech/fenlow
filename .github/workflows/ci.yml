@@ -97,6 +97,7 @@ jobs:
           install: false
           cache: true
       - run: pnpm install --frozen-lockfile
+      - run: node --experimental-strip-types --test apps/web/tests/upload-recovery.test.mjs
       - run: pnpm --filter fenlow-web typecheck
       - run: pnpm --filter fenlow-web lint
       - run: pnpm --filter fenlow-web exec prettier --check src ../../packages/design-system/src ../../packages/design-system/tokens.css

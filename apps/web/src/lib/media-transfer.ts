@@ -1,4 +1,5 @@
 import { api } from "./api-client";
+import { recoverUpload } from "./upload-recovery";
 import { ResponseError, type UploadPlan, type UploadRequest } from "@fenlow/api-client";
 
 const hashChunkBytes = 4 * 1024 * 1024;
@@ -83,28 +84,15 @@ async function transfer(
       pending = { id: stored.id, checksum, completing: stored.completing === true };
     }
   } catch {}
-  signal.throwIfAborted();
-  if (pending?.completing) {
-    try {
-      await target.complete(pending.id);
-      localStorage.removeItem(key);
-      progress(100);
-      return;
-    } catch (error) {
-      if (!expiredUpload(error)) throw error;
-    }
+  const recovery = await recoverUpload(pending, target, expiredUpload, signal);
+  if (recovery.kind === "completed") {
+    localStorage.removeItem(key);
+    progress(100);
+    return;
   }
-  let plan: UploadPlan | undefined;
-  if (pending) {
-    try {
-      plan = await target.resume(pending.id);
-    } catch (error) {
-      if (!expiredUpload(error)) throw error;
-      localStorage.removeItem(key);
-    }
-  }
+  if (recovery.kind === "restart") localStorage.removeItem(key);
   signal.throwIfAborted();
-  plan ??= await target.start({
+  const plan = recovery.kind === "resume" ? recovery.plan : await target.start({
     filename: file.name,
     contentType: mediaContentType(file),
     sizeBytes: file.size,
