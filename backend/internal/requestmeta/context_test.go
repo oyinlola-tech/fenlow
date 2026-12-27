@@ -20,10 +20,10 @@ func TestAuthenticatedRecordsVerifiedActor(t *testing.T) {
 
 func TestVerifiedNativeRequiresVerifiedEvidence(t *testing.T) {
 	for _, tc := range []struct {
-		source Source
-		decision string
+		source    Source
+		decision  string
 		challenge string
-		valid bool
+		valid     bool
 	}{
 		{Mobile, "ios_app_attest", "passed", true},
 		{Mobile, "android_integrity", "passed", true},
