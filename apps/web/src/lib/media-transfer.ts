@@ -92,12 +92,15 @@ async function transfer(
   }
   if (recovery.kind === "restart") localStorage.removeItem(key);
   signal.throwIfAborted();
-  const plan = recovery.kind === "resume" ? recovery.plan : await target.start({
-    filename: file.name,
-    contentType: mediaContentType(file),
-    sizeBytes: file.size,
-    checksum,
-  });
+  const plan =
+    recovery.kind === "resume"
+      ? recovery.plan
+      : await target.start({
+          filename: file.name,
+          contentType: mediaContentType(file),
+          sizeBytes: file.size,
+          checksum,
+        });
   pending = { id: plan.id, checksum, completing: false };
   localStorage.setItem(key, JSON.stringify(pending));
   let sent = 0;

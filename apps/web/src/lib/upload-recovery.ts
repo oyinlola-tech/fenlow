@@ -5,10 +5,7 @@ type RecoveryTarget<T> = {
   resume: (id: string) => Promise<T>;
 };
 
-type Recovery<T> =
-  | { kind: "completed" }
-  | { kind: "resume"; plan: T }
-  | { kind: "restart" };
+type Recovery<T> = { kind: "completed" } | { kind: "resume"; plan: T } | { kind: "restart" };
 
 export async function recoverUpload<T>(
   pending: SavedUpload | null,
