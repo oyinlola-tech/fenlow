@@ -55,6 +55,9 @@ func renderEmail(message EmailMessage, webURL string) (string, error) {
 			view.Paragraphs = append(view.Paragraphs, line)
 		}
 	}
+	if view.Code != "" || view.ActionLabel == "Reset password" || view.ActionLabel == "Verify email" {
+		view.Paragraphs = append(view.Paragraphs, "If you request another email and it does not appear in your inbox, check your spam or junk folder.")
+	}
 	var result bytes.Buffer
 	err = emailTemplate.Execute(&result, view)
 	return result.String(), err
@@ -79,7 +82,7 @@ func emailCategory(subject string) string {
 		return "MESSAGES"
 	case strings.Contains(value, "invitation"):
 		return "INVITATIONS"
-	case strings.Contains(value, "security"), strings.Contains(value, "password"), strings.Contains(value, "verify"):
+	case strings.Contains(value, "security"), strings.Contains(value, "password"), strings.Contains(value, "verify"), strings.Contains(value, "authenticator"), strings.Contains(value, "passkey"):
 		return "ACCOUNT SECURITY"
 	default:
 		return "WORKSPACE"

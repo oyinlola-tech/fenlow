@@ -56,3 +56,16 @@ func TestEmailPresentationOmitsUnsafeHomeAndClassifiesMessages(t *testing.T) {
 		t.Fatal("unexpected email presentation")
 	}
 }
+
+func TestEmailPresentationIncludesSpamGuidanceForVerification(t *testing.T) {
+	html, err := renderEmail(EmailMessage{
+		Subject: "Verify your Fenlow email",
+		Body:    "Verification code: 123456",
+	}, "https://fenlow.example")
+	if err != nil || !strings.Contains(html, "spam or junk folder") {
+		t.Fatal("missing verification delivery guidance")
+	}
+	if emailCategory("Fenlow passkey added") != "ACCOUNT SECURITY" {
+		t.Fatal("incorrect passkey category")
+	}
+}

@@ -7,6 +7,7 @@ import (
 	"mime/multipart"
 	"mime/quotedprintable"
 	"net/textproto"
+	"strings"
 )
 
 func emailMIME(message EmailMessage, webURL string) ([]byte, string, error) {
@@ -16,7 +17,11 @@ func emailMIME(message EmailMessage, webURL string) ([]byte, string, error) {
 	}
 	var buffer bytes.Buffer
 	writer := multipart.NewWriter(&buffer)
-	for _, part := range []struct{ kind, body string }{{"text/plain", message.Body}, {"text/html", html}} {
+	plain := message.Body
+	if strings.Contains(plain, "Verification code: ") || strings.Contains(strings.ToLower(message.Subject), "reset your fenlow password") {
+		plain += "\n\nIf you request another email and it does not appear in your inbox, check your spam or junk folder."
+	}
+	for _, part := range []struct{ kind, body string }{{"text/plain", plain}, {"text/html", html}} {
 		header := make(textproto.MIMEHeader)
 		header.Set("Content-Type", part.kind+"; charset=UTF-8")
 		header.Set("Content-Transfer-Encoding", "quoted-printable")

@@ -56,8 +56,8 @@ export function EmailCodeVerification() {
     >
       {requested && (
         <p role="status">
-          Check your email for the verification code. If you cannot find it, check your spam or junk
-          folder.
+          Verification email requested for {email}. It may take a few minutes to arrive. Check your
+          spam or junk folder if you cannot find it.
         </p>
       )}
       <label>
