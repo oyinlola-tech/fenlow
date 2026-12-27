@@ -28,7 +28,7 @@ func TestMediaPagination(t *testing.T) {
 	_, err = store.Pool.Exec(ctx, `WITH reservations AS (
 		INSERT INTO storage_reservations
 		(id, workspace_id, actor_id, provider, bucket, object_key, size_bytes, checksum, status, expires_at)
-		SELECT md5($1::text || n::text)::uuid, $1, $2, 'r2', 'test-private',
+		SELECT md5($1::uuid::text || n::text)::uuid, $1, $2, 'r2', 'test-private',
 		'pages/' || n, 1, repeat('a', 64), 'completed', now()
 		FROM generate_series(1, 101) AS n RETURNING id
 	)
