@@ -78,29 +78,38 @@ async function transfer(
   const key = `fenlow-upload:${target.key}:${checksum}`;
   let pending: PendingUpload | null = null;
   try {
-    pending = JSON.parse(localStorage.getItem(key) ?? "null") as PendingUpload | null;
+    const stored = JSON.parse(localStorage.getItem(key) ?? "null") as Partial<PendingUpload> | null;
+    if (stored && typeof stored.id === "string" && stored.checksum === checksum) {
+      pending = { id: stored.id, checksum, completing: stored.completing === true };
+    }
   } catch {}
+  signal.throwIfAborted();
   if (pending?.completing) {
-    await target.complete(pending.id);
-    localStorage.removeItem(key);
-    progress(100);
-    return;
-  }
-  let plan: UploadPlan;
-  try {
-    plan = pending
-      ? await target.resume(pending.id)
-      : await target.start({
-          filename: file.name,
-          contentType: mediaContentType(file),
-          sizeBytes: file.size,
-          checksum,
-        });
-  } catch (error) {
-    if (pending && error instanceof ResponseError && [404, 409].includes(error.response.status))
+    try {
+      await target.complete(pending.id);
       localStorage.removeItem(key);
-    throw error;
+      progress(100);
+      return;
+    } catch (error) {
+      if (!expiredUpload(error)) throw error;
+    }
   }
+  let plan: UploadPlan | undefined;
+  if (pending) {
+    try {
+      plan = await target.resume(pending.id);
+    } catch (error) {
+      if (!expiredUpload(error)) throw error;
+      localStorage.removeItem(key);
+    }
+  }
+  signal.throwIfAborted();
+  plan ??= await target.start({
+    filename: file.name,
+    contentType: mediaContentType(file),
+    sizeBytes: file.size,
+    checksum,
+  });
   pending = { id: plan.id, checksum, completing: false };
   localStorage.setItem(key, JSON.stringify(pending));
   let sent = 0;
@@ -123,6 +132,10 @@ async function transfer(
   localStorage.setItem(key, JSON.stringify(pending));
   await target.complete(pending.id);
   localStorage.removeItem(key);
+}
+
+function expiredUpload(error: unknown): boolean {
+  return error instanceof ResponseError && [404, 409, 410].includes(error.response.status);
 }
 
 export function mediaContentType(file: File): string {
