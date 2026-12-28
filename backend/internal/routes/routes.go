@@ -12,6 +12,7 @@ import (
 	"fenlow/backend/internal/configs"
 	"fenlow/backend/internal/controllers"
 	"fenlow/backend/internal/middleware"
+	"fenlow/backend/internal/observability"
 	"fenlow/backend/internal/repositories"
 )
 
@@ -23,6 +24,7 @@ func New(auth *controllers.AuthController, workspace *controllers.WorkspaceContr
 	router.Use(middleware.Origin(webURL, staffOrigins...))
 	router.Use(middleware.AuthRateLimit(redisClient, security.AuthAttempts))
 	router.Use(middleware.AuthChallenge(auth.Signup, security, redisClient))
+	router.Method(http.MethodGet, "/ready", observability.Readiness(store.Pool, redisClient))
 	router.Get("/health", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusOK) })
 	device := &controllers.IOSDeviceController{Service: security.IOS}
 	router.Group(func(r chi.Router) {

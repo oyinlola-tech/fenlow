@@ -20,6 +20,7 @@ import (
 	"fenlow/backend/internal/jobs"
 	"fenlow/backend/internal/lib"
 	"fenlow/backend/internal/loaders"
+	"fenlow/backend/internal/observability"
 	"fenlow/backend/internal/realtime"
 	"fenlow/backend/internal/repositories"
 	"fenlow/backend/internal/routes"
@@ -115,6 +116,11 @@ func run() error {
 			return err
 		}
 	}
+	metrics, err := observability.StartMetrics(os.Getenv("FENLOW_METRICS_ADDRESS"), os.Getenv("FENLOW_METRICS_TOKEN"))
+	if err != nil {
+		return err
+	}
+	defer observability.StopMetrics(metrics)
 	server := &http.Server{Addr: config.Address, Handler: routes.New(auth, workspace, store, cache, config.WebURL, staff, staffConfig.Origins, billingController, proxies, security), ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 60 * time.Second}
 	done := make(chan error, 1)
 	go func() { done <- server.ListenAndServe() }()

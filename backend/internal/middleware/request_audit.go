@@ -15,6 +15,7 @@ import (
 	"github.com/google/uuid"
 
 	"fenlow/backend/internal/configs"
+	"fenlow/backend/internal/observability"
 	"fenlow/backend/internal/databases/dbgen"
 	"fenlow/backend/internal/repositories"
 	"fenlow/backend/internal/requestmeta"
@@ -129,6 +130,7 @@ func RequestAudit(store *repositories.Store, config configs.RequestSecurity) fun
 			if ctx := chi.RouteContext(r.Context()); ctx != nil && ctx.RoutePattern() != "" {
 				route = ctx.RoutePattern()
 			}
+			observability.Default.ObserveRequest(route, r.Method, status, time.Since(meta.Started))
 			var actor, workspace any
 			if meta.Actor != uuid.Nil {
 				actor = meta.Actor
