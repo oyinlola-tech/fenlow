@@ -2,9 +2,15 @@ name: Generate Fenlow API clients
 
 on:
   workflow_dispatch:
+    inputs:
+      confirmation:
+        description: Type GENERATE to commit generated clients to the selected branch
+        required: false
+        type: string
 
 permissions:
-  contents: read
+  contents: write
+  actions: write
 
 jobs:
   generate:
@@ -21,6 +27,7 @@ jobs:
           artifact=org/openapitools/openapi-generator-cli/7.14.0/openapi-generator-cli-7.14.0.jar
           curl --fail --location --retry 2 -o "$RUNNER_TEMP/openapi.jar" "https://repo.maven.apache.org/maven2/$artifact" ||
             curl --fail --location --retry 3 -o "$RUNNER_TEMP/openapi.jar" "https://maven-central.storage-download.googleapis.com/maven2/$artifact"
+          rm -rf packages/api-client/generated packages/dart-api-client/lib
           export OPENAPI_GENERATOR_JAR="$RUNNER_TEMP/openapi.jar"
           bash scripts/ci/generate-clients.sh
       - name: Package generated source
@@ -31,3 +38,16 @@ jobs:
           name: fenlow-api-clients
           path: ${{ runner.temp }}/fenlow-api-clients.tar.gz
           retention-days: 7
+      - name: Commit generated clients
+        if: inputs.confirmation == 'GENERATE' && github.ref_type == 'branch' && github.ref_name != 'main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A packages/api-client/generated packages/dart-api-client/lib
+          if ! git diff --cached --quiet; then
+            git commit -m "Generate web and mobile API clients"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+            gh workflow run ci.yml --ref "${GITHUB_REF_NAME}"
+          fi
