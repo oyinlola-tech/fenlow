@@ -13,6 +13,8 @@ part 'login_request.g.dart';
 /// Properties:
 /// * [email] 
 /// * [password] 
+/// * [code] 
+/// * [turnstileToken] - Required for web requests. Native clients use verified device attestation.
 @BuiltValue()
 abstract class LoginRequest implements Built<LoginRequest, LoginRequestBuilder> {
   @BuiltValueField(wireName: r'email')
@@ -20,6 +22,13 @@ abstract class LoginRequest implements Built<LoginRequest, LoginRequestBuilder> 
 
   @BuiltValueField(wireName: r'password')
   String get password;
+
+  @BuiltValueField(wireName: r'code')
+  String? get code;
+
+  /// Required for web requests. Native clients use verified device attestation.
+  @BuiltValueField(wireName: r'turnstileToken')
+  String? get turnstileToken;
 
   LoginRequest._();
 
@@ -54,6 +63,20 @@ class _$LoginRequestSerializer implements PrimitiveSerializer<LoginRequest> {
       object.password,
       specifiedType: const FullType(String),
     );
+    if (object.code != null) {
+      yield r'code';
+      yield serializers.serialize(
+        object.code,
+        specifiedType: const FullType(String),
+      );
+    }
+    if (object.turnstileToken != null) {
+      yield r'turnstileToken';
+      yield serializers.serialize(
+        object.turnstileToken,
+        specifiedType: const FullType(String),
+      );
+    }
   }
 
   @override
@@ -90,6 +113,20 @@ class _$LoginRequestSerializer implements PrimitiveSerializer<LoginRequest> {
             specifiedType: const FullType(String),
           ) as String;
           result.password = valueDes;
+          break;
+        case r'code':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(String),
+          ) as String;
+          result.code = valueDes;
+          break;
+        case r'turnstileToken':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(String),
+          ) as String;
+          result.turnstileToken = valueDes;
           break;
         default:
           unhandled.add(key);

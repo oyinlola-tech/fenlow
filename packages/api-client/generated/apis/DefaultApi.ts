@@ -15,36 +15,252 @@
 
 import * as runtime from '../runtime';
 import type {
+  ActivityPage,
+  BillingCheckoutRequest,
+  BillingCheckoutResponse,
+  BillingOverview,
+  BillingPrice,
+  ContainerRequest,
+  ConversationMute,
+  ConversationSummary,
+  CreateConversationRequest,
+  CreateMediaArchive202Response,
+  CreateMediaArchiveRequest,
+  CreatedShare,
+  CustomerSearch,
+  CustomerSecurity,
+  DownloadURL,
+  EmailCodeRequest,
+  EnrollIOSDeviceRequest,
+  GetMediaArchive200Response,
   InviteRequest,
+  IssueIOSDeviceChallenge200Response,
+  IssueIOSDeviceChallengeRequest,
+  LibraryContainer,
   LoginRequest,
   LoginResponse,
+  MediaFile,
   Member,
+  MessageNotification,
+  NativePushRequest,
+  NotificationSettings,
+  NotificationSettingsRequest,
+  PasskeyFinish,
+  PasskeyOptions,
+  PasskeyResponse,
+  PasswordResetConfirm,
+  PasswordResetRequest,
+  PlatformOverview,
+  PostV1AdminBillingPricesRequest,
+  PostV1AuthSecurityAuthenticatorBegin200Response,
+  PostV1AuthSecurityAuthenticatorBeginRequest,
+  PostV1AuthSecurityAuthenticatorConfirmRequest,
+  PostV1AuthSecurityAuthenticatorDisableRequest,
+  PostV1AuthSecurityPasskeyBeginRequest,
+  PostV1AuthSecurityPasskeyStepupFinish200Response,
+  PostV1AuthSecurityPasswordRequest,
+  PostV1PushSubscriptionsRemoveRequest,
+  PostV1PushSubscriptionsRequest,
   RegisterRequest,
   RegistrationResponse,
+  RemoveNativePushRequest,
+  RequestPasswordReset202Response,
   RoleRequest,
+  SearchRequestAuditRequest,
+  SendMessageRequest,
+  SharePassword,
+  ShareRequest,
+  ShareSummary,
+  SignupReviewRequest,
+  StaffAuditEvent,
+  StaffEnrollmentRequest,
+  StaffEnrollmentResponse,
+  StaffInviteRequest,
+  StaffList,
+  StaffLoginRequest,
+  StaffLoginResponse,
+  StaffPermissionsRequest,
+  StaffProof,
+  StaffSupportNote,
+  StaffSupportNoteRequest,
+  StaffSupportRequest,
+  StorageUsage,
+  SupportView,
+  SystemHealth,
   TokenRequest,
+  TrialCampaignActionRequest,
+  TrialCampaignCreateRequest,
+  UploadPlan,
+  UploadRequest,
+  UploadRequestSettings,
+  UploadRequestSummary,
   Workspace,
+  WorkspaceMessage,
   WorkspaceRequest,
 } from '../models/index';
 import {
+    ActivityPageFromJSON,
+    ActivityPageToJSON,
+    BillingCheckoutRequestFromJSON,
+    BillingCheckoutRequestToJSON,
+    BillingCheckoutResponseFromJSON,
+    BillingCheckoutResponseToJSON,
+    BillingOverviewFromJSON,
+    BillingOverviewToJSON,
+    BillingPriceFromJSON,
+    BillingPriceToJSON,
+    ContainerRequestFromJSON,
+    ContainerRequestToJSON,
+    ConversationMuteFromJSON,
+    ConversationMuteToJSON,
+    ConversationSummaryFromJSON,
+    ConversationSummaryToJSON,
+    CreateConversationRequestFromJSON,
+    CreateConversationRequestToJSON,
+    CreateMediaArchive202ResponseFromJSON,
+    CreateMediaArchive202ResponseToJSON,
+    CreateMediaArchiveRequestFromJSON,
+    CreateMediaArchiveRequestToJSON,
+    CreatedShareFromJSON,
+    CreatedShareToJSON,
+    CustomerSearchFromJSON,
+    CustomerSearchToJSON,
+    CustomerSecurityFromJSON,
+    CustomerSecurityToJSON,
+    DownloadURLFromJSON,
+    DownloadURLToJSON,
+    EmailCodeRequestFromJSON,
+    EmailCodeRequestToJSON,
+    EnrollIOSDeviceRequestFromJSON,
+    EnrollIOSDeviceRequestToJSON,
+    GetMediaArchive200ResponseFromJSON,
+    GetMediaArchive200ResponseToJSON,
     InviteRequestFromJSON,
     InviteRequestToJSON,
+    IssueIOSDeviceChallenge200ResponseFromJSON,
+    IssueIOSDeviceChallenge200ResponseToJSON,
+    IssueIOSDeviceChallengeRequestFromJSON,
+    IssueIOSDeviceChallengeRequestToJSON,
+    LibraryContainerFromJSON,
+    LibraryContainerToJSON,
     LoginRequestFromJSON,
     LoginRequestToJSON,
     LoginResponseFromJSON,
     LoginResponseToJSON,
+    MediaFileFromJSON,
+    MediaFileToJSON,
     MemberFromJSON,
     MemberToJSON,
+    MessageNotificationFromJSON,
+    MessageNotificationToJSON,
+    NativePushRequestFromJSON,
+    NativePushRequestToJSON,
+    NotificationSettingsFromJSON,
+    NotificationSettingsToJSON,
+    NotificationSettingsRequestFromJSON,
+    NotificationSettingsRequestToJSON,
+    PasskeyFinishFromJSON,
+    PasskeyFinishToJSON,
+    PasskeyOptionsFromJSON,
+    PasskeyOptionsToJSON,
+    PasskeyResponseFromJSON,
+    PasskeyResponseToJSON,
+    PasswordResetConfirmFromJSON,
+    PasswordResetConfirmToJSON,
+    PasswordResetRequestFromJSON,
+    PasswordResetRequestToJSON,
+    PlatformOverviewFromJSON,
+    PlatformOverviewToJSON,
+    PostV1AdminBillingPricesRequestFromJSON,
+    PostV1AdminBillingPricesRequestToJSON,
+    PostV1AuthSecurityAuthenticatorBegin200ResponseFromJSON,
+    PostV1AuthSecurityAuthenticatorBegin200ResponseToJSON,
+    PostV1AuthSecurityAuthenticatorBeginRequestFromJSON,
+    PostV1AuthSecurityAuthenticatorBeginRequestToJSON,
+    PostV1AuthSecurityAuthenticatorConfirmRequestFromJSON,
+    PostV1AuthSecurityAuthenticatorConfirmRequestToJSON,
+    PostV1AuthSecurityAuthenticatorDisableRequestFromJSON,
+    PostV1AuthSecurityAuthenticatorDisableRequestToJSON,
+    PostV1AuthSecurityPasskeyBeginRequestFromJSON,
+    PostV1AuthSecurityPasskeyBeginRequestToJSON,
+    PostV1AuthSecurityPasskeyStepupFinish200ResponseFromJSON,
+    PostV1AuthSecurityPasskeyStepupFinish200ResponseToJSON,
+    PostV1AuthSecurityPasswordRequestFromJSON,
+    PostV1AuthSecurityPasswordRequestToJSON,
+    PostV1PushSubscriptionsRemoveRequestFromJSON,
+    PostV1PushSubscriptionsRemoveRequestToJSON,
+    PostV1PushSubscriptionsRequestFromJSON,
+    PostV1PushSubscriptionsRequestToJSON,
     RegisterRequestFromJSON,
     RegisterRequestToJSON,
     RegistrationResponseFromJSON,
     RegistrationResponseToJSON,
+    RemoveNativePushRequestFromJSON,
+    RemoveNativePushRequestToJSON,
+    RequestPasswordReset202ResponseFromJSON,
+    RequestPasswordReset202ResponseToJSON,
     RoleRequestFromJSON,
     RoleRequestToJSON,
+    SearchRequestAuditRequestFromJSON,
+    SearchRequestAuditRequestToJSON,
+    SendMessageRequestFromJSON,
+    SendMessageRequestToJSON,
+    SharePasswordFromJSON,
+    SharePasswordToJSON,
+    ShareRequestFromJSON,
+    ShareRequestToJSON,
+    ShareSummaryFromJSON,
+    ShareSummaryToJSON,
+    SignupReviewRequestFromJSON,
+    SignupReviewRequestToJSON,
+    StaffAuditEventFromJSON,
+    StaffAuditEventToJSON,
+    StaffEnrollmentRequestFromJSON,
+    StaffEnrollmentRequestToJSON,
+    StaffEnrollmentResponseFromJSON,
+    StaffEnrollmentResponseToJSON,
+    StaffInviteRequestFromJSON,
+    StaffInviteRequestToJSON,
+    StaffListFromJSON,
+    StaffListToJSON,
+    StaffLoginRequestFromJSON,
+    StaffLoginRequestToJSON,
+    StaffLoginResponseFromJSON,
+    StaffLoginResponseToJSON,
+    StaffPermissionsRequestFromJSON,
+    StaffPermissionsRequestToJSON,
+    StaffProofFromJSON,
+    StaffProofToJSON,
+    StaffSupportNoteFromJSON,
+    StaffSupportNoteToJSON,
+    StaffSupportNoteRequestFromJSON,
+    StaffSupportNoteRequestToJSON,
+    StaffSupportRequestFromJSON,
+    StaffSupportRequestToJSON,
+    StorageUsageFromJSON,
+    StorageUsageToJSON,
+    SupportViewFromJSON,
+    SupportViewToJSON,
+    SystemHealthFromJSON,
+    SystemHealthToJSON,
     TokenRequestFromJSON,
     TokenRequestToJSON,
+    TrialCampaignActionRequestFromJSON,
+    TrialCampaignActionRequestToJSON,
+    TrialCampaignCreateRequestFromJSON,
+    TrialCampaignCreateRequestToJSON,
+    UploadPlanFromJSON,
+    UploadPlanToJSON,
+    UploadRequestFromJSON,
+    UploadRequestToJSON,
+    UploadRequestSettingsFromJSON,
+    UploadRequestSettingsToJSON,
+    UploadRequestSummaryFromJSON,
+    UploadRequestSummaryToJSON,
     WorkspaceFromJSON,
     WorkspaceToJSON,
+    WorkspaceMessageFromJSON,
+    WorkspaceMessageToJSON,
     WorkspaceRequestFromJSON,
     WorkspaceRequestToJSON,
 } from '../models/index';
@@ -53,8 +269,150 @@ export interface AcceptInvitationRequest {
     tokenRequest: TokenRequest;
 }
 
+export interface AccessShareRequest {
+    token: string;
+    sharePassword: SharePassword;
+}
+
+export interface ActOnTrialCampaignRequest {
+    id: string;
+    action: ActOnTrialCampaignActionEnum;
+    trialCampaignActionRequest: TrialCampaignActionRequest;
+}
+
+export interface AddConversationParticipantRequest {
+    id: string;
+    conversation: string;
+    member: string;
+}
+
+export interface AddSupportNoteRequest {
+    id: string;
+    staffSupportNoteRequest: StaffSupportNoteRequest;
+}
+
+export interface AttachContainerFileRequest {
+    id: string;
+    kind: AttachContainerFileKindEnum;
+    container: string;
+    file: string;
+}
+
+export interface BeginStaffEnrollmentRequest {
+    staffEnrollmentRequest: StaffEnrollmentRequest;
+}
+
+export interface CompleteGuestUploadRequest {
+    token: string;
+    file: string;
+}
+
+export interface CompleteStaffEnrollmentRequest {
+    staffEnrollmentRequest: StaffEnrollmentRequest;
+}
+
+export interface CompleteUploadRequest {
+    id: string;
+    file: string;
+}
+
+export interface ConnectConversationRequest {
+    id: string;
+    conversation: string;
+}
+
+export interface ConversationMutedRequest {
+    id: string;
+    conversation: string;
+}
+
+export interface CreateBillingCheckoutRequest {
+    id: string;
+    billingCheckoutRequest: BillingCheckoutRequest;
+}
+
+export interface CreateConversationOperationRequest {
+    id: string;
+    createConversationRequest: CreateConversationRequest;
+}
+
+export interface CreateLibraryContainerRequest {
+    id: string;
+    kind: CreateLibraryContainerKindEnum;
+    containerRequest: ContainerRequest;
+}
+
+export interface CreateMediaArchiveOperationRequest {
+    id: string;
+    createMediaArchiveRequest: CreateMediaArchiveRequest;
+}
+
+export interface CreateShareRequest {
+    id: string;
+    shareRequest: ShareRequest;
+}
+
+export interface CreateTrialCampaignRequest {
+    trialCampaignCreateRequest: TrialCampaignCreateRequest;
+}
+
+export interface CreateUploadRequestRequest {
+    id: string;
+    uploadRequestSettings: UploadRequestSettings;
+}
+
 export interface CreateWorkspaceRequest {
     workspaceRequest: WorkspaceRequest;
+}
+
+export interface DeleteLibraryContainerRequest {
+    id: string;
+    kind: DeleteLibraryContainerKindEnum;
+    container: string;
+}
+
+export interface DetachContainerFileRequest {
+    id: string;
+    kind: DetachContainerFileKindEnum;
+    container: string;
+    file: string;
+}
+
+export interface DownloadMediaRequest {
+    id: string;
+    file: string;
+}
+
+export interface DownloadSharedFileRequest {
+    token: string;
+    file: string;
+    sharePassword: SharePassword;
+}
+
+export interface EndSupportRequest {
+    id: string;
+}
+
+export interface EnrollIOSDeviceOperationRequest {
+    enrollIOSDeviceRequest: EnrollIOSDeviceRequest;
+}
+
+export interface GetBillingRequest {
+    id: string;
+    country?: string;
+}
+
+export interface GetMediaArchiveRequest {
+    id: string;
+    archive: string;
+}
+
+export interface GetStorageUsageRequest {
+    id: string;
+}
+
+export interface GetSupportRequest {
+    id: string;
 }
 
 export interface InviteMemberRequest {
@@ -62,7 +420,75 @@ export interface InviteMemberRequest {
     inviteRequest: InviteRequest;
 }
 
+export interface InviteStaffRequest {
+    staffInviteRequest: StaffInviteRequest;
+}
+
+export interface IssueIOSDeviceChallengeOperationRequest {
+    issueIOSDeviceChallengeRequest: IssueIOSDeviceChallengeRequest;
+}
+
+export interface ListClientAccessRequest {
+    id: string;
+    cursor?: string;
+    action?: string;
+    target?: string;
+    share?: string;
+    file?: string;
+}
+
+export interface ListContainerFilesRequest {
+    id: string;
+    kind: ListContainerFilesKindEnum;
+    container: string;
+}
+
+export interface ListConversationMessagesRequest {
+    id: string;
+    conversation: string;
+    after?: number;
+}
+
+export interface ListConversationsRequest {
+    id: string;
+}
+
+export interface ListLibraryContainersRequest {
+    id: string;
+    kind: ListLibraryContainersKindEnum;
+}
+
+export interface ListMediaRequest {
+    id: string;
+    before?: string;
+}
+
 export interface ListMembersRequest {
+    id: string;
+}
+
+export interface ListSharesRequest {
+    id: string;
+}
+
+export interface ListSupportNotesRequest {
+    id: string;
+}
+
+export interface ListUploadRequestsRequest {
+    id: string;
+}
+
+export interface ListWorkspaceActivityRequest {
+    id: string;
+    cursor?: string;
+    action?: string;
+    target?: string;
+    share?: string;
+    file?: string;
+}
+
+export interface ListWorkspaceMessagesRequest {
     id: string;
 }
 
@@ -71,13 +497,199 @@ export interface LoginOperationRequest {
     xFenlowClient?: string;
 }
 
+export interface MessageNotificationsRequest {
+    id: string;
+    before?: string;
+}
+
+export interface PostV1AdminBillingPricesOperationRequest {
+    postV1AdminBillingPricesRequest: PostV1AdminBillingPricesRequest;
+}
+
+export interface PostV1AuthPasskeyLoginFinishRequest {
+    passkeyFinish: PasskeyFinish;
+}
+
+export interface PostV1AuthSecurityAuthenticatorBeginOperationRequest {
+    postV1AuthSecurityAuthenticatorBeginRequest: PostV1AuthSecurityAuthenticatorBeginRequest;
+}
+
+export interface PostV1AuthSecurityAuthenticatorConfirmOperationRequest {
+    postV1AuthSecurityAuthenticatorConfirmRequest: PostV1AuthSecurityAuthenticatorConfirmRequest;
+}
+
+export interface PostV1AuthSecurityAuthenticatorDisableOperationRequest {
+    postV1AuthSecurityAuthenticatorDisableRequest: PostV1AuthSecurityAuthenticatorDisableRequest;
+}
+
+export interface PostV1AuthSecurityPasskeyBeginOperationRequest {
+    postV1AuthSecurityPasskeyBeginRequest: PostV1AuthSecurityPasskeyBeginRequest;
+}
+
+export interface PostV1AuthSecurityPasskeyFinishRequest {
+    passkeyResponse: PasskeyResponse;
+}
+
+export interface PostV1AuthSecurityPasskeyRemoveFinishRequest {
+    passkeyResponse: PasskeyResponse;
+}
+
+export interface PostV1AuthSecurityPasskeyStepupFinishRequest {
+    passkeyResponse: PasskeyResponse;
+}
+
+export interface PostV1AuthSecurityPasswordOperationRequest {
+    postV1AuthSecurityPasswordRequest: PostV1AuthSecurityPasswordRequest;
+}
+
+export interface PostV1AuthSecurityVerifySensitiveRequest {
+    postV1AuthSecurityPasskeyBeginRequest: PostV1AuthSecurityPasskeyBeginRequest;
+}
+
+export interface PostV1NotificationSettingsRequest {
+    notificationSettingsRequest: NotificationSettingsRequest;
+}
+
+export interface PostV1PushSubscriptionsOperationRequest {
+    postV1PushSubscriptionsRequest: PostV1PushSubscriptionsRequest;
+}
+
+export interface PostV1PushSubscriptionsRemoveOperationRequest {
+    postV1PushSubscriptionsRemoveRequest: PostV1PushSubscriptionsRemoveRequest;
+}
+
+export interface PreviewMediaRequest {
+    id: string;
+    file: string;
+    kind: PreviewMediaKindEnum;
+}
+
+export interface ReadMessageNotificationRequest {
+    id: string;
+    notification: string;
+}
+
+export interface ReceiveBachsWebhookRequest {
+    xBachsSignatureV2: string;
+    requestBody: { [key: string]: any; };
+}
+
+export interface RecordActivityExportRequest {
+    id: string;
+}
+
 export interface RegisterOperationRequest {
     registerRequest: RegisterRequest;
+}
+
+export interface RegisterNativePushRequest {
+    nativePushRequest: NativePushRequest;
+}
+
+export interface RemoveConversationParticipantRequest {
+    id: string;
+    conversation: string;
+    member: string;
 }
 
 export interface RemoveMemberRequest {
     id: string;
     member: string;
+}
+
+export interface RemoveNativePushOperationRequest {
+    removeNativePushRequest: RemoveNativePushRequest;
+}
+
+export interface RenameLibraryContainerRequest {
+    id: string;
+    kind: RenameLibraryContainerKindEnum;
+    container: string;
+    containerRequest: ContainerRequest;
+}
+
+export interface RequestPasswordResetRequest {
+    passwordResetRequest: PasswordResetRequest;
+}
+
+export interface ResendVerificationRequest {
+    passwordResetRequest: PasswordResetRequest;
+}
+
+export interface ResetPasswordRequest {
+    passwordResetConfirm: PasswordResetConfirm;
+}
+
+export interface ResumeGuestUploadRequest {
+    token: string;
+    file: string;
+}
+
+export interface ResumeUploadRequest {
+    id: string;
+    file: string;
+}
+
+export interface ReviewSignupEligibilityRequest {
+    id: string;
+    signupReviewRequest: SignupReviewRequest;
+}
+
+export interface RevokeShareRequest {
+    id: string;
+    file: string;
+}
+
+export interface RevokeStaffRequest {
+    id: string;
+    staffProof: StaffProof;
+}
+
+export interface RevokeUploadRequestRequest {
+    id: string;
+    file: string;
+}
+
+export interface SearchCustomersRequest {
+    q: string;
+}
+
+export interface SearchRequestAuditOperationRequest {
+    searchRequestAuditRequest: SearchRequestAuditRequest;
+}
+
+export interface SendWorkspaceMessageRequest {
+    id: string;
+    sendMessageRequest: SendMessageRequest;
+}
+
+export interface SetConversationMutedRequest {
+    id: string;
+    conversation: string;
+    conversationMute: ConversationMute;
+}
+
+export interface SetStaffPermissionsRequest {
+    id: string;
+    staffPermissionsRequest: StaffPermissionsRequest;
+}
+
+export interface StaffLoginOperationRequest {
+    staffLoginRequest: StaffLoginRequest;
+}
+
+export interface StartGuestUploadRequest {
+    token: string;
+    uploadRequest: UploadRequest;
+}
+
+export interface StartSupportRequest {
+    staffSupportRequest: StaffSupportRequest;
+}
+
+export interface StartUploadRequest {
+    id: string;
+    uploadRequest: UploadRequest;
 }
 
 export interface UpdateMemberRequest {
@@ -88,6 +700,14 @@ export interface UpdateMemberRequest {
 
 export interface VerifyEmailRequest {
     tokenRequest: TokenRequest;
+}
+
+export interface VerifyEmailCodeRequest {
+    emailCodeRequest: EmailCodeRequest;
+}
+
+export interface WorkspaceMessageSocketRequest {
+    id: string;
 }
 
 /**
@@ -141,6 +761,923 @@ export class DefaultApi extends runtime.BaseAPI {
 
     /**
      */
+    async accessShareRaw(requestParameters: AccessShareRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<MediaFile>>> {
+        if (requestParameters['token'] == null) {
+            throw new runtime.RequiredError(
+                'token',
+                'Required parameter "token" was null or undefined when calling accessShare().'
+            );
+        }
+
+        if (requestParameters['sharePassword'] == null) {
+            throw new runtime.RequiredError(
+                'sharePassword',
+                'Required parameter "sharePassword" was null or undefined when calling accessShare().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/v1/shares/{token}/access`;
+        urlPath = urlPath.replace(`{${"token"}}`, encodeURIComponent(String(requestParameters['token'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: SharePasswordToJSON(requestParameters['sharePassword']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(MediaFileFromJSON));
+    }
+
+    /**
+     */
+    async accessShare(requestParameters: AccessShareRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<MediaFile>> {
+        const response = await this.accessShareRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async actOnTrialCampaignRaw(requestParameters: ActOnTrialCampaignRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling actOnTrialCampaign().'
+            );
+        }
+
+        if (requestParameters['action'] == null) {
+            throw new runtime.RequiredError(
+                'action',
+                'Required parameter "action" was null or undefined when calling actOnTrialCampaign().'
+            );
+        }
+
+        if (requestParameters['trialCampaignActionRequest'] == null) {
+            throw new runtime.RequiredError(
+                'trialCampaignActionRequest',
+                'Required parameter "trialCampaignActionRequest" was null or undefined when calling actOnTrialCampaign().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("staffBearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/admin/trial-campaigns/{id}/{action}`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"action"}}`, encodeURIComponent(String(requestParameters['action'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: TrialCampaignActionRequestToJSON(requestParameters['trialCampaignActionRequest']),
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async actOnTrialCampaign(requestParameters: ActOnTrialCampaignRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.actOnTrialCampaignRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     */
+    async addConversationParticipantRaw(requestParameters: AddConversationParticipantRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addConversationParticipant().'
+            );
+        }
+
+        if (requestParameters['conversation'] == null) {
+            throw new runtime.RequiredError(
+                'conversation',
+                'Required parameter "conversation" was null or undefined when calling addConversationParticipant().'
+            );
+        }
+
+        if (requestParameters['member'] == null) {
+            throw new runtime.RequiredError(
+                'member',
+                'Required parameter "member" was null or undefined when calling addConversationParticipant().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/conversations/{conversation}/members/{member}`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"conversation"}}`, encodeURIComponent(String(requestParameters['conversation'])));
+        urlPath = urlPath.replace(`{${"member"}}`, encodeURIComponent(String(requestParameters['member'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'PUT',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async addConversationParticipant(requestParameters: AddConversationParticipantRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.addConversationParticipantRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     */
+    async addSupportNoteRaw(requestParameters: AddSupportNoteRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addSupportNote().'
+            );
+        }
+
+        if (requestParameters['staffSupportNoteRequest'] == null) {
+            throw new runtime.RequiredError(
+                'staffSupportNoteRequest',
+                'Required parameter "staffSupportNoteRequest" was null or undefined when calling addSupportNote().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("staffBearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/admin/support/{id}/notes`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: StaffSupportNoteRequestToJSON(requestParameters['staffSupportNoteRequest']),
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async addSupportNote(requestParameters: AddSupportNoteRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.addSupportNoteRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     */
+    async attachContainerFileRaw(requestParameters: AttachContainerFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling attachContainerFile().'
+            );
+        }
+
+        if (requestParameters['kind'] == null) {
+            throw new runtime.RequiredError(
+                'kind',
+                'Required parameter "kind" was null or undefined when calling attachContainerFile().'
+            );
+        }
+
+        if (requestParameters['container'] == null) {
+            throw new runtime.RequiredError(
+                'container',
+                'Required parameter "container" was null or undefined when calling attachContainerFile().'
+            );
+        }
+
+        if (requestParameters['file'] == null) {
+            throw new runtime.RequiredError(
+                'file',
+                'Required parameter "file" was null or undefined when calling attachContainerFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/library/{kind}/{container}/files/{file}`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"kind"}}`, encodeURIComponent(String(requestParameters['kind'])));
+        urlPath = urlPath.replace(`{${"container"}}`, encodeURIComponent(String(requestParameters['container'])));
+        urlPath = urlPath.replace(`{${"file"}}`, encodeURIComponent(String(requestParameters['file'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'PUT',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async attachContainerFile(requestParameters: AttachContainerFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.attachContainerFileRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     */
+    async beginStaffEnrollmentRaw(requestParameters: BeginStaffEnrollmentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<StaffEnrollmentResponse>> {
+        if (requestParameters['staffEnrollmentRequest'] == null) {
+            throw new runtime.RequiredError(
+                'staffEnrollmentRequest',
+                'Required parameter "staffEnrollmentRequest" was null or undefined when calling beginStaffEnrollment().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/v1/admin/enrollment/begin`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: StaffEnrollmentRequestToJSON(requestParameters['staffEnrollmentRequest']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => StaffEnrollmentResponseFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async beginStaffEnrollment(requestParameters: BeginStaffEnrollmentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<StaffEnrollmentResponse> {
+        const response = await this.beginStaffEnrollmentRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async completeGuestUploadRaw(requestParameters: CompleteGuestUploadRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['token'] == null) {
+            throw new runtime.RequiredError(
+                'token',
+                'Required parameter "token" was null or undefined when calling completeGuestUpload().'
+            );
+        }
+
+        if (requestParameters['file'] == null) {
+            throw new runtime.RequiredError(
+                'file',
+                'Required parameter "file" was null or undefined when calling completeGuestUpload().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/v1/upload-requests/{token}/uploads/{file}/complete`;
+        urlPath = urlPath.replace(`{${"token"}}`, encodeURIComponent(String(requestParameters['token'])));
+        urlPath = urlPath.replace(`{${"file"}}`, encodeURIComponent(String(requestParameters['file'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async completeGuestUpload(requestParameters: CompleteGuestUploadRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.completeGuestUploadRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     */
+    async completeStaffEnrollmentRaw(requestParameters: CompleteStaffEnrollmentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['staffEnrollmentRequest'] == null) {
+            throw new runtime.RequiredError(
+                'staffEnrollmentRequest',
+                'Required parameter "staffEnrollmentRequest" was null or undefined when calling completeStaffEnrollment().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/v1/admin/enrollment/complete`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: StaffEnrollmentRequestToJSON(requestParameters['staffEnrollmentRequest']),
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async completeStaffEnrollment(requestParameters: CompleteStaffEnrollmentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.completeStaffEnrollmentRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     */
+    async completeUploadRaw(requestParameters: CompleteUploadRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling completeUpload().'
+            );
+        }
+
+        if (requestParameters['file'] == null) {
+            throw new runtime.RequiredError(
+                'file',
+                'Required parameter "file" was null or undefined when calling completeUpload().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/uploads/{file}/complete`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"file"}}`, encodeURIComponent(String(requestParameters['file'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async completeUpload(requestParameters: CompleteUploadRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.completeUploadRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     */
+    async connectConversationRaw(requestParameters: ConnectConversationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling connectConversation().'
+            );
+        }
+
+        if (requestParameters['conversation'] == null) {
+            throw new runtime.RequiredError(
+                'conversation',
+                'Required parameter "conversation" was null or undefined when calling connectConversation().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/conversations/{conversation}/socket`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"conversation"}}`, encodeURIComponent(String(requestParameters['conversation'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async connectConversation(requestParameters: ConnectConversationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.connectConversationRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     */
+    async conversationMutedRaw(requestParameters: ConversationMutedRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ConversationMute>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling conversationMuted().'
+            );
+        }
+
+        if (requestParameters['conversation'] == null) {
+            throw new runtime.RequiredError(
+                'conversation',
+                'Required parameter "conversation" was null or undefined when calling conversationMuted().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/conversations/{conversation}/mute`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"conversation"}}`, encodeURIComponent(String(requestParameters['conversation'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => ConversationMuteFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async conversationMuted(requestParameters: ConversationMutedRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ConversationMute> {
+        const response = await this.conversationMutedRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async createBillingCheckoutRaw(requestParameters: CreateBillingCheckoutRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<BillingCheckoutResponse>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling createBillingCheckout().'
+            );
+        }
+
+        if (requestParameters['billingCheckoutRequest'] == null) {
+            throw new runtime.RequiredError(
+                'billingCheckoutRequest',
+                'Required parameter "billingCheckoutRequest" was null or undefined when calling createBillingCheckout().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/billing/checkout`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: BillingCheckoutRequestToJSON(requestParameters['billingCheckoutRequest']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => BillingCheckoutResponseFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async createBillingCheckout(requestParameters: CreateBillingCheckoutRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<BillingCheckoutResponse> {
+        const response = await this.createBillingCheckoutRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async createConversationRaw(requestParameters: CreateConversationOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ConversationSummary>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling createConversation().'
+            );
+        }
+
+        if (requestParameters['createConversationRequest'] == null) {
+            throw new runtime.RequiredError(
+                'createConversationRequest',
+                'Required parameter "createConversationRequest" was null or undefined when calling createConversation().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/conversations`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: CreateConversationRequestToJSON(requestParameters['createConversationRequest']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => ConversationSummaryFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async createConversation(requestParameters: CreateConversationOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ConversationSummary> {
+        const response = await this.createConversationRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async createLibraryContainerRaw(requestParameters: CreateLibraryContainerRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<LibraryContainer>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling createLibraryContainer().'
+            );
+        }
+
+        if (requestParameters['kind'] == null) {
+            throw new runtime.RequiredError(
+                'kind',
+                'Required parameter "kind" was null or undefined when calling createLibraryContainer().'
+            );
+        }
+
+        if (requestParameters['containerRequest'] == null) {
+            throw new runtime.RequiredError(
+                'containerRequest',
+                'Required parameter "containerRequest" was null or undefined when calling createLibraryContainer().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/library/{kind}`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"kind"}}`, encodeURIComponent(String(requestParameters['kind'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: ContainerRequestToJSON(requestParameters['containerRequest']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => LibraryContainerFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async createLibraryContainer(requestParameters: CreateLibraryContainerRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<LibraryContainer> {
+        const response = await this.createLibraryContainerRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async createMediaArchiveRaw(requestParameters: CreateMediaArchiveOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CreateMediaArchive202Response>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling createMediaArchive().'
+            );
+        }
+
+        if (requestParameters['createMediaArchiveRequest'] == null) {
+            throw new runtime.RequiredError(
+                'createMediaArchiveRequest',
+                'Required parameter "createMediaArchiveRequest" was null or undefined when calling createMediaArchive().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/media/archives`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: CreateMediaArchiveRequestToJSON(requestParameters['createMediaArchiveRequest']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => CreateMediaArchive202ResponseFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async createMediaArchive(requestParameters: CreateMediaArchiveOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CreateMediaArchive202Response> {
+        const response = await this.createMediaArchiveRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async createShareRaw(requestParameters: CreateShareRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CreatedShare>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling createShare().'
+            );
+        }
+
+        if (requestParameters['shareRequest'] == null) {
+            throw new runtime.RequiredError(
+                'shareRequest',
+                'Required parameter "shareRequest" was null or undefined when calling createShare().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/shares`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: ShareRequestToJSON(requestParameters['shareRequest']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => CreatedShareFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async createShare(requestParameters: CreateShareRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CreatedShare> {
+        const response = await this.createShareRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async createTrialCampaignRaw(requestParameters: CreateTrialCampaignRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['trialCampaignCreateRequest'] == null) {
+            throw new runtime.RequiredError(
+                'trialCampaignCreateRequest',
+                'Required parameter "trialCampaignCreateRequest" was null or undefined when calling createTrialCampaign().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("staffBearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/admin/trial-campaigns`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: TrialCampaignCreateRequestToJSON(requestParameters['trialCampaignCreateRequest']),
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async createTrialCampaign(requestParameters: CreateTrialCampaignRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.createTrialCampaignRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     */
+    async createUploadRequestRaw(requestParameters: CreateUploadRequestRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CreatedShare>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling createUploadRequest().'
+            );
+        }
+
+        if (requestParameters['uploadRequestSettings'] == null) {
+            throw new runtime.RequiredError(
+                'uploadRequestSettings',
+                'Required parameter "uploadRequestSettings" was null or undefined when calling createUploadRequest().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/upload-requests`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: UploadRequestSettingsToJSON(requestParameters['uploadRequestSettings']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => CreatedShareFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async createUploadRequest(requestParameters: CreateUploadRequestRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CreatedShare> {
+        const response = await this.createUploadRequestRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
     async createWorkspaceRaw(requestParameters: CreateWorkspaceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Workspace>> {
         if (requestParameters['workspaceRequest'] == null) {
             throw new runtime.RequiredError(
@@ -181,6 +1718,671 @@ export class DefaultApi extends runtime.BaseAPI {
      */
     async createWorkspace(requestParameters: CreateWorkspaceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Workspace> {
         const response = await this.createWorkspaceRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async deleteLibraryContainerRaw(requestParameters: DeleteLibraryContainerRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling deleteLibraryContainer().'
+            );
+        }
+
+        if (requestParameters['kind'] == null) {
+            throw new runtime.RequiredError(
+                'kind',
+                'Required parameter "kind" was null or undefined when calling deleteLibraryContainer().'
+            );
+        }
+
+        if (requestParameters['container'] == null) {
+            throw new runtime.RequiredError(
+                'container',
+                'Required parameter "container" was null or undefined when calling deleteLibraryContainer().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/library/{kind}/{container}`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"kind"}}`, encodeURIComponent(String(requestParameters['kind'])));
+        urlPath = urlPath.replace(`{${"container"}}`, encodeURIComponent(String(requestParameters['container'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async deleteLibraryContainer(requestParameters: DeleteLibraryContainerRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.deleteLibraryContainerRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     */
+    async detachContainerFileRaw(requestParameters: DetachContainerFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling detachContainerFile().'
+            );
+        }
+
+        if (requestParameters['kind'] == null) {
+            throw new runtime.RequiredError(
+                'kind',
+                'Required parameter "kind" was null or undefined when calling detachContainerFile().'
+            );
+        }
+
+        if (requestParameters['container'] == null) {
+            throw new runtime.RequiredError(
+                'container',
+                'Required parameter "container" was null or undefined when calling detachContainerFile().'
+            );
+        }
+
+        if (requestParameters['file'] == null) {
+            throw new runtime.RequiredError(
+                'file',
+                'Required parameter "file" was null or undefined when calling detachContainerFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/library/{kind}/{container}/files/{file}`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"kind"}}`, encodeURIComponent(String(requestParameters['kind'])));
+        urlPath = urlPath.replace(`{${"container"}}`, encodeURIComponent(String(requestParameters['container'])));
+        urlPath = urlPath.replace(`{${"file"}}`, encodeURIComponent(String(requestParameters['file'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async detachContainerFile(requestParameters: DetachContainerFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.detachContainerFileRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     */
+    async downloadMediaRaw(requestParameters: DownloadMediaRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DownloadURL>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling downloadMedia().'
+            );
+        }
+
+        if (requestParameters['file'] == null) {
+            throw new runtime.RequiredError(
+                'file',
+                'Required parameter "file" was null or undefined when calling downloadMedia().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/media/{file}/download`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"file"}}`, encodeURIComponent(String(requestParameters['file'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => DownloadURLFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async downloadMedia(requestParameters: DownloadMediaRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DownloadURL> {
+        const response = await this.downloadMediaRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async downloadSharedFileRaw(requestParameters: DownloadSharedFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DownloadURL>> {
+        if (requestParameters['token'] == null) {
+            throw new runtime.RequiredError(
+                'token',
+                'Required parameter "token" was null or undefined when calling downloadSharedFile().'
+            );
+        }
+
+        if (requestParameters['file'] == null) {
+            throw new runtime.RequiredError(
+                'file',
+                'Required parameter "file" was null or undefined when calling downloadSharedFile().'
+            );
+        }
+
+        if (requestParameters['sharePassword'] == null) {
+            throw new runtime.RequiredError(
+                'sharePassword',
+                'Required parameter "sharePassword" was null or undefined when calling downloadSharedFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/v1/shares/{token}/files/{file}/download`;
+        urlPath = urlPath.replace(`{${"token"}}`, encodeURIComponent(String(requestParameters['token'])));
+        urlPath = urlPath.replace(`{${"file"}}`, encodeURIComponent(String(requestParameters['file'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: SharePasswordToJSON(requestParameters['sharePassword']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => DownloadURLFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async downloadSharedFile(requestParameters: DownloadSharedFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DownloadURL> {
+        const response = await this.downloadSharedFileRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async endSupportRaw(requestParameters: EndSupportRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling endSupport().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("staffBearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/admin/support/{id}`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async endSupport(requestParameters: EndSupportRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.endSupportRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     */
+    async enrollIOSDeviceRaw(requestParameters: EnrollIOSDeviceOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['enrollIOSDeviceRequest'] == null) {
+            throw new runtime.RequiredError(
+                'enrollIOSDeviceRequest',
+                'Required parameter "enrollIOSDeviceRequest" was null or undefined when calling enrollIOSDevice().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/v1/device/ios/enroll`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: EnrollIOSDeviceRequestToJSON(requestParameters['enrollIOSDeviceRequest']),
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async enrollIOSDevice(requestParameters: EnrollIOSDeviceOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.enrollIOSDeviceRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     */
+    async getBillingRaw(requestParameters: GetBillingRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<BillingOverview>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling getBilling().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['country'] != null) {
+            queryParameters['country'] = requestParameters['country'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/billing`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => BillingOverviewFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async getBilling(requestParameters: GetBillingRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<BillingOverview> {
+        const response = await this.getBillingRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async getMediaArchiveRaw(requestParameters: GetMediaArchiveRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetMediaArchive200Response>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling getMediaArchive().'
+            );
+        }
+
+        if (requestParameters['archive'] == null) {
+            throw new runtime.RequiredError(
+                'archive',
+                'Required parameter "archive" was null or undefined when calling getMediaArchive().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/media/archives/{archive}`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"archive"}}`, encodeURIComponent(String(requestParameters['archive'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => GetMediaArchive200ResponseFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async getMediaArchive(requestParameters: GetMediaArchiveRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetMediaArchive200Response> {
+        const response = await this.getMediaArchiveRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async getPlatformOverviewRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PlatformOverview>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("staffBearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/admin/overview`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => PlatformOverviewFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async getPlatformOverview(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PlatformOverview> {
+        const response = await this.getPlatformOverviewRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async getStorageUsageRaw(requestParameters: GetStorageUsageRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<StorageUsage>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling getStorageUsage().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/storage/usage`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => StorageUsageFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async getStorageUsage(requestParameters: GetStorageUsageRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<StorageUsage> {
+        const response = await this.getStorageUsageRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async getSupportRaw(requestParameters: GetSupportRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SupportView>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling getSupport().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("staffBearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/admin/support/{id}`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => SupportViewFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async getSupport(requestParameters: GetSupportRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SupportView> {
+        const response = await this.getSupportRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async getSystemHealthRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SystemHealth>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("staffBearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/admin/health`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => SystemHealthFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async getSystemHealth(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SystemHealth> {
+        const response = await this.getSystemHealthRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async getV1AdminBillingPricesRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<BillingPrice>>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("staffBearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/admin/billing-prices`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(BillingPriceFromJSON));
+    }
+
+    /**
+     */
+    async getV1AdminBillingPrices(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<BillingPrice>> {
+        const response = await this.getV1AdminBillingPricesRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async getV1AuthSecurityRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CustomerSecurity>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/auth/security`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => CustomerSecurityFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async getV1AuthSecurity(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CustomerSecurity> {
+        const response = await this.getV1AuthSecurityRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async getV1NotificationSettingsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<NotificationSettings>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/notification-settings`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => NotificationSettingsFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async getV1NotificationSettings(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<NotificationSettings> {
+        const response = await this.getV1NotificationSettingsRaw(initOverrides);
         return await response.value();
     }
 
@@ -238,6 +2440,405 @@ export class DefaultApi extends runtime.BaseAPI {
 
     /**
      */
+    async inviteStaffRaw(requestParameters: InviteStaffRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['staffInviteRequest'] == null) {
+            throw new runtime.RequiredError(
+                'staffInviteRequest',
+                'Required parameter "staffInviteRequest" was null or undefined when calling inviteStaff().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("staffBearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/admin/staff/invitations`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: StaffInviteRequestToJSON(requestParameters['staffInviteRequest']),
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async inviteStaff(requestParameters: InviteStaffRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.inviteStaffRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     */
+    async issueIOSDeviceChallengeRaw(requestParameters: IssueIOSDeviceChallengeOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<IssueIOSDeviceChallenge200Response>> {
+        if (requestParameters['issueIOSDeviceChallengeRequest'] == null) {
+            throw new runtime.RequiredError(
+                'issueIOSDeviceChallengeRequest',
+                'Required parameter "issueIOSDeviceChallengeRequest" was null or undefined when calling issueIOSDeviceChallenge().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/v1/device/ios/challenge`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: IssueIOSDeviceChallengeRequestToJSON(requestParameters['issueIOSDeviceChallengeRequest']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => IssueIOSDeviceChallenge200ResponseFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async issueIOSDeviceChallenge(requestParameters: IssueIOSDeviceChallengeOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<IssueIOSDeviceChallenge200Response> {
+        const response = await this.issueIOSDeviceChallengeRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async listClientAccessRaw(requestParameters: ListClientAccessRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ActivityPage>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling listClientAccess().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['cursor'] != null) {
+            queryParameters['cursor'] = requestParameters['cursor'];
+        }
+
+        if (requestParameters['action'] != null) {
+            queryParameters['action'] = requestParameters['action'];
+        }
+
+        if (requestParameters['target'] != null) {
+            queryParameters['target'] = requestParameters['target'];
+        }
+
+        if (requestParameters['share'] != null) {
+            queryParameters['share'] = requestParameters['share'];
+        }
+
+        if (requestParameters['file'] != null) {
+            queryParameters['file'] = requestParameters['file'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/client-access`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => ActivityPageFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async listClientAccess(requestParameters: ListClientAccessRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ActivityPage> {
+        const response = await this.listClientAccessRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async listContainerFilesRaw(requestParameters: ListContainerFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<string>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling listContainerFiles().'
+            );
+        }
+
+        if (requestParameters['kind'] == null) {
+            throw new runtime.RequiredError(
+                'kind',
+                'Required parameter "kind" was null or undefined when calling listContainerFiles().'
+            );
+        }
+
+        if (requestParameters['container'] == null) {
+            throw new runtime.RequiredError(
+                'container',
+                'Required parameter "container" was null or undefined when calling listContainerFiles().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/library/{kind}/{container}/files`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"kind"}}`, encodeURIComponent(String(requestParameters['kind'])));
+        urlPath = urlPath.replace(`{${"container"}}`, encodeURIComponent(String(requestParameters['container'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     */
+    async listContainerFiles(requestParameters: ListContainerFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<string>> {
+        const response = await this.listContainerFilesRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async listConversationMessagesRaw(requestParameters: ListConversationMessagesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<WorkspaceMessage>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling listConversationMessages().'
+            );
+        }
+
+        if (requestParameters['conversation'] == null) {
+            throw new runtime.RequiredError(
+                'conversation',
+                'Required parameter "conversation" was null or undefined when calling listConversationMessages().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['after'] != null) {
+            queryParameters['after'] = requestParameters['after'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/conversations/{conversation}/messages`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"conversation"}}`, encodeURIComponent(String(requestParameters['conversation'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(WorkspaceMessageFromJSON));
+    }
+
+    /**
+     */
+    async listConversationMessages(requestParameters: ListConversationMessagesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<WorkspaceMessage>> {
+        const response = await this.listConversationMessagesRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async listConversationsRaw(requestParameters: ListConversationsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<ConversationSummary>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling listConversations().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/conversations`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(ConversationSummaryFromJSON));
+    }
+
+    /**
+     */
+    async listConversations(requestParameters: ListConversationsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<ConversationSummary>> {
+        const response = await this.listConversationsRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async listLibraryContainersRaw(requestParameters: ListLibraryContainersRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<LibraryContainer>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling listLibraryContainers().'
+            );
+        }
+
+        if (requestParameters['kind'] == null) {
+            throw new runtime.RequiredError(
+                'kind',
+                'Required parameter "kind" was null or undefined when calling listLibraryContainers().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/library/{kind}`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"kind"}}`, encodeURIComponent(String(requestParameters['kind'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(LibraryContainerFromJSON));
+    }
+
+    /**
+     */
+    async listLibraryContainers(requestParameters: ListLibraryContainersRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<LibraryContainer>> {
+        const response = await this.listLibraryContainersRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async listMediaRaw(requestParameters: ListMediaRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<MediaFile>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling listMedia().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['before'] != null) {
+            queryParameters['before'] = requestParameters['before'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/media`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(MediaFileFromJSON));
+    }
+
+    /**
+     */
+    async listMedia(requestParameters: ListMediaRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<MediaFile>> {
+        const response = await this.listMediaRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
     async listMembersRaw(requestParameters: ListMembersRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<Member>>> {
         if (requestParameters['id'] == null) {
             throw new runtime.RequiredError(
@@ -276,6 +2877,380 @@ export class DefaultApi extends runtime.BaseAPI {
      */
     async listMembers(requestParameters: ListMembersRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<Member>> {
         const response = await this.listMembersRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async listRequestAuditRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("staffBearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/admin/requests`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async listRequestAudit(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.listRequestAuditRaw(initOverrides);
+    }
+
+    /**
+     */
+    async listSharesRaw(requestParameters: ListSharesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<ShareSummary>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling listShares().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/shares`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(ShareSummaryFromJSON));
+    }
+
+    /**
+     */
+    async listShares(requestParameters: ListSharesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<ShareSummary>> {
+        const response = await this.listSharesRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async listStaffRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<StaffList>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("staffBearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/admin/staff`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => StaffListFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async listStaff(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<StaffList> {
+        const response = await this.listStaffRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async listStaffAuditRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<StaffAuditEvent>>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("staffBearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/admin/audit`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(StaffAuditEventFromJSON));
+    }
+
+    /**
+     */
+    async listStaffAudit(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<StaffAuditEvent>> {
+        const response = await this.listStaffAuditRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async listSupportNotesRaw(requestParameters: ListSupportNotesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<StaffSupportNote>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling listSupportNotes().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("staffBearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/admin/support/{id}/notes`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(StaffSupportNoteFromJSON));
+    }
+
+    /**
+     */
+    async listSupportNotes(requestParameters: ListSupportNotesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<StaffSupportNote>> {
+        const response = await this.listSupportNotesRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async listTrialCampaignsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<{ [key: string]: any; }>>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("staffBearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/admin/trial-campaigns`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     */
+    async listTrialCampaigns(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<{ [key: string]: any; }>> {
+        const response = await this.listTrialCampaignsRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async listUploadRequestsRaw(requestParameters: ListUploadRequestsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<UploadRequestSummary>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling listUploadRequests().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/upload-requests`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(UploadRequestSummaryFromJSON));
+    }
+
+    /**
+     */
+    async listUploadRequests(requestParameters: ListUploadRequestsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<UploadRequestSummary>> {
+        const response = await this.listUploadRequestsRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async listWorkspaceActivityRaw(requestParameters: ListWorkspaceActivityRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ActivityPage>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling listWorkspaceActivity().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['cursor'] != null) {
+            queryParameters['cursor'] = requestParameters['cursor'];
+        }
+
+        if (requestParameters['action'] != null) {
+            queryParameters['action'] = requestParameters['action'];
+        }
+
+        if (requestParameters['target'] != null) {
+            queryParameters['target'] = requestParameters['target'];
+        }
+
+        if (requestParameters['share'] != null) {
+            queryParameters['share'] = requestParameters['share'];
+        }
+
+        if (requestParameters['file'] != null) {
+            queryParameters['file'] = requestParameters['file'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/activity`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => ActivityPageFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async listWorkspaceActivity(requestParameters: ListWorkspaceActivityRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ActivityPage> {
+        const response = await this.listWorkspaceActivityRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async listWorkspaceMessagesRaw(requestParameters: ListWorkspaceMessagesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<WorkspaceMessage>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling listWorkspaceMessages().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/messages`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(WorkspaceMessageFromJSON));
+    }
+
+    /**
+     */
+    async listWorkspaceMessages(requestParameters: ListWorkspaceMessagesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<WorkspaceMessage>> {
+        const response = await this.listWorkspaceMessagesRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -398,6 +3373,972 @@ export class DefaultApi extends runtime.BaseAPI {
 
     /**
      */
+    async messageNotificationsRaw(requestParameters: MessageNotificationsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<MessageNotification>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling messageNotifications().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['before'] != null) {
+            queryParameters['before'] = requestParameters['before'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/notifications`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(MessageNotificationFromJSON));
+    }
+
+    /**
+     */
+    async messageNotifications(requestParameters: MessageNotificationsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<MessageNotification>> {
+        const response = await this.messageNotificationsRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async notificationSocketRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/notifications/socket`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async notificationSocket(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.notificationSocketRaw(initOverrides);
+    }
+
+    /**
+     */
+    async postV1AdminBillingPricesRaw(requestParameters: PostV1AdminBillingPricesOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['postV1AdminBillingPricesRequest'] == null) {
+            throw new runtime.RequiredError(
+                'postV1AdminBillingPricesRequest',
+                'Required parameter "postV1AdminBillingPricesRequest" was null or undefined when calling postV1AdminBillingPrices().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("staffBearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/admin/billing-prices`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: PostV1AdminBillingPricesRequestToJSON(requestParameters['postV1AdminBillingPricesRequest']),
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async postV1AdminBillingPrices(requestParameters: PostV1AdminBillingPricesOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.postV1AdminBillingPricesRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     * auth passkey login finish
+     */
+    async postV1AuthPasskeyLoginFinishRaw(requestParameters: PostV1AuthPasskeyLoginFinishRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['passkeyFinish'] == null) {
+            throw new runtime.RequiredError(
+                'passkeyFinish',
+                'Required parameter "passkeyFinish" was null or undefined when calling postV1AuthPasskeyLoginFinish().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/v1/auth/passkey/login/finish`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: PasskeyFinishToJSON(requestParameters['passkeyFinish']),
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * auth passkey login finish
+     */
+    async postV1AuthPasskeyLoginFinish(requestParameters: PostV1AuthPasskeyLoginFinishRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.postV1AuthPasskeyLoginFinishRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     */
+    async postV1AuthSecurityAuthenticatorBeginRaw(requestParameters: PostV1AuthSecurityAuthenticatorBeginOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PostV1AuthSecurityAuthenticatorBegin200Response>> {
+        if (requestParameters['postV1AuthSecurityAuthenticatorBeginRequest'] == null) {
+            throw new runtime.RequiredError(
+                'postV1AuthSecurityAuthenticatorBeginRequest',
+                'Required parameter "postV1AuthSecurityAuthenticatorBeginRequest" was null or undefined when calling postV1AuthSecurityAuthenticatorBegin().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/auth/security/authenticator/begin`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: PostV1AuthSecurityAuthenticatorBeginRequestToJSON(requestParameters['postV1AuthSecurityAuthenticatorBeginRequest']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => PostV1AuthSecurityAuthenticatorBegin200ResponseFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async postV1AuthSecurityAuthenticatorBegin(requestParameters: PostV1AuthSecurityAuthenticatorBeginOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PostV1AuthSecurityAuthenticatorBegin200Response> {
+        const response = await this.postV1AuthSecurityAuthenticatorBeginRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async postV1AuthSecurityAuthenticatorConfirmRaw(requestParameters: PostV1AuthSecurityAuthenticatorConfirmOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['postV1AuthSecurityAuthenticatorConfirmRequest'] == null) {
+            throw new runtime.RequiredError(
+                'postV1AuthSecurityAuthenticatorConfirmRequest',
+                'Required parameter "postV1AuthSecurityAuthenticatorConfirmRequest" was null or undefined when calling postV1AuthSecurityAuthenticatorConfirm().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/auth/security/authenticator/confirm`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: PostV1AuthSecurityAuthenticatorConfirmRequestToJSON(requestParameters['postV1AuthSecurityAuthenticatorConfirmRequest']),
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async postV1AuthSecurityAuthenticatorConfirm(requestParameters: PostV1AuthSecurityAuthenticatorConfirmOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.postV1AuthSecurityAuthenticatorConfirmRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     */
+    async postV1AuthSecurityAuthenticatorDisableRaw(requestParameters: PostV1AuthSecurityAuthenticatorDisableOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['postV1AuthSecurityAuthenticatorDisableRequest'] == null) {
+            throw new runtime.RequiredError(
+                'postV1AuthSecurityAuthenticatorDisableRequest',
+                'Required parameter "postV1AuthSecurityAuthenticatorDisableRequest" was null or undefined when calling postV1AuthSecurityAuthenticatorDisable().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/auth/security/authenticator/disable`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: PostV1AuthSecurityAuthenticatorDisableRequestToJSON(requestParameters['postV1AuthSecurityAuthenticatorDisableRequest']),
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async postV1AuthSecurityAuthenticatorDisable(requestParameters: PostV1AuthSecurityAuthenticatorDisableOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.postV1AuthSecurityAuthenticatorDisableRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     */
+    async postV1AuthSecurityPasskeyBeginRaw(requestParameters: PostV1AuthSecurityPasskeyBeginOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PasskeyOptions>> {
+        if (requestParameters['postV1AuthSecurityPasskeyBeginRequest'] == null) {
+            throw new runtime.RequiredError(
+                'postV1AuthSecurityPasskeyBeginRequest',
+                'Required parameter "postV1AuthSecurityPasskeyBeginRequest" was null or undefined when calling postV1AuthSecurityPasskeyBegin().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/auth/security/passkey/begin`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: PostV1AuthSecurityPasskeyBeginRequestToJSON(requestParameters['postV1AuthSecurityPasskeyBeginRequest']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => PasskeyOptionsFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async postV1AuthSecurityPasskeyBegin(requestParameters: PostV1AuthSecurityPasskeyBeginOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PasskeyOptions> {
+        const response = await this.postV1AuthSecurityPasskeyBeginRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async postV1AuthSecurityPasskeyFinishRaw(requestParameters: PostV1AuthSecurityPasskeyFinishRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['passkeyResponse'] == null) {
+            throw new runtime.RequiredError(
+                'passkeyResponse',
+                'Required parameter "passkeyResponse" was null or undefined when calling postV1AuthSecurityPasskeyFinish().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/auth/security/passkey/finish`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: PasskeyResponseToJSON(requestParameters['passkeyResponse']),
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async postV1AuthSecurityPasskeyFinish(requestParameters: PostV1AuthSecurityPasskeyFinishRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.postV1AuthSecurityPasskeyFinishRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     */
+    async postV1AuthSecurityPasskeyRemoveBeginRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PasskeyOptions>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/auth/security/passkey/remove/begin`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => PasskeyOptionsFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async postV1AuthSecurityPasskeyRemoveBegin(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PasskeyOptions> {
+        const response = await this.postV1AuthSecurityPasskeyRemoveBeginRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async postV1AuthSecurityPasskeyRemoveFinishRaw(requestParameters: PostV1AuthSecurityPasskeyRemoveFinishRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['passkeyResponse'] == null) {
+            throw new runtime.RequiredError(
+                'passkeyResponse',
+                'Required parameter "passkeyResponse" was null or undefined when calling postV1AuthSecurityPasskeyRemoveFinish().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/auth/security/passkey/remove/finish`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: PasskeyResponseToJSON(requestParameters['passkeyResponse']),
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async postV1AuthSecurityPasskeyRemoveFinish(requestParameters: PostV1AuthSecurityPasskeyRemoveFinishRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.postV1AuthSecurityPasskeyRemoveFinishRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     */
+    async postV1AuthSecurityPasskeyStepupBeginRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PasskeyOptions>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/auth/security/passkey/stepup/begin`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => PasskeyOptionsFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async postV1AuthSecurityPasskeyStepupBegin(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PasskeyOptions> {
+        const response = await this.postV1AuthSecurityPasskeyStepupBeginRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async postV1AuthSecurityPasskeyStepupFinishRaw(requestParameters: PostV1AuthSecurityPasskeyStepupFinishRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PostV1AuthSecurityPasskeyStepupFinish200Response>> {
+        if (requestParameters['passkeyResponse'] == null) {
+            throw new runtime.RequiredError(
+                'passkeyResponse',
+                'Required parameter "passkeyResponse" was null or undefined when calling postV1AuthSecurityPasskeyStepupFinish().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/auth/security/passkey/stepup/finish`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: PasskeyResponseToJSON(requestParameters['passkeyResponse']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => PostV1AuthSecurityPasskeyStepupFinish200ResponseFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async postV1AuthSecurityPasskeyStepupFinish(requestParameters: PostV1AuthSecurityPasskeyStepupFinishRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PostV1AuthSecurityPasskeyStepupFinish200Response> {
+        const response = await this.postV1AuthSecurityPasskeyStepupFinishRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async postV1AuthSecurityPasswordRaw(requestParameters: PostV1AuthSecurityPasswordOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['postV1AuthSecurityPasswordRequest'] == null) {
+            throw new runtime.RequiredError(
+                'postV1AuthSecurityPasswordRequest',
+                'Required parameter "postV1AuthSecurityPasswordRequest" was null or undefined when calling postV1AuthSecurityPassword().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/auth/security/password`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: PostV1AuthSecurityPasswordRequestToJSON(requestParameters['postV1AuthSecurityPasswordRequest']),
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async postV1AuthSecurityPassword(requestParameters: PostV1AuthSecurityPasswordOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.postV1AuthSecurityPasswordRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     */
+    async postV1AuthSecurityVerifySensitiveRaw(requestParameters: PostV1AuthSecurityVerifySensitiveRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['postV1AuthSecurityPasskeyBeginRequest'] == null) {
+            throw new runtime.RequiredError(
+                'postV1AuthSecurityPasskeyBeginRequest',
+                'Required parameter "postV1AuthSecurityPasskeyBeginRequest" was null or undefined when calling postV1AuthSecurityVerifySensitive().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/auth/security/verify-sensitive`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: PostV1AuthSecurityPasskeyBeginRequestToJSON(requestParameters['postV1AuthSecurityPasskeyBeginRequest']),
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async postV1AuthSecurityVerifySensitive(requestParameters: PostV1AuthSecurityVerifySensitiveRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.postV1AuthSecurityVerifySensitiveRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     */
+    async postV1NotificationSettingsRaw(requestParameters: PostV1NotificationSettingsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['notificationSettingsRequest'] == null) {
+            throw new runtime.RequiredError(
+                'notificationSettingsRequest',
+                'Required parameter "notificationSettingsRequest" was null or undefined when calling postV1NotificationSettings().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/notification-settings`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: NotificationSettingsRequestToJSON(requestParameters['notificationSettingsRequest']),
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async postV1NotificationSettings(requestParameters: PostV1NotificationSettingsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.postV1NotificationSettingsRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     */
+    async postV1PushSubscriptionsRaw(requestParameters: PostV1PushSubscriptionsOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['postV1PushSubscriptionsRequest'] == null) {
+            throw new runtime.RequiredError(
+                'postV1PushSubscriptionsRequest',
+                'Required parameter "postV1PushSubscriptionsRequest" was null or undefined when calling postV1PushSubscriptions().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/push-subscriptions`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: PostV1PushSubscriptionsRequestToJSON(requestParameters['postV1PushSubscriptionsRequest']),
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async postV1PushSubscriptions(requestParameters: PostV1PushSubscriptionsOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.postV1PushSubscriptionsRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     */
+    async postV1PushSubscriptionsRemoveRaw(requestParameters: PostV1PushSubscriptionsRemoveOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['postV1PushSubscriptionsRemoveRequest'] == null) {
+            throw new runtime.RequiredError(
+                'postV1PushSubscriptionsRemoveRequest',
+                'Required parameter "postV1PushSubscriptionsRemoveRequest" was null or undefined when calling postV1PushSubscriptionsRemove().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/push-subscriptions/remove`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: PostV1PushSubscriptionsRemoveRequestToJSON(requestParameters['postV1PushSubscriptionsRemoveRequest']),
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async postV1PushSubscriptionsRemove(requestParameters: PostV1PushSubscriptionsRemoveOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.postV1PushSubscriptionsRemoveRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     * Get an authorized media preview URL
+     */
+    async previewMediaRaw(requestParameters: PreviewMediaRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DownloadURL>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling previewMedia().'
+            );
+        }
+
+        if (requestParameters['file'] == null) {
+            throw new runtime.RequiredError(
+                'file',
+                'Required parameter "file" was null or undefined when calling previewMedia().'
+            );
+        }
+
+        if (requestParameters['kind'] == null) {
+            throw new runtime.RequiredError(
+                'kind',
+                'Required parameter "kind" was null or undefined when calling previewMedia().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/media/{file}/preview/{kind}`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"file"}}`, encodeURIComponent(String(requestParameters['file'])));
+        urlPath = urlPath.replace(`{${"kind"}}`, encodeURIComponent(String(requestParameters['kind'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => DownloadURLFromJSON(jsonValue));
+    }
+
+    /**
+     * Get an authorized media preview URL
+     */
+    async previewMedia(requestParameters: PreviewMediaRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DownloadURL> {
+        const response = await this.previewMediaRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async readMessageNotificationRaw(requestParameters: ReadMessageNotificationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling readMessageNotification().'
+            );
+        }
+
+        if (requestParameters['notification'] == null) {
+            throw new runtime.RequiredError(
+                'notification',
+                'Required parameter "notification" was null or undefined when calling readMessageNotification().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/notifications/{notification}/read`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"notification"}}`, encodeURIComponent(String(requestParameters['notification'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async readMessageNotification(requestParameters: ReadMessageNotificationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.readMessageNotificationRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     * Requires a valid Bachs signature over the raw request body.
+     */
+    async receiveBachsWebhookRaw(requestParameters: ReceiveBachsWebhookRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['xBachsSignatureV2'] == null) {
+            throw new runtime.RequiredError(
+                'xBachsSignatureV2',
+                'Required parameter "xBachsSignatureV2" was null or undefined when calling receiveBachsWebhook().'
+            );
+        }
+
+        if (requestParameters['requestBody'] == null) {
+            throw new runtime.RequiredError(
+                'requestBody',
+                'Required parameter "requestBody" was null or undefined when calling receiveBachsWebhook().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['xBachsSignatureV2'] != null) {
+            headerParameters['X-Bachs-Signature-V2'] = String(requestParameters['xBachsSignatureV2']);
+        }
+
+
+        let urlPath = `/v1/payments/bachs/webhook`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: requestParameters['requestBody'],
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Requires a valid Bachs signature over the raw request body.
+     */
+    async receiveBachsWebhook(requestParameters: ReceiveBachsWebhookRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.receiveBachsWebhookRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     */
+    async recordActivityExportRaw(requestParameters: RecordActivityExportRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling recordActivityExport().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/activity/export`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async recordActivityExport(requestParameters: RecordActivityExportRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.recordActivityExportRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     */
     async registerRaw(requestParameters: RegisterOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<RegistrationResponse>> {
         if (requestParameters['registerRequest'] == null) {
             throw new runtime.RequiredError(
@@ -431,6 +4372,108 @@ export class DefaultApi extends runtime.BaseAPI {
     async register(requestParameters: RegisterOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<RegistrationResponse> {
         const response = await this.registerRaw(requestParameters, initOverrides);
         return await response.value();
+    }
+
+    /**
+     */
+    async registerNativePushRaw(requestParameters: RegisterNativePushRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['nativePushRequest'] == null) {
+            throw new runtime.RequiredError(
+                'nativePushRequest',
+                'Required parameter "nativePushRequest" was null or undefined when calling registerNativePush().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/native-push/register`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: NativePushRequestToJSON(requestParameters['nativePushRequest']),
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async registerNativePush(requestParameters: RegisterNativePushRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.registerNativePushRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     */
+    async removeConversationParticipantRaw(requestParameters: RemoveConversationParticipantRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling removeConversationParticipant().'
+            );
+        }
+
+        if (requestParameters['conversation'] == null) {
+            throw new runtime.RequiredError(
+                'conversation',
+                'Required parameter "conversation" was null or undefined when calling removeConversationParticipant().'
+            );
+        }
+
+        if (requestParameters['member'] == null) {
+            throw new runtime.RequiredError(
+                'member',
+                'Required parameter "member" was null or undefined when calling removeConversationParticipant().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/conversations/{conversation}/members/{member}`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"conversation"}}`, encodeURIComponent(String(requestParameters['conversation'])));
+        urlPath = urlPath.replace(`{${"member"}}`, encodeURIComponent(String(requestParameters['member'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async removeConversationParticipant(requestParameters: RemoveConversationParticipantRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.removeConversationParticipantRaw(requestParameters, initOverrides);
     }
 
     /**
@@ -481,6 +4524,996 @@ export class DefaultApi extends runtime.BaseAPI {
      */
     async removeMember(requestParameters: RemoveMemberRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
         await this.removeMemberRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     */
+    async removeNativePushRaw(requestParameters: RemoveNativePushOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['removeNativePushRequest'] == null) {
+            throw new runtime.RequiredError(
+                'removeNativePushRequest',
+                'Required parameter "removeNativePushRequest" was null or undefined when calling removeNativePush().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/native-push/remove`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: RemoveNativePushRequestToJSON(requestParameters['removeNativePushRequest']),
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async removeNativePush(requestParameters: RemoveNativePushOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.removeNativePushRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     */
+    async renameLibraryContainerRaw(requestParameters: RenameLibraryContainerRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<LibraryContainer>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling renameLibraryContainer().'
+            );
+        }
+
+        if (requestParameters['kind'] == null) {
+            throw new runtime.RequiredError(
+                'kind',
+                'Required parameter "kind" was null or undefined when calling renameLibraryContainer().'
+            );
+        }
+
+        if (requestParameters['container'] == null) {
+            throw new runtime.RequiredError(
+                'container',
+                'Required parameter "container" was null or undefined when calling renameLibraryContainer().'
+            );
+        }
+
+        if (requestParameters['containerRequest'] == null) {
+            throw new runtime.RequiredError(
+                'containerRequest',
+                'Required parameter "containerRequest" was null or undefined when calling renameLibraryContainer().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/library/{kind}/{container}`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"kind"}}`, encodeURIComponent(String(requestParameters['kind'])));
+        urlPath = urlPath.replace(`{${"container"}}`, encodeURIComponent(String(requestParameters['container'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'PUT',
+            headers: headerParameters,
+            query: queryParameters,
+            body: ContainerRequestToJSON(requestParameters['containerRequest']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => LibraryContainerFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async renameLibraryContainer(requestParameters: RenameLibraryContainerRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<LibraryContainer> {
+        const response = await this.renameLibraryContainerRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async requestPasswordResetRaw(requestParameters: RequestPasswordResetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<RequestPasswordReset202Response>> {
+        if (requestParameters['passwordResetRequest'] == null) {
+            throw new runtime.RequiredError(
+                'passwordResetRequest',
+                'Required parameter "passwordResetRequest" was null or undefined when calling requestPasswordReset().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/v1/auth/password/forgot`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: PasswordResetRequestToJSON(requestParameters['passwordResetRequest']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => RequestPasswordReset202ResponseFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async requestPasswordReset(requestParameters: RequestPasswordResetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<RequestPasswordReset202Response> {
+        const response = await this.requestPasswordResetRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async resendVerificationRaw(requestParameters: ResendVerificationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<RequestPasswordReset202Response>> {
+        if (requestParameters['passwordResetRequest'] == null) {
+            throw new runtime.RequiredError(
+                'passwordResetRequest',
+                'Required parameter "passwordResetRequest" was null or undefined when calling resendVerification().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/v1/auth/verification/resend`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: PasswordResetRequestToJSON(requestParameters['passwordResetRequest']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => RequestPasswordReset202ResponseFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async resendVerification(requestParameters: ResendVerificationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<RequestPasswordReset202Response> {
+        const response = await this.resendVerificationRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async resetPasswordRaw(requestParameters: ResetPasswordRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['passwordResetConfirm'] == null) {
+            throw new runtime.RequiredError(
+                'passwordResetConfirm',
+                'Required parameter "passwordResetConfirm" was null or undefined when calling resetPassword().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/v1/auth/password/reset`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: PasswordResetConfirmToJSON(requestParameters['passwordResetConfirm']),
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async resetPassword(requestParameters: ResetPasswordRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.resetPasswordRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     */
+    async resumeGuestUploadRaw(requestParameters: ResumeGuestUploadRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<UploadPlan>> {
+        if (requestParameters['token'] == null) {
+            throw new runtime.RequiredError(
+                'token',
+                'Required parameter "token" was null or undefined when calling resumeGuestUpload().'
+            );
+        }
+
+        if (requestParameters['file'] == null) {
+            throw new runtime.RequiredError(
+                'file',
+                'Required parameter "file" was null or undefined when calling resumeGuestUpload().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/v1/upload-requests/{token}/uploads/{file}`;
+        urlPath = urlPath.replace(`{${"token"}}`, encodeURIComponent(String(requestParameters['token'])));
+        urlPath = urlPath.replace(`{${"file"}}`, encodeURIComponent(String(requestParameters['file'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => UploadPlanFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async resumeGuestUpload(requestParameters: ResumeGuestUploadRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<UploadPlan> {
+        const response = await this.resumeGuestUploadRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async resumeUploadRaw(requestParameters: ResumeUploadRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<UploadPlan>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling resumeUpload().'
+            );
+        }
+
+        if (requestParameters['file'] == null) {
+            throw new runtime.RequiredError(
+                'file',
+                'Required parameter "file" was null or undefined when calling resumeUpload().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/uploads/{file}`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"file"}}`, encodeURIComponent(String(requestParameters['file'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => UploadPlanFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async resumeUpload(requestParameters: ResumeUploadRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<UploadPlan> {
+        const response = await this.resumeUploadRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async reviewSignupEligibilityRaw(requestParameters: ReviewSignupEligibilityRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling reviewSignupEligibility().'
+            );
+        }
+
+        if (requestParameters['signupReviewRequest'] == null) {
+            throw new runtime.RequiredError(
+                'signupReviewRequest',
+                'Required parameter "signupReviewRequest" was null or undefined when calling reviewSignupEligibility().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("staffBearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/admin/signup-reviews/{id}`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: SignupReviewRequestToJSON(requestParameters['signupReviewRequest']),
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async reviewSignupEligibility(requestParameters: ReviewSignupEligibilityRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.reviewSignupEligibilityRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     */
+    async revokeShareRaw(requestParameters: RevokeShareRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling revokeShare().'
+            );
+        }
+
+        if (requestParameters['file'] == null) {
+            throw new runtime.RequiredError(
+                'file',
+                'Required parameter "file" was null or undefined when calling revokeShare().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/shares/{file}`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"file"}}`, encodeURIComponent(String(requestParameters['file'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async revokeShare(requestParameters: RevokeShareRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.revokeShareRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     */
+    async revokeStaffRaw(requestParameters: RevokeStaffRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling revokeStaff().'
+            );
+        }
+
+        if (requestParameters['staffProof'] == null) {
+            throw new runtime.RequiredError(
+                'staffProof',
+                'Required parameter "staffProof" was null or undefined when calling revokeStaff().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("staffBearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/admin/staff/{id}/revoke`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: StaffProofToJSON(requestParameters['staffProof']),
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async revokeStaff(requestParameters: RevokeStaffRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.revokeStaffRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     */
+    async revokeUploadRequestRaw(requestParameters: RevokeUploadRequestRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling revokeUploadRequest().'
+            );
+        }
+
+        if (requestParameters['file'] == null) {
+            throw new runtime.RequiredError(
+                'file',
+                'Required parameter "file" was null or undefined when calling revokeUploadRequest().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/upload-requests/{file}`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"file"}}`, encodeURIComponent(String(requestParameters['file'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async revokeUploadRequest(requestParameters: RevokeUploadRequestRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.revokeUploadRequestRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     */
+    async searchCustomersRaw(requestParameters: SearchCustomersRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CustomerSearch>> {
+        if (requestParameters['q'] == null) {
+            throw new runtime.RequiredError(
+                'q',
+                'Required parameter "q" was null or undefined when calling searchCustomers().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['q'] != null) {
+            queryParameters['q'] = requestParameters['q'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("staffBearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/admin/search`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => CustomerSearchFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async searchCustomers(requestParameters: SearchCustomersRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CustomerSearch> {
+        const response = await this.searchCustomersRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async searchRequestAuditRaw(requestParameters: SearchRequestAuditOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['searchRequestAuditRequest'] == null) {
+            throw new runtime.RequiredError(
+                'searchRequestAuditRequest',
+                'Required parameter "searchRequestAuditRequest" was null or undefined when calling searchRequestAudit().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("staffBearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/admin/requests/search`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: SearchRequestAuditRequestToJSON(requestParameters['searchRequestAuditRequest']),
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async searchRequestAudit(requestParameters: SearchRequestAuditOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.searchRequestAuditRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     */
+    async sendWorkspaceMessageRaw(requestParameters: SendWorkspaceMessageRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<WorkspaceMessage>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling sendWorkspaceMessage().'
+            );
+        }
+
+        if (requestParameters['sendMessageRequest'] == null) {
+            throw new runtime.RequiredError(
+                'sendMessageRequest',
+                'Required parameter "sendMessageRequest" was null or undefined when calling sendWorkspaceMessage().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/messages`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: SendMessageRequestToJSON(requestParameters['sendMessageRequest']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => WorkspaceMessageFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async sendWorkspaceMessage(requestParameters: SendWorkspaceMessageRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WorkspaceMessage> {
+        const response = await this.sendWorkspaceMessageRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async setConversationMutedRaw(requestParameters: SetConversationMutedRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling setConversationMuted().'
+            );
+        }
+
+        if (requestParameters['conversation'] == null) {
+            throw new runtime.RequiredError(
+                'conversation',
+                'Required parameter "conversation" was null or undefined when calling setConversationMuted().'
+            );
+        }
+
+        if (requestParameters['conversationMute'] == null) {
+            throw new runtime.RequiredError(
+                'conversationMute',
+                'Required parameter "conversationMute" was null or undefined when calling setConversationMuted().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/conversations/{conversation}/mute`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"conversation"}}`, encodeURIComponent(String(requestParameters['conversation'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'PUT',
+            headers: headerParameters,
+            query: queryParameters,
+            body: ConversationMuteToJSON(requestParameters['conversationMute']),
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async setConversationMuted(requestParameters: SetConversationMutedRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.setConversationMutedRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     */
+    async setStaffPermissionsRaw(requestParameters: SetStaffPermissionsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling setStaffPermissions().'
+            );
+        }
+
+        if (requestParameters['staffPermissionsRequest'] == null) {
+            throw new runtime.RequiredError(
+                'staffPermissionsRequest',
+                'Required parameter "staffPermissionsRequest" was null or undefined when calling setStaffPermissions().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("staffBearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/admin/staff/{id}/permissions`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: StaffPermissionsRequestToJSON(requestParameters['staffPermissionsRequest']),
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async setStaffPermissions(requestParameters: SetStaffPermissionsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.setStaffPermissionsRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     */
+    async staffLoginRaw(requestParameters: StaffLoginOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<StaffLoginResponse>> {
+        if (requestParameters['staffLoginRequest'] == null) {
+            throw new runtime.RequiredError(
+                'staffLoginRequest',
+                'Required parameter "staffLoginRequest" was null or undefined when calling staffLogin().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/v1/admin/login`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: StaffLoginRequestToJSON(requestParameters['staffLoginRequest']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => StaffLoginResponseFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async staffLogin(requestParameters: StaffLoginOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<StaffLoginResponse> {
+        const response = await this.staffLoginRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async staffLogoutRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("staffBearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/admin/logout`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async staffLogout(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.staffLogoutRaw(initOverrides);
+    }
+
+    /**
+     */
+    async startGuestUploadRaw(requestParameters: StartGuestUploadRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<UploadPlan>> {
+        if (requestParameters['token'] == null) {
+            throw new runtime.RequiredError(
+                'token',
+                'Required parameter "token" was null or undefined when calling startGuestUpload().'
+            );
+        }
+
+        if (requestParameters['uploadRequest'] == null) {
+            throw new runtime.RequiredError(
+                'uploadRequest',
+                'Required parameter "uploadRequest" was null or undefined when calling startGuestUpload().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/v1/upload-requests/{token}/uploads`;
+        urlPath = urlPath.replace(`{${"token"}}`, encodeURIComponent(String(requestParameters['token'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: UploadRequestToJSON(requestParameters['uploadRequest']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => UploadPlanFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async startGuestUpload(requestParameters: StartGuestUploadRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<UploadPlan> {
+        const response = await this.startGuestUploadRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async startSupportRaw(requestParameters: StartSupportRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SupportView>> {
+        if (requestParameters['staffSupportRequest'] == null) {
+            throw new runtime.RequiredError(
+                'staffSupportRequest',
+                'Required parameter "staffSupportRequest" was null or undefined when calling startSupport().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("staffBearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/admin/support`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: StaffSupportRequestToJSON(requestParameters['staffSupportRequest']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => SupportViewFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async startSupport(requestParameters: StartSupportRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SupportView> {
+        const response = await this.startSupportRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async startUploadRaw(requestParameters: StartUploadRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<UploadPlan>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling startUpload().'
+            );
+        }
+
+        if (requestParameters['uploadRequest'] == null) {
+            throw new runtime.RequiredError(
+                'uploadRequest',
+                'Required parameter "uploadRequest" was null or undefined when calling startUpload().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/uploads`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: UploadRequestToJSON(requestParameters['uploadRequest']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => UploadPlanFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async startUpload(requestParameters: StartUploadRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<UploadPlan> {
+        const response = await this.startUploadRaw(requestParameters, initOverrides);
+        return await response.value();
     }
 
     /**
@@ -579,4 +5612,155 @@ export class DefaultApi extends runtime.BaseAPI {
         await this.verifyEmailRaw(requestParameters, initOverrides);
     }
 
+    /**
+     */
+    async verifyEmailCodeRaw(requestParameters: VerifyEmailCodeRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['emailCodeRequest'] == null) {
+            throw new runtime.RequiredError(
+                'emailCodeRequest',
+                'Required parameter "emailCodeRequest" was null or undefined when calling verifyEmailCode().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/v1/auth/verify-code`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: EmailCodeRequestToJSON(requestParameters['emailCodeRequest']),
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async verifyEmailCode(requestParameters: VerifyEmailCodeRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.verifyEmailCodeRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     */
+    async workspaceMessageSocketRaw(requestParameters: WorkspaceMessageSocketRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling workspaceMessageSocket().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/workspaces/{id}/messages/socket`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async workspaceMessageSocket(requestParameters: WorkspaceMessageSocketRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.workspaceMessageSocketRaw(requestParameters, initOverrides);
+    }
+
 }
+
+/**
+ * @export
+ */
+export const ActOnTrialCampaignActionEnum = {
+    Close: 'close',
+    Disqualify: 'disqualify'
+} as const;
+export type ActOnTrialCampaignActionEnum = typeof ActOnTrialCampaignActionEnum[keyof typeof ActOnTrialCampaignActionEnum];
+/**
+ * @export
+ */
+export const AttachContainerFileKindEnum = {
+    Folder: 'folder',
+    Collection: 'collection'
+} as const;
+export type AttachContainerFileKindEnum = typeof AttachContainerFileKindEnum[keyof typeof AttachContainerFileKindEnum];
+/**
+ * @export
+ */
+export const CreateLibraryContainerKindEnum = {
+    Folder: 'folder',
+    Collection: 'collection'
+} as const;
+export type CreateLibraryContainerKindEnum = typeof CreateLibraryContainerKindEnum[keyof typeof CreateLibraryContainerKindEnum];
+/**
+ * @export
+ */
+export const DeleteLibraryContainerKindEnum = {
+    Folder: 'folder',
+    Collection: 'collection'
+} as const;
+export type DeleteLibraryContainerKindEnum = typeof DeleteLibraryContainerKindEnum[keyof typeof DeleteLibraryContainerKindEnum];
+/**
+ * @export
+ */
+export const DetachContainerFileKindEnum = {
+    Folder: 'folder',
+    Collection: 'collection'
+} as const;
+export type DetachContainerFileKindEnum = typeof DetachContainerFileKindEnum[keyof typeof DetachContainerFileKindEnum];
+/**
+ * @export
+ */
+export const ListContainerFilesKindEnum = {
+    Folder: 'folder',
+    Collection: 'collection'
+} as const;
+export type ListContainerFilesKindEnum = typeof ListContainerFilesKindEnum[keyof typeof ListContainerFilesKindEnum];
+/**
+ * @export
+ */
+export const ListLibraryContainersKindEnum = {
+    Folder: 'folder',
+    Collection: 'collection'
+} as const;
+export type ListLibraryContainersKindEnum = typeof ListLibraryContainersKindEnum[keyof typeof ListLibraryContainersKindEnum];
+/**
+ * @export
+ */
+export const PreviewMediaKindEnum = {
+    Thumbnail: 'thumbnail',
+    VideoPreview: 'video_preview'
+} as const;
+export type PreviewMediaKindEnum = typeof PreviewMediaKindEnum[keyof typeof PreviewMediaKindEnum];
+/**
+ * @export
+ */
+export const RenameLibraryContainerKindEnum = {
+    Folder: 'folder',
+    Collection: 'collection'
+} as const;
+export type RenameLibraryContainerKindEnum = typeof RenameLibraryContainerKindEnum[keyof typeof RenameLibraryContainerKindEnum];
