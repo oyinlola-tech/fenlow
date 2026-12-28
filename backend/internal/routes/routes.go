@@ -25,6 +25,7 @@ func New(auth *controllers.AuthController, workspace *controllers.WorkspaceContr
 	router.Use(middleware.AuthRateLimit(redisClient, security.AuthAttempts))
 	router.Use(middleware.AuthChallenge(auth.Signup, security, redisClient))
 	router.Method(http.MethodGet, "/ready", observability.Readiness(store.Pool, redisClient))
+	router.Method(http.MethodGet, "/ready/worker", observability.WorkerReadiness(redisClient))
 	router.Get("/health", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusOK) })
 	device := &controllers.IOSDeviceController{Service: security.IOS}
 	router.Group(func(r chi.Router) {

@@ -15,6 +15,7 @@ import (
 	"fenlow/backend/internal/jobs"
 	"fenlow/backend/internal/lib"
 	"fenlow/backend/internal/loaders"
+	"fenlow/backend/internal/observability"
 	"fenlow/backend/internal/payments"
 	"fenlow/backend/internal/repositories"
 	"fenlow/backend/internal/scanning"
@@ -104,6 +105,7 @@ func run() error {
 	if err := client.Start(ctx); err != nil {
 		return err
 	}
+	go observability.RunWorkerHeartbeat(ctx, cache)
 	notificationStore := repositories.New(pool)
 	notificationStore.MessageKey = lib.MessageEncryptionKey(config.JobKey)
 	notificationStore.MessageKeys, err = lib.LoadMessageKeys(notificationStore.MessageKey)
