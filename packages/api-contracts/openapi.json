@@ -3571,7 +3571,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PasswordResetRequest"
+                "$ref": "#/components/schemas/PasswordResetConfirm"
               }
             }
           }
@@ -6780,6 +6780,10 @@
           },
           "password": {
             "type": "string"
+          },
+          "turnstileToken": {
+            "type": "string",
+            "description": "Required for web requests. Native clients use verified device attestation."
           }
         },
         "required": [
