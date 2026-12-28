@@ -10,6 +10,7 @@ import '../features/workspaces/native_registration_screen.dart';
 import '../features/workspaces/native_password_recovery.dart';
 import '../features/messages/workspace_messages.dart';
 import '../features/media/media_screen.dart';
+import '../features/billing/workspace_billing_screen.dart';
 import '../shared/fenlow_theme.dart';
 
 class FenlowApp extends ConsumerStatefulWidget {
@@ -42,6 +43,11 @@ class _FenlowAppState extends ConsumerState<FenlowApp> {
           workspaceId: state.pathParameters['id']!,
           canUpload: state.uri.queryParameters['role'] != 'viewer',
         ),
+      ),
+      GoRoute(
+        path: '/workspaces/:id/billing',
+        builder: (context, state) =>
+            WorkspaceBillingScreen(workspaceId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/workspaces/:id/messages',

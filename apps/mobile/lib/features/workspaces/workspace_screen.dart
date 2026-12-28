@@ -158,15 +158,20 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
                       onSelected: (section) => context.push(
                         '/workspaces/${workspace.id}/$section?role=${workspace.role}',
                       ),
-                      itemBuilder: (context) => const [
-                        PopupMenuItem(
+                      itemBuilder: (context) => [
+                        const PopupMenuItem(
                           value: 'media',
                           child: Text('Media library'),
                         ),
-                        PopupMenuItem(
+                        const PopupMenuItem(
                           value: 'messages',
                           child: Text('Messages'),
                         ),
+                        if (workspace.role == 'owner')
+                          const PopupMenuItem(
+                            value: 'billing',
+                            child: Text('Billing and storage'),
+                          ),
                       ],
                     ),
                     onTap: () => context.push(
