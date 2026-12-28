@@ -28,12 +28,13 @@ type requestSeries struct {
 type Registry struct {
 	mu       sync.Mutex
 	requests map[requestKey]*requestSeries
+	jobs     map[jobKey]*jobSeries
 }
 
 var Default = NewRegistry()
 
 func NewRegistry() *Registry {
-	return &Registry{requests: make(map[requestKey]*requestSeries)}
+	return &Registry{requests: make(map[requestKey]*requestSeries), jobs: make(map[jobKey]*jobSeries)}
 }
 
 func (r *Registry) ObserveRequest(route, method string, status int, duration time.Duration) {
@@ -74,6 +75,7 @@ func (r *Registry) WritePrometheus(w io.Writer) {
 	r.mu.Unlock()
 	_, _ = fmt.Fprintln(w, "# TYPE fenlow_http_requests_total counter")
 	_, _ = fmt.Fprintln(w, "# TYPE fenlow_http_request_duration_seconds histogram")
+	r.writeJobMetrics(w)
 	for key, series := range snapshot {
 		labels := "route=" + strconv.Quote(key.route) + ",method=" + strconv.Quote(key.method) + ",status=" + strconv.Quote(strconv.Itoa(key.status))
 		_, _ = fmt.Fprintf(w, "fenlow_http_requests_total{%s} %d\n", labels, series.count)

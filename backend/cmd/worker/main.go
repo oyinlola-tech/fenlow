@@ -102,6 +102,15 @@ func run() error {
 		return err
 	}
 	mediaQueue.Client = client
+	metrics, err := observability.StartMetrics(os.Getenv("FENLOW_WORKER_METRICS_ADDRESS"), os.Getenv("FENLOW_WORKER_METRICS_TOKEN"))
+	if err != nil {
+		return err
+	}
+	defer observability.StopMetrics(metrics)
+	events, unsubscribe := client.Subscribe(river.EventKindJobCompleted, river.EventKindJobFailed,
+		river.EventKindJobCancelled, river.EventKindJobSnoozed)
+	defer unsubscribe()
+	go observability.ObserveRiverEvents(ctx, events)
 	if err := client.Start(ctx); err != nil {
 		return err
 	}
