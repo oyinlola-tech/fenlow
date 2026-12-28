@@ -20,6 +20,8 @@ import (
 	"fenlow/backend/internal/repositories"
 )
 
+const unreadPushMessage = "You have an unread workspace message."
+
 func RunNotificationDelivery(ctx context.Context, store *repositories.Store, queue *jobs.EmailQueue, config configs.NotificationConfig, native *NativePush, webURL string) {
 	ticker := time.NewTicker(time.Minute)
 	defer ticker.Stop()
@@ -54,6 +56,23 @@ func RunNotificationDelivery(ctx context.Context, store *repositories.Store, que
 			}
 			if !found {
 				break
+			}
+		}
+		for _, channel := range []string{"push", "native_push"} {
+			if channel == "push" && config.PrivateKey == "" || channel == "native_push" && native == nil {
+				continue
+			}
+			for count := 0; count < 100; count++ {
+				found, err := DeliverUsageWarningPush(ctx, store, config, native, channel)
+				if err != nil {
+					if ctx.Err() == nil {
+						slog.Error("storage warning push failed", "channel", channel)
+					}
+					break
+				}
+				if !found {
+					break
+				}
 			}
 		}
 		select {
@@ -122,7 +141,7 @@ func deliverNotification(ctx context.Context, store *repositories.Store, queue *
 			}
 		case "native_push":
 			var expired bool
-			delivered, expired = native.Send(ctx, store, ciphertext)
+			delivered, expired = native.Send(ctx, store, ciphertext, unreadPushMessage)
 			if expired {
 				if _, err := tx.Exec(ctx, "DELETE FROM native_push_registrations WHERE id=$1 AND token_ciphertext=$2", destination, ciphertext); err != nil {
 					return err
@@ -130,7 +149,7 @@ func deliverNotification(ctx context.Context, store *repositories.Store, queue *
 				delivered = true
 			}
 		case "push":
-			delivered = sendBrowserPush(ctx, store, config, ciphertext)
+			delivered = sendBrowserPush(ctx, store, config, ciphertext, unreadPushMessage)
 		}
 		_, err = tx.Exec(ctx, `INSERT INTO notification_deliveries(notification_id,channel,destination_id,delivered,retry_after)
 			VALUES ($1,$2,$3,$4,now()+interval '5 minutes') ON CONFLICT(notification_id,channel,destination_id)
@@ -140,7 +159,7 @@ func deliverNotification(ctx context.Context, store *repositories.Store, queue *
 	return found, err
 }
 
-func sendBrowserPush(ctx context.Context, store *repositories.Store, config configs.NotificationConfig, ciphertext []byte) bool {
+func sendBrowserPush(ctx context.Context, store *repositories.Store, config configs.NotificationConfig, ciphertext []byte, message string) bool {
 	if len(store.MessageKey) != 32 {
 		return false
 	}
@@ -153,7 +172,11 @@ func sendBrowserPush(ctx context.Context, store *repositories.Store, config conf
 		return false
 	}
 	client := &http.Client{Timeout: 8 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return fmt.Errorf("push redirect denied") }}
-	response, err := webpush.SendNotificationWithContext(ctx, []byte(`{"title":"Fenlow","body":"You have an unread workspace message."}`), &sub, &webpush.Options{
+	payload, err := json.Marshal(map[string]string{"title": "Fenlow", "body": message})
+	if err != nil {
+		return false
+	}
+	response, err := webpush.SendNotificationWithContext(ctx, payload, &sub, &webpush.Options{
 		HTTPClient: client, Subscriber: config.Subscriber, VAPIDPublicKey: config.PublicKey, VAPIDPrivateKey: config.PrivateKey, TTL: 300,
 	})
 	if err != nil {

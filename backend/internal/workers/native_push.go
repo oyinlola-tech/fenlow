@@ -33,7 +33,7 @@ func NewNativePush(ctx context.Context, project string) (*NativePush, error) {
 	return &NativePush{client: client, url: "https://fcm.googleapis.com/v1/projects/" + project + "/messages:send"}, nil
 }
 
-func (p *NativePush) Send(ctx context.Context, store *repositories.Store, ciphertext []byte) (bool, bool) {
+func (p *NativePush) Send(ctx context.Context, store *repositories.Store, ciphertext []byte, message string) (bool, bool) {
 	if p == nil || len(store.MessageKey) != 32 {
 		return false, false
 	}
@@ -43,7 +43,7 @@ func (p *NativePush) Send(ctx context.Context, store *repositories.Store, cipher
 	}
 	body, err := json.Marshal(map[string]any{"message": map[string]any{
 		"token":        string(token),
-		"notification": map[string]string{"title": "Fenlow", "body": "You have an unread workspace message."},
+		"notification": map[string]string{"title": "Fenlow", "body": message},
 	}})
 	if err != nil {
 		return false, false
