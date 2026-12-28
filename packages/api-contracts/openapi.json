@@ -114,223 +114,6 @@
         }
       }
     },
-    "/workspaces/{id}/notifications": {
-      "get": {
-        "operationId": "messageNotifications",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "before",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "required": [
-                      "id",
-                      "conversationId",
-                      "conversationName",
-                      "messageId",
-                      "createdAt",
-                      "read"
-                    ],
-                    "properties": {
-                      "id": {
-                        "type": "string",
-                        "format": "uuid"
-                      },
-                      "conversationId": {
-                        "type": "string",
-                        "format": "uuid"
-                      },
-                      "conversationName": {
-                        "type": "string"
-                      },
-                      "messageId": {
-                        "type": "string",
-                        "format": "uuid"
-                      },
-                      "createdAt": {
-                        "type": "string",
-                        "format": "date-time"
-                      },
-                      "read": {
-                        "type": "boolean"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required"
-          },
-          "403": {
-            "description": "Access denied"
-          }
-        }
-      }
-    },
-    "/workspaces/{id}/notifications/{notification}/read": {
-      "post": {
-        "operationId": "readMessageNotification",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "notification",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Success"
-          },
-          "401": {
-            "description": "Authentication required"
-          },
-          "403": {
-            "description": "Access denied"
-          }
-        }
-      }
-    },
-    "/workspaces/{id}/conversations/{conversation}/mute": {
-      "get": {
-        "operationId": "conversationMuted",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "conversation",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "muted"
-                  ],
-                  "properties": {
-                    "muted": {
-                      "type": "boolean"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required"
-          },
-          "403": {
-            "description": "Access denied"
-          }
-        }
-      },
-      "put": {
-        "operationId": "setConversationMuted",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "conversation",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Success"
-          },
-          "401": {
-            "description": "Authentication required"
-          },
-          "403": {
-            "description": "Access denied"
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "muted"
-                ],
-                "properties": {
-                  "muted": {
-                    "type": "boolean"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/v1/auth/register": {
       "post": {
         "operationId": "register",
@@ -1815,14 +1598,6 @@
       ],
       "get": {
         "operationId": "listWorkspaceMessages",
-        "security": [
-          {
-            "session": []
-          },
-          {
-            "bearer": []
-          }
-        ],
         "responses": {
           "200": {
             "description": "Success",
@@ -1846,16 +1621,10 @@
           "403": {
             "description": "Access denied"
           },
-          "409": {
-            "description": "Conflicting request"
-          },
           "500": {
             "description": "Internal error"
           }
-        }
-      },
-      "post": {
-        "operationId": "sendWorkspaceMessage",
+        },
         "security": [
           {
             "session": []
@@ -1864,6 +1633,20 @@
             "bearer": []
           }
         ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      },
+      "post": {
+        "operationId": "sendWorkspaceMessage",
         "responses": {
           "201": {
             "description": "Success",
@@ -1884,19 +1667,35 @@
           "403": {
             "description": "Access denied"
           },
-          "409": {
-            "description": "Conflicting request"
-          },
           "500": {
             "description": "Internal error"
           }
         },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/MessageRequest"
+                "$ref": "#/components/schemas/SendMessageRequest"
               }
             }
           }
@@ -3084,7 +2883,39 @@
     },
     "/v1/workspaces/{id}/billing": {
       "get": {
-        "operationId": "getBilling",
+        "operationId": "getWorkspaceBilling",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingOverview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
@@ -3098,14 +2929,40 @@
           {
             "name": "country",
             "in": "query",
-            "required": false,
             "schema": {
-              "type": "string",
-              "minLength": 2,
-              "maxLength": 2
+              "type": "string"
             }
           }
-        ],
+        ]
+      }
+    },
+    "/v1/workspaces/{id}/billing/checkout": {
+      "post": {
+        "operationId": "createBillingCheckout",
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingCheckoutResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
+          }
+        },
         "security": [
           {
             "session": []
@@ -3114,35 +2971,6 @@
             "bearer": []
           }
         ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BillingOverview"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required"
-          },
-          "403": {
-            "description": "Access denied"
-          },
-          "409": {
-            "description": "Conflict or limit reached"
-          },
-          "503": {
-            "description": "Service unavailable"
-          }
-        }
-      }
-    },
-    "/v1/workspaces/{id}/billing/checkout": {
-      "post": {
-        "operationId": "createBillingCheckout",
         "parameters": [
           {
             "name": "id",
@@ -3154,14 +2982,6 @@
             }
           }
         ],
-        "security": [
-          {
-            "session": []
-          },
-          {
-            "bearer": []
-          }
-        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -3170,30 +2990,6 @@
                 "$ref": "#/components/schemas/BillingCheckoutRequest"
               }
             }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BillingCheckout"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required"
-          },
-          "403": {
-            "description": "Access denied"
-          },
-          "409": {
-            "description": "Conflict or limit reached"
-          },
-          "503": {
-            "description": "Service unavailable"
           }
         }
       }
@@ -3238,7 +3034,34 @@
     },
     "/v1/workspaces/{id}/conversations/{conversation}/messages": {
       "get": {
-        "operationId": "listConversationMessages",
+        "operationId": "conversationHistory",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorkspaceMessage"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
+          }
+        },
         "security": [
           {
             "session": []
@@ -3269,41 +3092,34 @@
           {
             "name": "after",
             "in": "query",
-            "required": false,
             "schema": {
               "type": "integer",
-              "format": "int64",
-              "minimum": 0
+              "format": "int64"
             }
           }
-        ],
+        ]
+      }
+    },
+    "/v1/workspaces/{id}/conversations/{conversation}/socket": {
+      "get": {
+        "operationId": "conversationSocket",
         "responses": {
-          "200": {
-            "description": "Messages in ascending sequence order",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/WorkspaceMessage"
-                  }
-                }
-              }
-            }
+          "101": {
+            "description": "WebSocket protocol upgrade"
+          },
+          "400": {
+            "description": "Invalid request"
           },
           "401": {
             "description": "Authentication required"
           },
           "403": {
             "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
           }
-        }
-      }
-    },
-    "/v1/workspaces/{id}/conversations/{conversation}/socket": {
-      "get": {
-        "operationId": "connectConversation",
-        "description": "Authenticated WebSocket upgrade. Frames use the messaging transport contract in docs/api/realtime.md.",
+        },
         "security": [
           {
             "session": []
@@ -3331,23 +3147,39 @@
               "format": "uuid"
             }
           }
-        ],
+        ]
+      }
+    },
+    "/v1/workspaces/{id}/conversations": {
+      "get": {
+        "operationId": "listConversations",
         "responses": {
-          "101": {
-            "description": "Switching protocols"
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ConversationSummary"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
           },
           "401": {
             "description": "Authentication required"
           },
           "403": {
             "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
           }
-        }
-      }
-    },
-    "/v1/workspaces/{id}/conversations": {
-      "get": {
-        "operationId": "listConversations",
+        },
         "security": [
           {
             "session": []
@@ -3366,31 +3198,34 @@
               "format": "uuid"
             }
           }
-        ],
+        ]
+      },
+      "post": {
+        "operationId": "createConversation",
         "responses": {
-          "200": {
+          "201": {
             "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ConversationSummary"
-                  }
+                  "$ref": "#/components/schemas/ConversationSummary"
                 }
               }
             }
+          },
+          "400": {
+            "description": "Invalid request"
           },
           "401": {
             "description": "Authentication required"
           },
           "403": {
             "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
           }
-        }
-      },
-      "post": {
-        "operationId": "createConversation",
+        },
         "security": [
           {
             "session": []
@@ -3419,30 +3254,29 @@
               }
             }
           }
-        },
+        }
+      }
+    },
+    "/v1/workspaces/{id}/conversations/{conversation}/members/{member}": {
+      "put": {
+        "operationId": "addConversationMember",
         "responses": {
-          "201": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ConversationSummary"
-                }
-              }
-            }
+          "204": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
           },
           "401": {
             "description": "Authentication required"
           },
           "403": {
             "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
           }
-        }
-      }
-    },
-    "/v1/workspaces/{id}/conversations/{conversation}/members/{member}": {
-      "put": {
-        "operationId": "addConversationParticipant",
+        },
         "security": [
           {
             "session": []
@@ -3479,18 +3313,27 @@
               "format": "uuid"
             }
           }
-        ],
-        "responses": {
-          "204": {
-            "description": "Updated"
-          },
-          "403": {
-            "description": "Access denied"
-          }
-        }
+        ]
       },
       "delete": {
-        "operationId": "removeConversationParticipant",
+        "operationId": "removeConversationMember",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
+          }
+        },
         "security": [
           {
             "session": []
@@ -3527,15 +3370,7 @@
               "format": "uuid"
             }
           }
-        ],
-        "responses": {
-          "204": {
-            "description": "Updated"
-          },
-          "403": {
-            "description": "Access denied"
-          }
-        }
+        ]
       }
     },
     "/v1/admin/trial-campaigns": {
@@ -3678,20 +3513,25 @@
                     "status": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "status"
+                  ]
                 }
               }
             }
           },
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
           }
         },
         "requestBody": {
@@ -3699,7 +3539,19 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PasswordResetRequest"
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "turnstileToken": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "email",
+                  "turnstileToken"
+                ]
               }
             }
           }
@@ -3713,15 +3565,17 @@
           "204": {
             "description": "Success"
           },
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
           }
         },
         "requestBody": {
@@ -3729,7 +3583,23 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PasswordResetConfirm"
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  },
+                  "turnstileToken": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "token",
+                  "password",
+                  "turnstileToken"
+                ]
               }
             }
           }
@@ -3739,27 +3609,56 @@
     "/v1/auth/verification/resend": {
       "post": {
         "operationId": "resendVerification",
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
+          }
+        },
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PasswordResetRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "202": {
-            "description": "Accepted"
-          },
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "turnstileToken": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "email",
+                  "turnstileToken"
+                ]
               }
             }
           }
@@ -3815,50 +3714,21 @@
     "/v1/auth/verify-code": {
       "post": {
         "operationId": "verifyEmailCode",
-        "summary": "auth verify-code",
         "responses": {
           "204": {
-            "description": "Successful response"
+            "description": "Success"
           },
           "400": {
             "description": "Invalid request"
           },
-          "403": {
-            "description": "Authorization required"
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/EmailCodeRequest"
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/auth/passkey/login/begin": {
-      "post": {
-        "operationId": "postV1AuthPasskeyLoginBegin",
-        "summary": "auth passkey login begin",
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PasskeyOptions"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid request"
+          "401": {
+            "description": "Authentication required"
           },
           "403": {
-            "description": "Authorization required"
+            "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
           }
         },
         "requestBody": {
@@ -3871,17 +3741,17 @@
                   "email": {
                     "type": "string"
                   },
-                  "password": {
-                    "type": "string",
-                    "format": "password"
-                  },
                   "code": {
+                    "type": "string"
+                  },
+                  "turnstileToken": {
                     "type": "string"
                   }
                 },
                 "required": [
                   "email",
-                  "password"
+                  "code",
+                  "turnstileToken"
                 ]
               }
             }
@@ -3918,11 +3788,10 @@
     },
     "/v1/auth/security": {
       "get": {
-        "operationId": "getV1AuthSecurity",
-        "summary": "auth security",
+        "operationId": "getCustomerSecurity",
         "responses": {
           "200": {
-            "description": "Successful response",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -3934,8 +3803,14 @@
           "400": {
             "description": "Invalid request"
           },
+          "401": {
+            "description": "Authentication required"
+          },
           "403": {
-            "description": "Authorization required"
+            "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
           }
         },
         "security": [
@@ -3950,19 +3825,47 @@
     },
     "/v1/auth/security/authenticator/begin": {
       "post": {
-        "operationId": "postV1AuthSecurityAuthenticatorBegin",
-        "summary": "auth security authenticator begin",
+        "operationId": "beginAuthenticator",
         "responses": {
           "200": {
-            "description": "Successful response"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "uri": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "uri"
+                  ]
+                }
+              }
+            }
           },
           "400": {
             "description": "Invalid request"
           },
+          "401": {
+            "description": "Authentication required"
+          },
           "403": {
-            "description": "Authorization required"
+            "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
           }
         },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -3976,9 +3879,35 @@
                   "proof": {
                     "type": "string"
                   }
-                }
+                },
+                "required": [
+                  "password",
+                  "proof"
+                ]
               }
             }
+          }
+        }
+      }
+    },
+    "/v1/auth/security/authenticator/confirm": {
+      "post": {
+        "operationId": "confirmAuthenticator",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
           }
         },
         "security": [
@@ -3988,24 +3917,7 @@
           {
             "bearer": []
           }
-        ]
-      }
-    },
-    "/v1/auth/security/authenticator/confirm": {
-      "post": {
-        "operationId": "postV1AuthSecurityAuthenticatorConfirm",
-        "summary": "auth security authenticator confirm",
-        "responses": {
-          "200": {
-            "description": "Successful response"
-          },
-          "400": {
-            "description": "Invalid request"
-          },
-          "403": {
-            "description": "Authorization required"
-          }
-        },
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -4023,6 +3935,28 @@
               }
             }
           }
+        }
+      }
+    },
+    "/v1/auth/security/authenticator/disable": {
+      "post": {
+        "operationId": "disableAuthenticator",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
+          }
         },
         "security": [
           {
@@ -4031,24 +3965,7 @@
           {
             "bearer": []
           }
-        ]
-      }
-    },
-    "/v1/auth/security/authenticator/disable": {
-      "post": {
-        "operationId": "postV1AuthSecurityAuthenticatorDisable",
-        "summary": "auth security authenticator disable",
-        "responses": {
-          "200": {
-            "description": "Successful response"
-          },
-          "400": {
-            "description": "Invalid request"
-          },
-          "403": {
-            "description": "Authorization required"
-          }
-        },
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -4065,9 +3982,36 @@
                   "proof": {
                     "type": "string"
                   }
-                }
+                },
+                "required": [
+                  "password",
+                  "code",
+                  "proof"
+                ]
               }
             }
+          }
+        }
+      }
+    },
+    "/v1/auth/security/password": {
+      "post": {
+        "operationId": "changeCustomerPassword",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
           }
         },
         "security": [
@@ -4077,24 +4021,7 @@
           {
             "bearer": []
           }
-        ]
-      }
-    },
-    "/v1/auth/security/password": {
-      "post": {
-        "operationId": "postV1AuthSecurityPassword",
-        "summary": "auth security password",
-        "responses": {
-          "200": {
-            "description": "Successful response"
-          },
-          "400": {
-            "description": "Invalid request"
-          },
-          "403": {
-            "description": "Authorization required"
-          }
-        },
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -4117,29 +4044,22 @@
                 },
                 "required": [
                   "password",
-                  "nextPassword"
+                  "nextPassword",
+                  "code",
+                  "proof"
                 ]
               }
             }
           }
-        },
-        "security": [
-          {
-            "session": []
-          },
-          {
-            "bearer": []
-          }
-        ]
+        }
       }
     },
     "/v1/auth/security/passkey/begin": {
       "post": {
-        "operationId": "postV1AuthSecurityPasskeyBegin",
-        "summary": "auth security passkey begin",
+        "operationId": "beginPasskeyRegistration",
         "responses": {
           "200": {
-            "description": "Successful response",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -4151,10 +4071,24 @@
           "400": {
             "description": "Invalid request"
           },
+          "401": {
+            "description": "Authentication required"
+          },
           "403": {
-            "description": "Authorization required"
+            "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
           }
         },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -4170,10 +4104,33 @@
                   }
                 },
                 "required": [
-                  "password"
+                  "password",
+                  "code"
                 ]
               }
             }
+          }
+        }
+      }
+    },
+    "/v1/auth/security/passkey/finish": {
+      "post": {
+        "operationId": "finishPasskeyRegistration",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
           }
         },
         "security": [
@@ -4183,51 +4140,25 @@
           {
             "bearer": []
           }
-        ]
-      }
-    },
-    "/v1/auth/security/passkey/finish": {
-      "post": {
-        "operationId": "postV1AuthSecurityPasskeyFinish",
-        "summary": "auth security passkey finish",
-        "responses": {
-          "200": {
-            "description": "Successful response"
-          },
-          "400": {
-            "description": "Invalid request"
-          },
-          "403": {
-            "description": "Authorization required"
-          }
-        },
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PasskeyFinish"
+                "$ref": "#/components/schemas/PasskeyResponse"
               }
             }
           }
-        },
-        "security": [
-          {
-            "session": []
-          },
-          {
-            "bearer": []
-          }
-        ]
+        }
       }
     },
     "/v1/auth/security/passkey/remove/begin": {
       "post": {
-        "operationId": "postV1AuthSecurityPasskeyRemoveBegin",
-        "summary": "auth security passkey remove begin",
+        "operationId": "beginPasskeyRemoval",
         "responses": {
           "200": {
-            "description": "Successful response",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -4239,8 +4170,14 @@
           "400": {
             "description": "Invalid request"
           },
+          "401": {
+            "description": "Authentication required"
+          },
           "403": {
-            "description": "Authorization required"
+            "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
           }
         },
         "security": [
@@ -4255,27 +4192,22 @@
     },
     "/v1/auth/security/passkey/remove/finish": {
       "post": {
-        "operationId": "postV1AuthSecurityPasskeyRemoveFinish",
-        "summary": "auth security passkey remove finish",
+        "operationId": "finishPasskeyRemoval",
         "responses": {
-          "200": {
-            "description": "Successful response"
+          "204": {
+            "description": "Success"
           },
           "400": {
             "description": "Invalid request"
           },
+          "401": {
+            "description": "Authentication required"
+          },
           "403": {
-            "description": "Authorization required"
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PasskeyFinish"
-              }
-            }
+            "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
           }
         },
         "security": [
@@ -4285,16 +4217,25 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyResponse"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/auth/security/passkey/stepup/begin": {
       "post": {
-        "operationId": "postV1AuthSecurityPasskeyStepupBegin",
-        "summary": "auth security passkey stepup begin",
+        "operationId": "beginPasskeyStepUp",
         "responses": {
           "200": {
-            "description": "Successful response",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -4306,8 +4247,14 @@
           "400": {
             "description": "Invalid request"
           },
+          "401": {
+            "description": "Authentication required"
+          },
           "403": {
-            "description": "Authorization required"
+            "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
           }
         },
         "security": [
@@ -4322,27 +4269,37 @@
     },
     "/v1/auth/security/passkey/stepup/finish": {
       "post": {
-        "operationId": "postV1AuthSecurityPasskeyStepupFinish",
-        "summary": "auth security passkey stepup finish",
+        "operationId": "finishPasskeyStepUp",
         "responses": {
           "200": {
-            "description": "Successful response"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "proof": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "proof"
+                  ]
+                }
+              }
+            }
           },
           "400": {
             "description": "Invalid request"
           },
+          "401": {
+            "description": "Authentication required"
+          },
           "403": {
-            "description": "Authorization required"
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PasskeyFinish"
-              }
-            }
+            "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
           }
         },
         "security": [
@@ -4352,22 +4309,44 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyResponse"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/notification-settings": {
       "get": {
-        "operationId": "getV1NotificationSettings",
-        "summary": "notification-settings",
+        "operationId": "getNotificationSettings",
         "responses": {
           "200": {
-            "description": "Successful response"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationSettings"
+                }
+              }
+            }
           },
           "400": {
             "description": "Invalid request"
           },
+          "401": {
+            "description": "Authentication required"
+          },
           "403": {
-            "description": "Authorization required"
+            "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
           }
         },
         "security": [
@@ -4380,39 +4359,22 @@
         ]
       },
       "post": {
-        "operationId": "postV1NotificationSettings",
-        "summary": "notification-settings",
+        "operationId": "updateNotificationSettings",
         "responses": {
-          "200": {
-            "description": "Successful response"
+          "204": {
+            "description": "Success"
           },
           "400": {
             "description": "Invalid request"
           },
+          "401": {
+            "description": "Authentication required"
+          },
           "403": {
-            "description": "Authorization required"
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "email": {
-                    "type": "boolean"
-                  },
-                  "push": {
-                    "type": "boolean"
-                  }
-                },
-                "required": [
-                  "email",
-                  "push"
-                ]
-              }
-            }
+            "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
           }
         },
         "security": [
@@ -4422,72 +4384,87 @@
           {
             "bearer": []
           }
-        ]
-      }
-    },
-    "/v1/native-push/register": {
-      "post": {
-        "operationId": "registerNativePush",
-        "summary": "registerNativePush",
-        "responses": {
-          "204": {
-            "description": "Successful response"
-          },
-          "400": {
-            "description": "Invalid request"
-          },
-          "403": {
-            "description": "Authorization required"
-          }
-        },
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "token": {
-                    "type": "string"
-                  },
-                  "platform": {
-                    "type": "string",
-                    "enum": [
-                      "android",
-                      "ios"
-                    ]
-                  }
-                },
-                "required": [
-                  "token",
-                  "platform"
-                ]
+                "$ref": "#/components/schemas/NotificationSettingsRequest"
               }
             }
+          }
+        }
+      }
+    },
+    "/v1/native-push/register": {
+      "post": {
+        "operationId": "registerNativePush",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
           }
         },
         "security": [
           {
+            "session": []
+          },
+          {
             "bearer": []
           }
-        ]
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NativePushRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/native-push/remove": {
       "post": {
         "operationId": "removeNativePush",
-        "summary": "removeNativePush",
         "responses": {
           "204": {
-            "description": "Successful response"
+            "description": "Success"
           },
           "400": {
             "description": "Invalid request"
           },
+          "401": {
+            "description": "Authentication required"
+          },
           "403": {
-            "description": "Authorization required"
+            "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
           }
         },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -4505,52 +4482,27 @@
               }
             }
           }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ]
+        }
       }
     },
     "/v1/push-subscriptions": {
       "post": {
-        "operationId": "postV1PushSubscriptions",
-        "summary": "push-subscriptions",
+        "operationId": "registerBrowserPush",
         "responses": {
-          "200": {
-            "description": "Successful response"
+          "204": {
+            "description": "Success"
           },
           "400": {
             "description": "Invalid request"
           },
+          "401": {
+            "description": "Authentication required"
+          },
           "403": {
-            "description": "Authorization required"
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "endpoint": {
-                    "type": "string"
-                  },
-                  "keys": {
-                    "type": "object",
-                    "additionalProperties": {
-                      "type": "string"
-                    }
-                  }
-                },
-                "required": [
-                  "endpoint",
-                  "keys"
-                ]
-              }
-            }
+            "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
           }
         },
         "security": [
@@ -4560,24 +4512,71 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "endpoint",
+                  "keys"
+                ],
+                "properties": {
+                  "endpoint": {
+                    "type": "string"
+                  },
+                  "keys": {
+                    "type": "object",
+                    "properties": {
+                      "p256dh": {
+                        "type": "string"
+                      },
+                      "auth": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "p256dh",
+                      "auth"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/v1/push-subscriptions/remove": {
       "post": {
-        "operationId": "postV1PushSubscriptionsRemove",
-        "summary": "push-subscriptions remove",
+        "operationId": "removeBrowserPush",
         "responses": {
-          "200": {
-            "description": "Successful response"
+          "204": {
+            "description": "Success"
           },
           "400": {
             "description": "Invalid request"
           },
+          "401": {
+            "description": "Authentication required"
+          },
           "403": {
-            "description": "Authorization required"
+            "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
           }
         },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -4595,15 +4594,7 @@
               }
             }
           }
-        },
-        "security": [
-          {
-            "session": []
-          },
-          {
-            "bearer": []
-          }
-        ]
+        }
       }
     },
     "/v1/workspaces/{id}/media/{file}/preview/{kind}": {
@@ -4826,8 +4817,24 @@
     },
     "/v1/auth/security/verify-sensitive": {
       "post": {
-        "operationId": "postV1AuthSecurityVerifySensitive",
-        "summary": "Verify the current session for sensitive actions",
+        "operationId": "verifySensitiveSession",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
+          }
+        },
         "security": [
           {
             "session": []
@@ -4842,22 +4849,62 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "password"
-                ],
                 "properties": {
                   "password": {
-                    "type": "string",
-                    "format": "password"
+                    "type": "string"
                   },
                   "code": {
                     "type": "string"
                   }
-                }
+                },
+                "required": [
+                  "password",
+                  "code"
+                ]
               }
             }
           }
+        }
+      }
+    },
+    "/v1/admin/billing-prices": {
+      "get": {
+        "operationId": "listBillingPrices",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BillingPrice"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
+          }
         },
+        "security": [
+          {
+            "staffBearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "setBillingPrice",
         "responses": {
           "204": {
             "description": "Success"
@@ -4865,33 +4912,16 @@
           "400": {
             "description": "Invalid request"
           },
-          "403": {
-            "description": "Verification or permission required"
-          }
-        }
-      }
-    },
-    "/v1/admin/billing-prices": {
-      "get": {
-        "operationId": "getV1AdminBillingPrices",
-        "summary": "List starter rates",
-        "security": [
-          {
-            "staffBearer": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Rates by currency"
+          "401": {
+            "description": "Authentication required"
           },
           "403": {
-            "description": "Permission required"
+            "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
           }
-        }
-      },
-      "post": {
-        "operationId": "postV1AdminBillingPrices",
-        "summary": "Update a starter rate",
+        },
         "security": [
           {
             "staffBearer": []
@@ -4903,52 +4933,91 @@
             "application/json": {
               "schema": {
                 "type": "object",
+                "properties": {
+                  "currency": {
+                    "type": "string"
+                  },
+                  "rateMinorPerGb": {
+                    "type": "integer",
+                    "format": "int64"
+                  },
+                  "proof": {
+                    "$ref": "#/components/schemas/StaffActionProof"
+                  }
+                },
                 "required": [
                   "currency",
                   "rateMinorPerGb",
                   "proof"
-                ],
-                "properties": {
-                  "currency": {
-                    "type": "string",
-                    "enum": [
-                      "USD",
-                      "NGN"
-                    ]
-                  },
-                  "rateMinorPerGb": {
-                    "type": "integer",
-                    "format": "int64",
-                    "minimum": 1
-                  },
-                  "proof": {
-                    "type": "object",
-                    "required": [
-                      "password",
-                      "code",
-                      "reason",
-                      "confirmation"
-                    ],
-                    "properties": {
-                      "password": {
-                        "type": "string"
-                      },
-                      "code": {
-                        "type": "string"
-                      },
-                      "reason": {
-                        "type": "string"
-                      },
-                      "confirmation": {
-                        "type": "string"
-                      }
-                    }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/workspaces/{id}/notifications": {
+      "get": {
+        "operationId": "listMessageNotifications",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MessageNotification"
                   }
                 }
               }
             }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
           }
         },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/workspaces/{id}/notifications/{notification}/read": {
+      "post": {
+        "operationId": "readMessageNotification",
         "responses": {
           "204": {
             "description": "Success"
@@ -4956,8 +5025,526 @@
           "400": {
             "description": "Invalid request"
           },
+          "401": {
+            "description": "Authentication required"
+          },
           "403": {
-            "description": "Verification or permission required"
+            "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "notification",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/workspaces/{id}/conversations/{conversation}/mute": {
+      "get": {
+        "operationId": "getConversationMute",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationMute"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "conversation",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      },
+      "put": {
+        "operationId": "setConversationMute",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "conversation",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConversationMute"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/notifications/socket": {
+      "get": {
+        "operationId": "notificationSocket",
+        "responses": {
+          "101": {
+            "description": "WebSocket protocol upgrade"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/workspaces/{id}/messages/socket": {
+      "get": {
+        "operationId": "workspaceMessageSocket",
+        "responses": {
+          "101": {
+            "description": "WebSocket protocol upgrade"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/admin/requests": {
+      "get": {
+        "operationId": "listRequestAudit",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
+          }
+        },
+        "security": [
+          {
+            "staffBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/admin/requests/search": {
+      "post": {
+        "operationId": "searchRequestAudit",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "500": {
+            "description": "Internal error"
+          }
+        },
+        "security": [
+          {
+            "staffBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "until": {
+                    "type": "string"
+                  },
+                  "source": {
+                    "type": "string"
+                  },
+                  "actor": {
+                    "type": "string"
+                  },
+                  "workspace": {
+                    "type": "string"
+                  },
+                  "route": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "decision": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "ip": {
+                    "type": "string"
+                  },
+                  "installation": {
+                    "type": "string"
+                  },
+                  "from": {
+                    "type": "string"
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/workspaces/{id}/activity": {
+      "get": {
+        "operationId": "listWorkspaceActivity",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "target",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "share",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "file",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Activity page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivityPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "400": {
+            "description": "Invalid request"
+          }
+        }
+      }
+    },
+    "/v1/workspaces/{id}/client-access": {
+      "get": {
+        "operationId": "listClientAccess",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "target",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "share",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "file",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Activity page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivityPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "400": {
+            "description": "Invalid request"
+          }
+        }
+      }
+    },
+    "/v1/workspaces/{id}/activity/export": {
+      "post": {
+        "operationId": "recordActivityExport",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Export recorded"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
           }
         }
       }
@@ -4983,10 +5570,10 @@
       "RegisterRequest": {
         "type": "object",
         "properties": {
-          "email": {
+          "name": {
             "type": "string"
           },
-          "name": {
+          "email": {
             "type": "string"
           },
           "password": {
@@ -4997,9 +5584,10 @@
           }
         },
         "required": [
-          "email",
           "name",
-          "password"
+          "email",
+          "password",
+          "turnstileToken"
         ]
       },
       "LoginRequest": {
@@ -5011,10 +5599,10 @@
           "password": {
             "type": "string"
           },
-          "turnstileToken": {
+          "code": {
             "type": "string"
           },
-          "code": {
+          "turnstileToken": {
             "type": "string"
           }
         },
@@ -5027,6 +5615,9 @@
         "type": "object",
         "properties": {
           "token": {
+            "type": "string"
+          },
+          "turnstileToken": {
             "type": "string"
           }
         },
@@ -5635,18 +6226,18 @@
       },
       "WorkspaceMessage": {
         "type": "object",
-        "required": [
-          "id",
-          "senderId",
-          "body",
-          "createdAt",
-          "conversationId",
-          "sequence"
-        ],
         "properties": {
           "id": {
             "type": "string",
             "format": "uuid"
+          },
+          "conversationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sequence": {
+            "type": "integer",
+            "format": "int64"
           },
           "senderId": {
             "type": "string",
@@ -5659,73 +6250,30 @@
             "type": "string",
             "format": "date-time"
           },
-          "conversationId": {
-            "type": "string",
-            "format": "uuid"
-          },
           "attachments": {
             "type": "array",
             "items": {
-              "type": "object",
-              "required": [
-                "id",
-                "filename",
-                "contentType",
-                "sizeBytes"
-              ],
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                "filename": {
-                  "type": "string"
-                },
-                "contentType": {
-                  "type": "string"
-                },
-                "sizeBytes": {
-                  "type": "integer",
-                  "format": "int64"
-                }
-              }
+              "$ref": "#/components/schemas/MessageAttachment"
             }
           },
           "reactions": {
             "type": "array",
             "items": {
-              "type": "object",
-              "required": [
-                "userId",
-                "kind"
-              ],
-              "properties": {
-                "userId": {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                "kind": {
-                  "type": "string",
-                  "enum": [
-                    "like",
-                    "love",
-                    "laugh",
-                    "celebrate"
-                  ]
-                }
-              }
+              "$ref": "#/components/schemas/MessageReaction"
             }
           },
           "replyTo": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "sequence": {
-            "type": "integer",
-            "format": "int64",
-            "minimum": 1
+            "type": "string"
           }
-        }
+        },
+        "required": [
+          "id",
+          "conversationId",
+          "sequence",
+          "senderId",
+          "body",
+          "createdAt"
+        ]
       },
       "StorageUsage": {
         "type": "object",
@@ -6004,11 +6552,6 @@
       },
       "BillingInvoice": {
         "type": "object",
-        "required": [
-          "periodStart",
-          "amountMinor",
-          "currency"
-        ],
         "properties": {
           "periodStart": {
             "type": "string",
@@ -6021,28 +6564,29 @@
           "currency": {
             "type": "string"
           }
-        }
+        },
+        "required": [
+          "periodStart",
+          "amountMinor",
+          "currency"
+        ]
       },
       "BillingOverview": {
         "type": "object",
-        "required": [
-          "enabled",
-          "currency",
-          "mode",
-          "maxBytes",
-          "balanceMinor",
-          "monthlyCapMinor",
-          "rateMinorPerGb",
-          "fixedBytes",
-          "fixedPriceMinor",
-          "paidUntil",
-          "invoices"
-        ],
         "properties": {
+          "subscriptionAvailable": {
+            "type": "boolean"
+          },
+          "subscriptionStatus": {
+            "type": "string"
+          },
           "enabled": {
             "type": "boolean"
           },
           "currency": {
+            "type": "string"
+          },
+          "billingCountry": {
             "type": "string"
           },
           "mode": {
@@ -6077,60 +6621,90 @@
             "format": "date-time",
             "nullable": true
           },
+          "trialUntil": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
           "usageWarnings": {
             "type": "array",
-            "items": { "$ref": "#/components/schemas/UsageWarning" }
+            "items": {
+              "$ref": "#/components/schemas/StorageUsageWarning"
+            }
           },
           "invoices": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/BillingInvoice"
             }
-          },
-          "billingCountry": {
-            "type": "string"
-          },
-          "subscriptionAvailable": {
-            "type": "boolean"
-          },
-          "subscriptionStatus": {
-            "type": "string"
           }
-        }
+        },
+        "required": [
+          "subscriptionAvailable",
+          "subscriptionStatus",
+          "enabled",
+          "currency",
+          "billingCountry",
+          "mode",
+          "maxBytes",
+          "balanceMinor",
+          "monthlyCapMinor",
+          "rateMinorPerGb",
+          "fixedBytes",
+          "fixedPriceMinor",
+          "paidUntil",
+          "trialUntil",
+          "usageWarnings",
+          "invoices"
+        ]
       },
       "UsageWarning": {
         "type": "object",
-        "required": ["thresholdPercent", "usedBytes", "limitBytes", "periodStart"],
+        "required": [
+          "thresholdPercent",
+          "usedBytes",
+          "limitBytes",
+          "periodStart"
+        ],
         "properties": {
-          "thresholdPercent": { "type": "integer", "format": "int64" },
-          "usedBytes": { "type": "integer", "format": "int64" },
-          "limitBytes": { "type": "integer", "format": "int64" },
-          "periodStart": { "type": "string", "format": "date-time" }
+          "thresholdPercent": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "usedBytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "limitBytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "periodStart": {
+            "type": "string",
+            "format": "date-time"
+          }
         }
       },
       "BillingCheckoutRequest": {
         "type": "object",
-        "required": [
-          "purpose",
-          "country"
-        ],
         "properties": {
           "purpose": {
             "type": "string",
             "enum": [
               "fixed",
-              "topup",
+              "payg",
               "subscription",
               "subscription_portal"
             ]
           },
           "country": {
-            "type": "string",
-            "minLength": 2,
-            "maxLength": 2,
-            "description": "ISO 3166-1 alpha-2 billing country"
+            "type": "string"
           }
-        }
+        },
+        "required": [
+          "purpose",
+          "country"
+        ]
       },
       "BillingCheckout": {
         "type": "object",
@@ -6149,24 +6723,13 @@
       },
       "ConversationSummary": {
         "type": "object",
-        "required": [
-          "id",
-          "kind",
-          "name",
-          "unread"
-        ],
         "properties": {
           "id": {
             "type": "string",
             "format": "uuid"
           },
           "kind": {
-            "type": "string",
-            "enum": [
-              "workspace",
-              "direct",
-              "group"
-            ]
+            "type": "string"
           },
           "name": {
             "type": "string"
@@ -6175,22 +6738,19 @@
             "type": "integer",
             "format": "int64"
           }
-        }
+        },
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "unread"
+        ]
       },
       "CreateConversationRequest": {
         "type": "object",
-        "required": [
-          "kind",
-          "name",
-          "participants"
-        ],
         "properties": {
           "kind": {
-            "type": "string",
-            "enum": [
-              "direct",
-              "group"
-            ]
+            "type": "string"
           },
           "name": {
             "type": "string"
@@ -6200,11 +6760,14 @@
             "items": {
               "type": "string",
               "format": "uuid"
-            },
-            "minItems": 1,
-            "maxItems": 49
+            }
           }
-        }
+        },
+        "required": [
+          "kind",
+          "name",
+          "participants"
+        ]
       },
       "TrialCampaignCreateRequest": {
         "type": "object",
@@ -6310,19 +6873,350 @@
           "passkeyEnabled": {
             "type": "boolean"
           }
-        }
+        },
+        "required": [
+          "authenticatorEnabled",
+          "passkeyEnabled"
+        ]
       },
       "PasskeyOptions": {
+        "type": "object",
+        "properties": {
+          "options": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "challenge": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "options",
+          "challenge"
+        ]
+      },
+      "MessageAttachment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "contentType": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "id",
+          "filename",
+          "contentType",
+          "sizeBytes"
+        ]
+      },
+      "MessageReaction": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId",
+          "kind"
+        ]
+      },
+      "SendMessageRequest": {
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "body": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientId",
+          "body"
+        ]
+      },
+      "MessageNotification": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "conversationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "conversationName": {
+            "type": "string"
+          },
+          "messageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "read": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "conversationId",
+          "conversationName",
+          "messageId",
+          "createdAt",
+          "read"
+        ]
+      },
+      "ConversationMute": {
+        "type": "object",
+        "properties": {
+          "muted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "muted"
+        ]
+      },
+      "NotificationSettings": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "boolean"
+          },
+          "push": {
+            "type": "boolean"
+          },
+          "publicKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "push",
+          "publicKey"
+        ]
+      },
+      "NotificationSettingsRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "boolean"
+          },
+          "push": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "email",
+          "push"
+        ]
+      },
+      "NativePushRequest": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "android",
+              "ios"
+            ]
+          }
+        },
+        "required": [
+          "token",
+          "platform"
+        ]
+      },
+      "StorageUsageWarning": {
+        "type": "object",
+        "properties": {
+          "thresholdPercent": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "usedBytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "limitBytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "periodStart": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "thresholdPercent",
+          "usedBytes",
+          "limitBytes",
+          "periodStart"
+        ]
+      },
+      "BillingCheckoutResponse": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "sandbox": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "url",
+          "sandbox"
+        ]
+      },
+      "StaffActionProof": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "confirmation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "password",
+          "code",
+          "reason",
+          "confirmation"
+        ]
+      },
+      "PasskeyResponse": {
         "type": "object",
         "properties": {
           "challenge": {
             "type": "string"
           },
-          "options": {
+          "credential": {
             "type": "object",
             "additionalProperties": true
           }
-        }
+        },
+        "required": [
+          "challenge",
+          "credential"
+        ]
+      },
+      "BillingPrice": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "rateMinorPerGb": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          }
+        },
+        "required": [
+          "currency",
+          "rateMinorPerGb"
+        ]
+      },
+      "ActivityEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "actor": {
+            "type": "string"
+          },
+          "actorType": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "targetType": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "device": {
+            "type": "string"
+          },
+          "session": {
+            "type": "string"
+          },
+          "requestedBytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "correlation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "action",
+          "target",
+          "targetType",
+          "outcome",
+          "createdAt",
+          "correlation"
+        ]
+      },
+      "ActivityPage": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityEvent"
+            }
+          },
+          "next": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "events"
+        ]
       }
     },
     "securitySchemes": {
