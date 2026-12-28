@@ -21,6 +21,7 @@ type Billing = {
   paidUntil?: string;
   trialUntil?: string;
   invoices: { periodStart: string; amountMinor: number; currency: string }[];
+  usageWarnings: { thresholdPercent: number; usedBytes: number; limitBytes: number }[];
 };
 
 export function WorkspaceBilling({ workspaceId, owner }: { workspaceId: string; owner: boolean }) {
@@ -79,6 +80,13 @@ export function WorkspaceBilling({ workspaceId, owner }: { workspaceId: string; 
       {!data && !error && <p role="status">Loading billing…</p>}
       {data && (
         <>
+          {data.usageWarnings?.[0] && (
+            <p role="status">
+              Storage reached {data.usageWarnings[0].thresholdPercent}% of its limit during this
+              billing month. At the time, {formatBytes(data.usageWarnings[0].usedBytes)} of{" "}
+              {formatBytes(data.usageWarnings[0].limitBytes)} was used.
+            </p>
+          )}
           <section className="console-record-section">
             <h2>Billing overview</h2>
             {data.rateMinorPerGb > 0 && (

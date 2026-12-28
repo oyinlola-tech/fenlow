@@ -29,6 +29,7 @@ type Overview struct {
 	FixedPriceMinor       int64      `json:"fixedPriceMinor"`
 	PaidUntil             *time.Time `json:"paidUntil"`
 	TrialUntil            *time.Time `json:"trialUntil"`
+	UsageWarnings         []billing.UsageWarning `json:"usageWarnings"`
 	Invoices              []Invoice  `json:"invoices"`
 }
 
@@ -116,6 +117,10 @@ func GetBilling(ctx context.Context, service *billing.Service, workspaceID, acto
 				result.Mode = "trial"
 				result.TrialUntil = &workspace.TrialEndsAt
 			}
+		}
+		result.UsageWarnings, err = billing.ListUsageWarnings(ctx, tx, workspaceID)
+		if err != nil {
+			return err
 		}
 		rows, err := b.ListBillingInvoices(ctx, workspaceID)
 		if err != nil {

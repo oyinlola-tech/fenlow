@@ -84,7 +84,11 @@ func checkBytes(limit, used, reserved, requested int64) error {
 }
 
 func RecordUsage(ctx context.Context, tx pgx.Tx, workspaceID uuid.UUID, trialEnd time.Time, completedBytes int64) error {
-	if _, err := Capacity(ctx, tx, workspaceID, trialEnd, completedBytes, 0, 0); err != nil {
+	limit, err := Capacity(ctx, tx, workspaceID, trialEnd, completedBytes, 0, 0)
+	if err != nil {
+		return err
+	}
+	if err := recordUsageWarnings(ctx, tx, workspaceID, completedBytes, limit); err != nil {
 		return err
 	}
 	q := billingdbgen.New(tx)

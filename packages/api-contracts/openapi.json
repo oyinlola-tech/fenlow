@@ -6077,6 +6077,10 @@
             "format": "date-time",
             "nullable": true
           },
+          "usageWarnings": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/UsageWarning" }
+          },
           "invoices": {
             "type": "array",
             "items": {
@@ -6092,6 +6096,16 @@
           "subscriptionStatus": {
             "type": "string"
           }
+        }
+      },
+      "UsageWarning": {
+        "type": "object",
+        "required": ["thresholdPercent", "usedBytes", "limitBytes", "periodStart"],
+        "properties": {
+          "thresholdPercent": { "type": "integer", "format": "int64" },
+          "usedBytes": { "type": "integer", "format": "int64" },
+          "limitBytes": { "type": "integer", "format": "int64" },
+          "periodStart": { "type": "string", "format": "date-time" }
         }
       },
       "BillingCheckoutRequest": {

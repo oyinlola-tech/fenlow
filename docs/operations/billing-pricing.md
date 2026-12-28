@@ -29,3 +29,7 @@ A pending checkout can be resumed or replaced after Bachs confirms it ended. If 
 The manually triggered Bachs checkout sandbox workflow requires a protected `bachs-sandbox` GitHub environment. Configure `SANDBOX_BACHS_API_KEY`, `SANDBOX_BACHS_WEBHOOK_SECRET`, `SANDBOX_BACHS_EMAIL` and `SANDBOX_BACHS_SUCCESS_URL` as environment secrets. Use a sandbox key with payment read and write permissions, a controlled email address and a public HTTPS return URL.
 
 Enter `SANDBOX` to create an unpaid sandbox checkout, repeat its idempotent request and read its status. The check rejects live keys. It does not complete a payment or verify webhook delivery, subscription renewal, cancellation or settlement. Exercise those separately with the provider's sandbox and signed webhook endpoint before release.
+
+## Storage warnings
+
+Verified storage usage records warnings at 80%, 95% and 100% of the workspace limit. Each threshold is recorded once per UTC billing month in the same transaction as usage processing. The owner sees the highest recorded threshold in the billing overview. The record describes usage at the time of crossing and may differ from the current limit after a plan change. These warnings currently appear in the web billing view and API response; email and push delivery for billing warnings are not configured.
