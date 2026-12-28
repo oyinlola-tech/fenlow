@@ -44,6 +44,18 @@ func RunNotificationDelivery(ctx context.Context, store *repositories.Store, que
 				}
 			}
 		}
+		for count := 0; count < 100; count++ {
+			found, err := DeliverUsageWarning(ctx, store, queue, webURL)
+			if err != nil {
+				if ctx.Err() == nil {
+					slog.Error("storage warning email enqueue failed")
+				}
+				break
+			}
+			if !found {
+				break
+			}
+		}
 		select {
 		case <-ctx.Done():
 			return
