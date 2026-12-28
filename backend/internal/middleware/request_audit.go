@@ -15,8 +15,8 @@ import (
 	"github.com/google/uuid"
 
 	"fenlow/backend/internal/configs"
-	"fenlow/backend/internal/observability"
 	"fenlow/backend/internal/databases/dbgen"
+	"fenlow/backend/internal/observability"
 	"fenlow/backend/internal/repositories"
 	"fenlow/backend/internal/requestmeta"
 )
