@@ -12,10 +12,12 @@ class WorkspaceBillingScreen extends ConsumerStatefulWidget {
   final String workspaceId;
 
   @override
-  ConsumerState<WorkspaceBillingScreen> createState() => _WorkspaceBillingScreenState();
+  ConsumerState<WorkspaceBillingScreen> createState() =>
+      _WorkspaceBillingScreenState();
 }
 
-class _WorkspaceBillingScreenState extends ConsumerState<WorkspaceBillingScreen> {
+class _WorkspaceBillingScreenState
+    extends ConsumerState<WorkspaceBillingScreen> {
   late Future<BillingSnapshot> snapshot = load();
 
   Future<BillingSnapshot> load() async {
@@ -37,7 +39,11 @@ class _WorkspaceBillingScreenState extends ConsumerState<WorkspaceBillingScreen>
     appBar: AppBar(
       title: const Text('Workspace billing'),
       actions: [
-        IconButton(onPressed: refresh, icon: const Icon(Icons.refresh), tooltip: 'Refresh'),
+        IconButton(
+          onPressed: refresh,
+          icon: const Icon(Icons.refresh),
+          tooltip: 'Refresh',
+        ),
       ],
     ),
     body: FutureBuilder<BillingSnapshot>(
@@ -48,7 +54,10 @@ class _WorkspaceBillingScreenState extends ConsumerState<WorkspaceBillingScreen>
         }
         if (state.hasError || !state.hasData) {
           return Center(
-            child: TextButton(onPressed: refresh, child: const Text('Could not load billing. Retry')),
+            child: TextButton(
+              onPressed: refresh,
+              child: const Text('Could not load billing. Retry'),
+            ),
           );
         }
         final billing = state.data!.billing;
@@ -60,15 +69,24 @@ class _WorkspaceBillingScreenState extends ConsumerState<WorkspaceBillingScreen>
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Text('Storage usage', style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              'Storage usage',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 12),
             LinearProgressIndicator(value: fraction),
             Text('${storage(usage.usedBytes)} of ${storage(usage.limitBytes)}'),
-            if (usage.reservedBytes > 0) Text('${storage(usage.reservedBytes)} reserved'),
+            if (usage.reservedBytes > 0)
+              Text('${storage(usage.reservedBytes)} reserved'),
             if (warnings != null && warnings.isNotEmpty)
-              Text('Storage reached ${warnings.first.thresholdPercent}% during the billing month.'),
+              Text(
+                'Storage reached ${warnings.first.thresholdPercent}% during the billing month.',
+              ),
             const SizedBox(height: 24),
-            Text('Billing overview', style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              'Billing overview',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             ListTile(title: const Text('Plan'), subtitle: Text(billing.mode)),
             if (billing.rateMinorPerGb > 0)
               ListTile(
@@ -88,7 +106,9 @@ class _WorkspaceBillingScreenState extends ConsumerState<WorkspaceBillingScreen>
             for (final invoice in billing.invoices)
               ListTile(
                 title: Text(money(invoice.amountMinor, invoice.currency)),
-                subtitle: Text(invoice.periodStart.toLocal().toString().split(' ').first),
+                subtitle: Text(
+                  invoice.periodStart.toLocal().toString().split(' ').first,
+                ),
               ),
           ],
         );
