@@ -15,22 +15,22 @@ import (
 )
 
 type Overview struct {
-	SubscriptionAvailable bool       `json:"subscriptionAvailable"`
-	SubscriptionStatus    string     `json:"subscriptionStatus"`
-	Enabled               bool       `json:"enabled"`
-	Currency              string     `json:"currency"`
-	BillingCountry        string     `json:"billingCountry"`
-	Mode                  string     `json:"mode"`
-	MaxBytes              int64      `json:"maxBytes"`
-	BalanceMinor          int64      `json:"balanceMinor"`
-	MonthlyCapMinor       int64      `json:"monthlyCapMinor"`
-	RateMinorPerGB        int64      `json:"rateMinorPerGb"`
-	FixedBytes            int64      `json:"fixedBytes"`
-	FixedPriceMinor       int64      `json:"fixedPriceMinor"`
-	PaidUntil             *time.Time `json:"paidUntil"`
-	TrialUntil            *time.Time `json:"trialUntil"`
+	SubscriptionAvailable bool                   `json:"subscriptionAvailable"`
+	SubscriptionStatus    string                 `json:"subscriptionStatus"`
+	Enabled               bool                   `json:"enabled"`
+	Currency              string                 `json:"currency"`
+	BillingCountry        string                 `json:"billingCountry"`
+	Mode                  string                 `json:"mode"`
+	MaxBytes              int64                  `json:"maxBytes"`
+	BalanceMinor          int64                  `json:"balanceMinor"`
+	MonthlyCapMinor       int64                  `json:"monthlyCapMinor"`
+	RateMinorPerGB        int64                  `json:"rateMinorPerGb"`
+	FixedBytes            int64                  `json:"fixedBytes"`
+	FixedPriceMinor       int64                  `json:"fixedPriceMinor"`
+	PaidUntil             *time.Time             `json:"paidUntil"`
+	TrialUntil            *time.Time             `json:"trialUntil"`
 	UsageWarnings         []billing.UsageWarning `json:"usageWarnings"`
-	Invoices              []Invoice  `json:"invoices"`
+	Invoices              []Invoice              `json:"invoices"`
 }
 
 type Invoice struct {

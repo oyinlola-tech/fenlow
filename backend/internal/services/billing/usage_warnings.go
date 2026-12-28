@@ -23,7 +23,7 @@ func crossedUsageThresholds(used, limit int64) []int64 {
 	}
 	var crossed []int64
 	for _, percent := range usageWarningThresholds {
-		boundary := (limit / 100) * percent + ((limit%100)*percent+99)/100
+		boundary := (limit/100)*percent + ((limit%100)*percent+99)/100
 		if used >= boundary {
 			crossed = append(crossed, percent)
 		}
