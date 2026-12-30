@@ -6,6 +6,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
+	"fenlow/backend/internal/databases/billingdbgen"
 	appErrors "fenlow/backend/internal/errors"
 )
 
@@ -25,22 +26,21 @@ func CurrencyForCountry(country string) (string, error) {
 }
 
 func Price(ctx context.Context, tx pgx.Tx, settings Settings, currency string) (Settings, error) {
-	var rate *int64
 	if currency != "USD" && currency != "NGN" {
 		return settings, appErrors.ErrInvalid
 	}
-	if err := tx.QueryRow(ctx, "SELECT rate_minor_per_gb FROM billing_prices WHERE currency=$1 FOR SHARE", currency).Scan(&rate); err != nil {
-		return settings, err
-	}
-	if rate == nil || *rate <= 0 {
-		return settings, appErrors.ErrUnavailable
-	}
-	settings.Currency, settings.RateMinorPerGB = currency, *rate
-	var err error
-	settings.FixedPriceMinor, err = Cost(settings.FixedBytes, *rate)
+	rate, err := billingdbgen.New(tx).LockBillingPrice(ctx, currency)
 	if err != nil {
 		return settings, err
 	}
-	settings.MonthlyCapMinor, err = Cost(settings.PaygMaxBytes, *rate)
+	if !rate.Valid || rate.Int64 <= 0 {
+		return settings, appErrors.ErrUnavailable
+	}
+	settings.Currency, settings.RateMinorPerGB = currency, rate.Int64
+	settings.FixedPriceMinor, err = Cost(settings.FixedBytes, rate.Int64)
+	if err != nil {
+		return settings, err
+	}
+	settings.MonthlyCapMinor, err = Cost(settings.PaygMaxBytes, rate.Int64)
 	return settings, err
 }

@@ -9,6 +9,7 @@ import (
 
 	"fenlow/backend/internal/constants"
 	"fenlow/backend/internal/databases/admindbgen"
+	"fenlow/backend/internal/databases/billingdbgen"
 	"fenlow/backend/internal/databases/dbgen"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/services/administration"
@@ -24,11 +25,13 @@ func SetBillingPrice(ctx context.Context, service *administration.Service, actor
 		if _, err := verifyStepUp(ctx, service, q, users, actor, constants.BillingManage, proof); err != nil {
 			return err
 		}
-		tag, err := tx.Exec(ctx, "UPDATE billing_prices SET rate_minor_per_gb=$2,updated_by=$3,updated_at=now() WHERE currency=$1", currency, rate, actor)
+		count, err := billingdbgen.New(tx).SetBillingPrice(ctx, billingdbgen.SetBillingPriceParams{
+			Currency: currency, Rate: rate, Actor: actor.String(),
+		})
 		if err != nil {
 			return err
 		}
-		if tag.RowsAffected() != 1 {
+		if count != 1 {
 			return appErrors.ErrNotFound
 		}
 		return recordAction(ctx, service, q, tx, actor, "billing.price_updated", fmt.Sprintf("%s:%d", currency, rate), proof.Reason)
