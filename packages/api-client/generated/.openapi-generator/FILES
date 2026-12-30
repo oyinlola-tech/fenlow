@@ -24,6 +24,7 @@ models/DownloadURL.ts
 models/EmailCodeRequest.ts
 models/EnrollIOSDeviceRequest.ts
 models/GetMediaArchive200Response.ts
+models/GetUploadLimits200Response.ts
 models/InviteRequest.ts
 models/IssueIOSDeviceChallenge200Response.ts
 models/IssueIOSDeviceChallengeRequest.ts

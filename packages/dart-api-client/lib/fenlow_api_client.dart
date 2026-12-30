@@ -35,6 +35,7 @@ export 'package:fenlow_api_client/src/model/email_code_request.dart';
 export 'package:fenlow_api_client/src/model/enroll_ios_device_request.dart';
 export 'package:fenlow_api_client/src/model/error.dart';
 export 'package:fenlow_api_client/src/model/get_media_archive200_response.dart';
+export 'package:fenlow_api_client/src/model/get_upload_limits200_response.dart';
 export 'package:fenlow_api_client/src/model/invite_request.dart';
 export 'package:fenlow_api_client/src/model/issue_ios_device_challenge200_response.dart';
 export 'package:fenlow_api_client/src/model/issue_ios_device_challenge_request.dart';

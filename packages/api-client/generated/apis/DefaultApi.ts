@@ -33,6 +33,7 @@ import type {
   EmailCodeRequest,
   EnrollIOSDeviceRequest,
   GetMediaArchive200Response,
+  GetUploadLimits200Response,
   InviteRequest,
   IssueIOSDeviceChallenge200Response,
   IssueIOSDeviceChallengeRequest,
@@ -135,6 +136,8 @@ import {
     EnrollIOSDeviceRequestToJSON,
     GetMediaArchive200ResponseFromJSON,
     GetMediaArchive200ResponseToJSON,
+    GetUploadLimits200ResponseFromJSON,
+    GetUploadLimits200ResponseToJSON,
     InviteRequestFromJSON,
     InviteRequestToJSON,
     IssueIOSDeviceChallenge200ResponseFromJSON,
@@ -420,6 +423,10 @@ export interface GetSupportRequest {
     id: string;
 }
 
+export interface GetUploadLimitsRequest {
+    id: string;
+}
+
 export interface InviteMemberRequest {
     id: string;
     inviteRequest: InviteRequest;
@@ -677,6 +684,11 @@ export interface SetConversationMutedRequest {
 export interface SetStaffPermissionsRequest {
     id: string;
     staffPermissionsRequest: StaffPermissionsRequest;
+}
+
+export interface SetUploadLimitsRequest {
+    id: string;
+    getUploadLimits200Response: GetUploadLimits200Response;
 }
 
 export interface StaffLoginOperationRequest {
@@ -2333,6 +2345,41 @@ export class DefaultApi extends runtime.BaseAPI {
      */
     async getSystemHealth(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SystemHealth> {
         const response = await this.getSystemHealthRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     */
+    async getUploadLimitsRaw(requestParameters: GetUploadLimitsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetUploadLimits200Response>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling getUploadLimits().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/v1/workspaces/{id}/billing/upload-limits`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => GetUploadLimits200ResponseFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async getUploadLimits(requestParameters: GetUploadLimitsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetUploadLimits200Response> {
+        const response = await this.getUploadLimitsRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -5355,6 +5402,51 @@ export class DefaultApi extends runtime.BaseAPI {
      */
     async setStaffPermissions(requestParameters: SetStaffPermissionsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
         await this.setStaffPermissionsRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     */
+    async setUploadLimitsRaw(requestParameters: SetUploadLimitsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetUploadLimits200Response>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling setUploadLimits().'
+            );
+        }
+
+        if (requestParameters['getUploadLimits200Response'] == null) {
+            throw new runtime.RequiredError(
+                'getUploadLimits200Response',
+                'Required parameter "getUploadLimits200Response" was null or undefined when calling setUploadLimits().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/v1/workspaces/{id}/billing/upload-limits`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'PUT',
+            headers: headerParameters,
+            query: queryParameters,
+            body: GetUploadLimits200ResponseToJSON(requestParameters['getUploadLimits200Response']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => GetUploadLimits200ResponseFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async setUploadLimits(requestParameters: SetUploadLimitsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetUploadLimits200Response> {
+        const response = await this.setUploadLimitsRaw(requestParameters, initOverrides);
+        return await response.value();
     }
 
     /**

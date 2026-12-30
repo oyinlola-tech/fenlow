@@ -22,6 +22,7 @@ export * from './DownloadURL';
 export * from './EmailCodeRequest';
 export * from './EnrollIOSDeviceRequest';
 export * from './GetMediaArchive200Response';
+export * from './GetUploadLimits200Response';
 export * from './InviteRequest';
 export * from './IssueIOSDeviceChallenge200Response';
 export * from './IssueIOSDeviceChallengeRequest';
