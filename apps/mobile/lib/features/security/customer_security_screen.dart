@@ -108,14 +108,17 @@ class _CustomerSecurityScreenState
         } on DioException {
           action = null;
         }
-        if (context.mounted) context.go('/?signedOut=1');
+        if (mounted) {
+          context.go('/?signedOut=1');
+        }
       }
     } on Exception {
-      if (mounted)
+      if (mounted) {
         setState(
           () => message =
               'Could not update security. Check your details and try again.',
         );
+      }
     } finally {
       if (mounted) setState(() => busy = false);
     }
