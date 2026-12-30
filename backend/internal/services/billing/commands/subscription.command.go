@@ -8,6 +8,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
+	"fenlow/backend/internal/databases/billingdbgen"
 	"fenlow/backend/internal/databases/dbgen"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/payments"
@@ -40,15 +41,17 @@ func StartSubscription(ctx context.Context, service *billing.Service, workspaceI
 		if err != nil || currency != "USD" {
 			return appErrors.ErrInvalid
 		}
-		if _, err := tx.Exec(ctx, `INSERT INTO workspace_billing_countries(workspace_id,country,currency)
-			VALUES ($1,$2,$3) ON CONFLICT (workspace_id) DO NOTHING`, workspaceID, strings.ToUpper(strings.TrimSpace(country)), currency); err != nil {
+		b := billingdbgen.New(tx)
+		if err := b.EnsureWorkspaceBillingCountry(ctx, billingdbgen.EnsureWorkspaceBillingCountryParams{
+			WorkspaceID: workspaceID, Country: strings.ToUpper(strings.TrimSpace(country)), Currency: currency,
+		}); err != nil {
 			return err
 		}
-		var savedCurrency string
-		if err := tx.QueryRow(ctx, "SELECT currency FROM workspace_billing_countries WHERE workspace_id=$1", workspaceID).Scan(&savedCurrency); err != nil {
+		billingCountry, err := b.GetWorkspaceBillingCountry(ctx, workspaceID)
+		if err != nil {
 			return err
 		}
-		if savedCurrency != currency {
+		if billingCountry.Currency != currency {
 			return appErrors.ErrConflict
 		}
 		var id uuid.UUID

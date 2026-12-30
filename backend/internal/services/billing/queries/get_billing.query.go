@@ -51,25 +51,24 @@ func GetBilling(ctx context.Context, service *billing.Service, workspaceID, acto
 		}
 		s := service.Settings
 		currency := "USD"
-		var savedCountry, savedCurrency string
-		countryErr := tx.QueryRow(ctx, "SELECT country,currency FROM workspace_billing_countries WHERE workspace_id=$1", workspaceID).Scan(&savedCountry, &savedCurrency)
+		b := billingdbgen.New(tx)
+		billingCountry, countryErr := b.GetWorkspaceBillingCountry(ctx, workspaceID)
 		if countryErr != nil && !errors.Is(countryErr, pgx.ErrNoRows) {
 			return countryErr
 		}
 		if countryErr == nil {
-			result.BillingCountry, currency = savedCountry, savedCurrency
+			result.BillingCountry, currency = billingCountry.Country, billingCountry.Currency
 		}
 		if country != "" {
 			selected, err := billing.CurrencyForCountry(country)
 			if err != nil {
 				return err
 			}
-			if countryErr == nil && selected != savedCurrency {
+			if countryErr == nil && selected != billingCountry.Currency {
 				return appErrors.ErrConflict
 			}
 			currency = selected
 		}
-		b := billingdbgen.New(tx)
 		account, accountErr := b.GetBillingAccount(ctx, workspaceID)
 		if accountErr != nil && !errors.Is(accountErr, pgx.ErrNoRows) {
 			return accountErr
@@ -86,8 +85,7 @@ func GetBilling(ctx context.Context, service *billing.Service, workspaceID, acto
 		}
 		result.Enabled = service.Provider != nil && priceErr == nil
 		result.SubscriptionAvailable = result.Enabled && currency == "USD" && service.SubscriptionProductUSD != "" && (accountErr != nil || (account.Mode == "fixed" && !account.PaidUntil.After(time.Now())))
-		err = tx.QueryRow(ctx, `SELECT status FROM fixed_subscriptions WHERE workspace_id=$1
-			ORDER BY created_at DESC LIMIT 1`, workspaceID).Scan(&result.SubscriptionStatus)
+		result.SubscriptionStatus, err = b.LatestFixedSubscriptionStatus(ctx, workspaceID)
 		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 			return err
 		}

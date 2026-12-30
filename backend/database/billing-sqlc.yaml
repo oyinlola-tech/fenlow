@@ -6,6 +6,7 @@ sql:
       - migrations/007_storage_reservations.sql
       - migrations/012_billing.sql
       - migrations/026_billing_prices.sql
+      - migrations/037_fixed_subscriptions.sql
       - migrations/036_payment_reconciliation.sql
       - migrations/042_upload_limits.sql
     queries: billing_queries

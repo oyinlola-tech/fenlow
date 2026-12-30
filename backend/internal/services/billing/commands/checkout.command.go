@@ -37,9 +37,9 @@ func CreateCheckout(ctx context.Context, service *billing.Service, workspaceID, 
 		} else if err != nil {
 			return err
 		}
-		var subscriptionOpen bool
-		if err := tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM fixed_subscriptions
-			WHERE workspace_id=$1 AND status IN ('pending','active','past_due'))`, workspaceID).Scan(&subscriptionOpen); err != nil {
+		b := billingdbgen.New(tx)
+		subscriptionOpen, err := b.HasOpenFixedSubscription(ctx, workspaceID)
+		if err != nil {
 			return err
 		}
 		if subscriptionOpen {
@@ -55,15 +55,16 @@ func CreateCheckout(ctx context.Context, service *billing.Service, workspaceID, 
 		if err := billing.RequireSensitiveSession(ctx, tx, actorID, session); err != nil {
 			return err
 		}
-		if _, err := tx.Exec(ctx, `INSERT INTO workspace_billing_countries(workspace_id,country,currency)
-			VALUES ($1,$2,$3) ON CONFLICT (workspace_id) DO NOTHING`, workspaceID, strings.ToUpper(strings.TrimSpace(country)), currency); err != nil {
+		if err := b.EnsureWorkspaceBillingCountry(ctx, billingdbgen.EnsureWorkspaceBillingCountryParams{
+			WorkspaceID: workspaceID, Country: strings.ToUpper(strings.TrimSpace(country)), Currency: currency,
+		}); err != nil {
 			return err
 		}
-		var savedCurrency string
-		if err := tx.QueryRow(ctx, "SELECT currency FROM workspace_billing_countries WHERE workspace_id=$1", workspaceID).Scan(&savedCurrency); err != nil {
+		billingCountry, err := b.GetWorkspaceBillingCountry(ctx, workspaceID)
+		if err != nil {
 			return err
 		}
-		if savedCurrency != currency {
+		if billingCountry.Currency != currency {
 			return appErrors.ErrConflict
 		}
 		settings, err = billing.Price(ctx, tx, settings, currency)
@@ -75,7 +76,6 @@ func CreateCheckout(ctx context.Context, service *billing.Service, workspaceID, 
 		} else {
 			amount, maxBytes, rate, cap = settings.MonthlyCapMinor, settings.PaygMaxBytes, settings.RateMinorPerGB, settings.MonthlyCapMinor
 		}
-		b := billingdbgen.New(tx)
 		account, err := b.GetBillingAccount(ctx, workspaceID)
 		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 			return err
