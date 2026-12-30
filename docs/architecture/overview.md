@@ -46,6 +46,8 @@ Flutter shares the OpenAPI contract with web. Native transfer support and device
 
 Provider differences in multipart limits and checksums require integration tests against both services. A signed URL remains usable until expiry. Financial caps must include accrued usage and projected exposure from active reservations. Payment capabilities and account eligibility must be verified in the Bachs sandbox and production onboarding. Retention periods and trial eligibility need explicit operational configuration.
 
+See the [application map](application-map.md), [provider boundaries](provider-boundaries.md) and [environment guide](../operations/environment.md).
+
 See [the updated architecture plan](master-plan.md) and [staff access](../security/staff-access.md).
 
 ## Library organization
