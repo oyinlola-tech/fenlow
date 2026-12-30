@@ -78,7 +78,7 @@ class _WorkspaceBillingScreenState
             Text('${storage(usage.usedBytes)} of ${storage(usage.limitBytes)}'),
             if (usage.reservedBytes > 0)
               Text('${storage(usage.reservedBytes)} reserved'),
-            if (warnings != null && warnings.isNotEmpty)
+            if (warnings.isNotEmpty)
               Text(
                 'Storage reached ${warnings.first.thresholdPercent}% during the billing month.',
               ),
