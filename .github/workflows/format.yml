@@ -59,6 +59,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A backend/internal/databases/billingdbgen
           git add -u
           git add -f packages/mls-prototype/Cargo.lock
           git add backend/go.mod backend/go.sum pnpm-lock.yaml apps/admin/src-tauri/Cargo.lock apps/mobile/pubspec.lock

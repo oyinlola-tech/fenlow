@@ -3,8 +3,10 @@ sql:
   - engine: postgresql
     schema:
       - migrations/001_foundation.sql
+      - migrations/007_storage_reservations.sql
       - migrations/012_billing.sql
       - migrations/036_payment_reconciliation.sql
+      - migrations/042_upload_limits.sql
     queries: billing_queries
     gen:
       go:
