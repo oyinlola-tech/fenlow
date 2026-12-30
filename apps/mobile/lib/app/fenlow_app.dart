@@ -11,6 +11,7 @@ import '../features/workspaces/native_password_recovery.dart';
 import '../features/messages/workspace_messages.dart';
 import '../features/media/media_screen.dart';
 import '../features/billing/workspace_billing_screen.dart';
+import '../features/security/customer_security_screen.dart';
 import '../shared/fenlow_theme.dart';
 
 class FenlowApp extends ConsumerStatefulWidget {
@@ -27,7 +28,11 @@ class _FenlowAppState extends ConsumerState<FenlowApp> {
       GoRoute(
         path: '/',
         builder: (context, state) =>
-            WorkspaceScreen(themeMode: themeMode, onThemeChanged: changeTheme),
+            WorkspaceScreen(key: ValueKey(state.uri.toString()), themeMode: themeMode, onThemeChanged: changeTheme),
+      ),
+      GoRoute(
+        path: '/account-security',
+        builder: (context, state) => const CustomerSecurityScreen(),
       ),
       GoRoute(
         path: '/register',

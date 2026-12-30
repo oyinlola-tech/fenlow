@@ -113,6 +113,12 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
         ),
         if (workspaces != null)
           IconButton(
+            tooltip: 'Account security',
+            icon: const Icon(Icons.security),
+            onPressed: () => context.push('/account-security'),
+          ),
+        if (workspaces != null)
+          IconButton(
             tooltip: 'Sign out',
             icon: const Icon(Icons.logout),
             onPressed: () async {
