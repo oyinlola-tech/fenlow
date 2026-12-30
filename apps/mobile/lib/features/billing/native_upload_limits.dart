@@ -80,9 +80,11 @@ class _NativeUploadLimitsState extends ConsumerState<NativeUploadLimits> {
         setState(() => message = 'Could not verify or save. Check your details and try again.');
       }
     } finally {
-      password.clear();
-      code.clear();
-      if (mounted) setState(() => busy = false);
+      if (mounted) {
+        password.clear();
+        code.clear();
+        setState(() => busy = false);
+      }
     }
   }
 
