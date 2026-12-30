@@ -5537,6 +5537,124 @@
           }
         }
       }
+    },
+    "/v1/workspaces/{id}/billing/upload-limits": {
+      "get": {
+        "operationId": "getUploadLimits",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Workspace upload limits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "monthlyMaxFiles": {
+                      "type": "integer",
+                      "format": "int64",
+                      "nullable": true,
+                      "minimum": 1
+                    },
+                    "monthlyMaxBytes": {
+                      "type": "integer",
+                      "format": "int64",
+                      "nullable": true,
+                      "minimum": 1
+                    }
+                  },
+                  "required": [
+                    "monthlyMaxFiles",
+                    "monthlyMaxBytes"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "setUploadLimits",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "monthlyMaxFiles": {
+                    "type": "integer",
+                    "format": "int64",
+                    "nullable": true,
+                    "minimum": 1
+                  },
+                  "monthlyMaxBytes": {
+                    "type": "integer",
+                    "format": "int64",
+                    "nullable": true,
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "monthlyMaxFiles",
+                  "monthlyMaxBytes"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Workspace upload limits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "monthlyMaxFiles": {
+                      "type": "integer",
+                      "format": "int64",
+                      "nullable": true,
+                      "minimum": 1
+                    },
+                    "monthlyMaxBytes": {
+                      "type": "integer",
+                      "format": "int64",
+                      "nullable": true,
+                      "minimum": 1
+                    }
+                  },
+                  "required": [
+                    "monthlyMaxFiles",
+                    "monthlyMaxBytes"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {

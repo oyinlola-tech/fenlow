@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { workspaceRequest } from "../../lib/workspace-http";
 import { BillingCheckout } from "./billing-checkout";
+import { UploadLimits } from "./upload-limits";
 import { formatBytes } from "./workspace-home";
 import { billingCountries } from "../../lib/billing-countries";
 
@@ -160,6 +161,7 @@ export function WorkspaceBilling({ workspaceId, owner }: { workspaceId: string; 
                 <BillingCheckout workspaceId={workspaceId} purpose="topup" country={country} />
               )}
           </section>
+          <UploadLimits workspaceId={workspaceId} />
           <section className="console-record-section">
             <h2>Invoices</h2>
             {!data.invoices.length && <p className="console-muted">No invoices yet.</p>}

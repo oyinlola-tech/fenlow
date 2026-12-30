@@ -62,6 +62,9 @@ func ReserveStorage(ctx context.Context, store *repositories.Store, workspaceID,
 		if _, err := billing.Capacity(ctx, tx, workspaceID, workspace.TrialEndsAt, usage.UsedBytes, usage.ReservedBytes, size); err != nil {
 			return err
 		}
+		if err := billing.CheckUploadLimits(ctx, tx, workspaceID, size); err != nil {
+			return err
+		}
 		id := uuid.New()
 		result, err = storage.CreateStorageReservation(ctx, storagedbgen.CreateStorageReservationParams{
 			ID: id, WorkspaceID: workspaceID, ActorID: actorID, Provider: string(placement.Provider),

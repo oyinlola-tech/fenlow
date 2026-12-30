@@ -82,6 +82,9 @@ func StartGuestUpload(ctx context.Context, store *repositories.Store, router *ro
 		if _, err := billing.Capacity(ctx, tx, current.WorkspaceID, workspace.TrialEndsAt, usage.UsedBytes, usage.ReservedBytes, input.SizeBytes); err != nil {
 			return err
 		}
+		if err := billing.CheckUploadLimits(ctx, tx, current.WorkspaceID, input.SizeBytes); err != nil {
+			return err
+		}
 		id := uuid.New()
 		expires := now.Add(constants.StorageReservationDuration)
 		if current.ExpiresAt.Before(expires) {
