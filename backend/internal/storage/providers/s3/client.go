@@ -2,7 +2,6 @@ package s3
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -10,9 +9,11 @@ import (
 	"regexp"
 	"strings"
 	"time"
+
+	"fenlow/backend/internal/storage"
 )
 
-var ErrInvalid = errors.New("invalid storage configuration or request")
+var ErrInvalid = storage.ErrInvalid
 
 type StatusError int
 

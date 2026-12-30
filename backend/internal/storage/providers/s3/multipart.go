@@ -9,13 +9,11 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+
+	"fenlow/backend/internal/storage"
 )
 
-type Part struct {
-	Number int    `xml:"PartNumber"`
-	ETag   string `xml:"ETag"`
-	Size   int64  `xml:"Size"`
-}
+type Part = storage.Part
 
 func decodeXML(response *http.Response, value any) error {
 	defer closeResponse(response)

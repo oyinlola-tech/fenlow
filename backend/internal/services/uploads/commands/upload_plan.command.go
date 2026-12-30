@@ -14,7 +14,7 @@ import (
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/repositories"
 	"fenlow/backend/internal/services/workspaces"
-	"fenlow/backend/internal/storage/providers/s3"
+	"fenlow/backend/internal/storage"
 	"fenlow/backend/internal/storage/routing"
 )
 
@@ -39,7 +39,7 @@ func partSize(total int64, number int) int64 {
 	return remaining
 }
 
-func makePlan(reservation storagedbgen.StorageReservation, uploadID string, client *s3.Client, existing []s3.Part) (UploadPlan, error) {
+func makePlan(reservation storagedbgen.StorageReservation, uploadID string, client storage.Provider, existing []storage.Part) (UploadPlan, error) {
 	now := time.Now().UTC()
 	duration := time.Until(reservation.ExpiresAt)
 	if duration > constants.UploadURLDuration {
@@ -69,7 +69,7 @@ func makePlan(reservation storagedbgen.StorageReservation, uploadID string, clie
 	return plan, nil
 }
 
-func loadUpload(ctx context.Context, store *repositories.Store, router *routing.Router, workspaceID, actorID, id uuid.UUID) (storagedbgen.StorageReservation, storagedbgen.UploadSession, *s3.Client, error) {
+func loadUpload(ctx context.Context, store *repositories.Store, router *routing.Router, workspaceID, actorID, id uuid.UUID) (storagedbgen.StorageReservation, storagedbgen.UploadSession, storage.Provider, error) {
 	var reservation storagedbgen.StorageReservation
 	var session storagedbgen.UploadSession
 	if router == nil {

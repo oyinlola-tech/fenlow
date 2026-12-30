@@ -4,16 +4,16 @@ import (
 	"context"
 
 	"fenlow/backend/internal/constants"
-	"fenlow/backend/internal/storage/providers/s3"
+	"fenlow/backend/internal/storage"
 )
 
 type archiveWriter struct {
 	ctx    context.Context
-	client *s3.Client
+	client storage.Provider
 	key    string
 	upload string
 	buffer []byte
-	parts  []s3.Part
+	parts  []storage.Part
 }
 
 func (w *archiveWriter) Write(data []byte) (int, error) {

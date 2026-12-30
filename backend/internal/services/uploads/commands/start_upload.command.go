@@ -15,7 +15,7 @@ import (
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/repositories"
 	storage "fenlow/backend/internal/services/storage/commands"
-	"fenlow/backend/internal/storage/providers/s3"
+	objectstorage "fenlow/backend/internal/storage"
 	"fenlow/backend/internal/storage/routing"
 )
 
@@ -60,7 +60,7 @@ func StartUpload(ctx context.Context, store *repositories.Store, router *routing
 	return initializeUpload(ctx, store, client, workspaceID, actorID, reservation, input)
 }
 
-func initializeUpload(ctx context.Context, store *repositories.Store, client *s3.Client, workspaceID, actorID uuid.UUID, reservation storagedbgen.StorageReservation, input UploadInput) (UploadPlan, error) {
+func initializeUpload(ctx context.Context, store *repositories.Store, client objectstorage.Provider, workspaceID, actorID uuid.UUID, reservation storagedbgen.StorageReservation, input UploadInput) (UploadPlan, error) {
 	request, cancel := context.WithTimeout(ctx, constants.StorageRequestTimeout)
 	uploadID, err := client.StartMultipart(request, reservation.ObjectKey)
 	cancel()
