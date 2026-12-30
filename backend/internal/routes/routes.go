@@ -125,6 +125,7 @@ func New(auth *controllers.AuthController, workspace *controllers.WorkspaceContr
 			r.Post("/workspaces/{id}/uploads", workspace.StartUpload)
 			r.Get("/workspaces/{id}/uploads/{file}", workspace.ResumeUpload)
 			r.Post("/workspaces/{id}/uploads/{file}/complete", workspace.CompleteUpload)
+		r.Delete("/workspaces/{id}/uploads/{file}", workspace.AbortUpload)
 			r.Get("/workspaces/{id}/storage/usage", workspace.StorageUsage)
 			r.Get("/workspaces/{id}/billing", billing.Overview)
 			r.Post("/workspaces/{id}/billing/checkout", billing.Checkout)

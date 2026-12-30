@@ -1878,6 +1878,51 @@
             "description": "Internal error"
           }
         }
+      },
+      "delete": {
+        "operationId": "abortUpload",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "file",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Upload aborted; storage cleanup is scheduled"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Upload not found"
+          },
+          "409": {
+            "description": "Upload cannot be aborted"
+          }
+        }
       }
     },
     "/v1/workspaces/{id}/uploads/{file}/complete": {
