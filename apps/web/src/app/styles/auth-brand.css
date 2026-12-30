@@ -69,9 +69,20 @@
   background: var(--stage-glow) url("/media/coastal-film-nav.webp") center / cover;
 }
 
-.auth-art-lines { display: grid; gap: 8px; padding: 16px 4px; }
-.auth-art-lines i { height: 7px; border-radius: 8px; background: var(--stroke-hover); width: 55%; }
-.auth-art-lines i + i { width: 34%; }
+.auth-art-lines {
+  display: grid;
+  gap: 8px;
+  padding: 16px 4px;
+}
+.auth-art-lines i {
+  height: 7px;
+  border-radius: 8px;
+  background: var(--stroke-hover);
+  width: 55%;
+}
+.auth-art-lines i + i {
+  width: 34%;
+}
 .auth-art-note {
   position: absolute;
   bottom: 5%;
@@ -83,12 +94,23 @@
   color: var(--content-primary);
   font-size: 14px;
 }
-.auth-art-note span { color: var(--accent-500); }
+.auth-art-note span {
+  color: var(--accent-500);
+}
 
 @media (max-width: 800px) {
-  .console-auth:has(.auth-brand) { grid-template-columns: 1fr; padding: 20px; }
-  .auth-brand { padding: 16px; border: 0; }
-  .auth-brand .auth-art, .auth-brand > div:last-child { display: none; }
+  .console-auth:has(.auth-brand) {
+    grid-template-columns: 1fr;
+    padding: 20px;
+  }
+  .auth-brand {
+    padding: 16px;
+    border: 0;
+  }
+  .auth-brand .auth-art,
+  .auth-brand > div:last-child {
+    display: none;
+  }
 }
 
 .auth-page .auth-recovery-links {

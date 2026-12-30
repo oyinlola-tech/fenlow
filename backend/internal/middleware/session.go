@@ -2,11 +2,14 @@ package middleware
 
 import (
 	"context"
-	"fenlow/backend/internal/repositories"
-	"fenlow/backend/internal/services/auth/queries"
-	"github.com/google/uuid"
 	"net/http"
 	"strings"
+
+	"github.com/google/uuid"
+
+	"fenlow/backend/internal/repositories"
+	"fenlow/backend/internal/requestmeta"
+	"fenlow/backend/internal/services/auth/queries"
 )
 
 type userKey struct{}
@@ -23,6 +26,9 @@ func Session(store *repositories.Store) func(http.Handler) http.Handler {
 			if err != nil {
 				http.Error(w, "authentication required", http.StatusUnauthorized)
 				return
+			}
+			if meta := requestmeta.From(r.Context()); meta != nil {
+				meta.Actor = id
 			}
 			next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), userKey{}, id)))
 		})

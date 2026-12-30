@@ -2,16 +2,18 @@ package commands
 
 import (
 	"context"
+	"time"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
 	"fenlow/backend/internal/constants"
 	"fenlow/backend/internal/databases/dbgen"
 	"fenlow/backend/internal/databases/storagedbgen"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/repositories"
-	"fenlow/backend/internal/storage/routing"
 	"fenlow/backend/internal/services/workspaces"
-	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
-	"time"
+	"fenlow/backend/internal/storage/routing"
 )
 
 type VerificationQueue interface {
@@ -24,7 +26,7 @@ func CompleteUpload(ctx context.Context, store *repositories.Store, router *rout
 
 func completeUpload(ctx context.Context, store *repositories.Store, router *routing.Router, queue VerificationQueue, workspaceID, actorID, id uuid.UUID, authorize func(pgx.Tx) error) error {
 	if queue == nil {
-		return appErrors.Unavailable
+		return appErrors.ErrUnavailable
 	}
 	reservation, session, client, err := loadUpload(ctx, store, router, workspaceID, actorID, id)
 	if err != nil {
@@ -51,7 +53,7 @@ func completeUpload(ctx context.Context, store *repositories.Store, router *rout
 			return nil
 		}
 		if current.Status != "reserved" || !current.ExpiresAt.After(time.Now()) {
-			return appErrors.Conflict
+			return appErrors.ErrConflict
 		}
 		request, cancel := context.WithTimeout(ctx, constants.StorageRequestTimeout)
 		defer cancel()
@@ -63,11 +65,11 @@ func completeUpload(ctx context.Context, store *repositories.Store, router *rout
 		} else {
 			expected := int((reservation.SizeBytes + constants.UploadPartBytes - 1) / constants.UploadPartBytes)
 			if len(parts) != expected {
-				return appErrors.Conflict
+				return appErrors.ErrConflict
 			}
 			for i, part := range parts {
 				if part.Number != i+1 || part.Size != partSize(reservation.SizeBytes, i+1) {
-					return appErrors.Conflict
+					return appErrors.ErrConflict
 				}
 			}
 			if err := client.CompleteMultipart(request, reservation.ObjectKey, session.ProviderUploadID, parts); err != nil {
@@ -79,7 +81,7 @@ func completeUpload(ctx context.Context, store *repositories.Store, router *rout
 			return err
 		}
 		if count != 1 {
-			return appErrors.Conflict
+			return appErrors.ErrConflict
 		}
 		return queue.EnqueueVerification(ctx, tx, workspaceID, id)
 	})

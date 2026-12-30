@@ -25,6 +25,12 @@ export interface TokenRequest {
      * @memberof TokenRequest
      */
     token: string;
+    /**
+     * Required for web requests. Native clients use verified device attestation.
+     * @type {string}
+     * @memberof TokenRequest
+     */
+    turnstileToken?: string;
 }
 
 /**
@@ -46,6 +52,7 @@ export function TokenRequestFromJSONTyped(json: any, ignoreDiscriminator: boolea
     return {
         
         'token': json['token'],
+        'turnstileToken': json['turnstileToken'] == null ? undefined : json['turnstileToken'],
     };
 }
 
@@ -61,6 +68,7 @@ export function TokenRequestToJSONTyped(value?: TokenRequest | null, ignoreDiscr
     return {
         
         'token': value['token'],
+        'turnstileToken': value['turnstileToken'],
     };
 }
 

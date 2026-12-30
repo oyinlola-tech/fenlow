@@ -23,6 +23,8 @@ export function conversationSocketURL(workspace: string, conversation: string) {
   const url = new URL(process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080");
   url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
   url.pathname = `/v1/workspaces/${workspace}/conversations/${conversation}/socket`;
+  url.searchParams.set("client_version", process.env.NEXT_PUBLIC_APP_VERSION ?? "0.1.0");
+  url.searchParams.set("client_platform", "browser");
   return url.toString();
 }
 

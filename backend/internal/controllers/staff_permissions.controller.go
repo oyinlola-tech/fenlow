@@ -1,12 +1,14 @@
 package controllers
 
 import (
+	"net/http"
+
+	"github.com/go-chi/chi/v5"
+	"github.com/google/uuid"
+
 	"fenlow/backend/internal/dtos"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/services/administration/commands"
-	"github.com/go-chi/chi/v5"
-	"github.com/google/uuid"
-	"net/http"
 )
 
 func (c *StaffController) Permissions(w http.ResponseWriter, r *http.Request) {
@@ -16,7 +18,7 @@ func (c *StaffController) Permissions(w http.ResponseWriter, r *http.Request) {
 	}
 	target, err := uuid.Parse(chi.URLParam(r, "id"))
 	if err != nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return
 	}
 	var input dtos.StaffPermissionsRequest
@@ -29,4 +31,3 @@ func (c *StaffController) Permissions(w http.ResponseWriter, r *http.Request) {
 	}
 	respond(w, http.StatusNoContent, nil)
 }
-

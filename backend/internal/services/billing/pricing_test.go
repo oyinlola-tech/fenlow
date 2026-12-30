@@ -7,9 +7,13 @@ func TestCurrencyForCountry(t *testing.T) {
 		{"NG", "NGN"}, {" ng ", "NGN"}, {"US", "USD"}, {"GB", "USD"}, {"GH", "USD"},
 	} {
 		got, err := CurrencyForCountry(tc.country)
-		if err != nil || got != tc.currency { t.Errorf("%q: got %q, %v", tc.country, got, err) }
+		if err != nil || got != tc.currency {
+			t.Errorf("%q: got %q, %v", tc.country, got, err)
+		}
 	}
 	for _, country := range []string{"", "XX", "Nigeria"} {
-		if _, err := CurrencyForCountry(country); err == nil { t.Errorf("accepted invalid country %q", country) }
+		if _, err := CurrencyForCountry(country); err == nil {
+			t.Errorf("accepted invalid country %q", country)
+		}
 	}
 }

@@ -2,23 +2,24 @@ package queries
 
 import (
 	"context"
+	"time"
+
 	"fenlow/backend/internal/constants"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/services/administration"
-	"time"
 )
 
 type SystemHealth struct {
-	RedisConnected bool `json:"redisConnected"`
-	Available int64 `json:"available"`
-	Running int64 `json:"running"`
-	Retryable int64 `json:"retryable"`
-	Discarded int64 `json:"discarded"`
+	RedisConnected bool  `json:"redisConnected"`
+	Available      int64 `json:"available"`
+	Running        int64 `json:"running"`
+	Retryable      int64 `json:"retryable"`
+	Discarded      int64 `json:"discarded"`
 }
 
 func GetSystemHealth(ctx context.Context, service *administration.Service, principal administration.Principal) (SystemHealth, error) {
 	if !principal.Has(constants.OperationsRead) {
-		return SystemHealth{}, appErrors.Forbidden
+		return SystemHealth{}, appErrors.ErrForbidden
 	}
 	counts, err := service.Store.Queries.GetWorkerCounts(ctx)
 	if err != nil {

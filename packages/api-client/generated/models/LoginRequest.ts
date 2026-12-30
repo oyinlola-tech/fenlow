@@ -31,6 +31,18 @@ export interface LoginRequest {
      * @memberof LoginRequest
      */
     password: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof LoginRequest
+     */
+    code?: string;
+    /**
+     * Required for web requests. Native clients use verified device attestation.
+     * @type {string}
+     * @memberof LoginRequest
+     */
+    turnstileToken?: string;
 }
 
 /**
@@ -54,6 +66,8 @@ export function LoginRequestFromJSONTyped(json: any, ignoreDiscriminator: boolea
         
         'email': json['email'],
         'password': json['password'],
+        'code': json['code'] == null ? undefined : json['code'],
+        'turnstileToken': json['turnstileToken'] == null ? undefined : json['turnstileToken'],
     };
 }
 
@@ -70,6 +84,8 @@ export function LoginRequestToJSONTyped(value?: LoginRequest | null, ignoreDiscr
         
         'email': value['email'],
         'password': value['password'],
+        'code': value['code'],
+        'turnstileToken': value['turnstileToken'],
     };
 }
 

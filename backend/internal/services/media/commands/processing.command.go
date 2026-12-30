@@ -13,7 +13,7 @@ import (
 	"fenlow/backend/internal/storage/routing"
 
 	"github.com/google/uuid"
- "github.com/jackc/pgx/v5/pgtype"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 func ProcessMedia(ctx context.Context, store *repositories.Store, router *routing.Router, workspaceID, mediaID uuid.UUID) error {

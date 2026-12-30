@@ -35,7 +35,8 @@
   --ease: cubic-bezier(0.2, 0, 0, 1);
   --font-sans: var(--font-sans-family), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-serif-family), ui-serif, Georgia, serif;
-  --font-mono: var(--font-mono-family), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono:
+    var(--font-mono-family), ui-monospace, SFMono-Regular, Menlo, monospace;
   --shell: 1512px;
   --section: 1192px;
 }

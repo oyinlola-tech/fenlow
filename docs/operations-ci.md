@@ -14,7 +14,7 @@ On a feature branch, run **Format Fenlow on GitHub** and enter `FORMAT`. It form
 
 ## API clients
 
-CI regenerates clients in its temporary workspace. To obtain the generated source as a downloadable artifact, run **Generate Fenlow API clients**. This workflow does not commit changes.
+CI regenerates clients in its temporary workspace. To obtain the generated source as a downloadable artifact, run **Generate Fenlow API clients**. On a feature branch, entering `GENERATE` also commits changed generated clients and dispatches CI. Without confirmation it only uploads the artifact.
 
 ## Troubleshooting
 

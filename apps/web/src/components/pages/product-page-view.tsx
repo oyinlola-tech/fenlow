@@ -11,10 +11,18 @@ import { PageHero } from "./page-hero";
 
 function ProductVisual({ page }: { page: ProductPage }) {
   if (page.visual === "dashboard") {
-    return <DeviceStage width={1208} height={812} label="Fenlow workspace preview"><MediaWorkspacePreview /></DeviceStage>;
+    return (
+      <DeviceStage width={1208} height={812} label="Fenlow workspace preview">
+        <MediaWorkspacePreview />
+      </DeviceStage>
+    );
   }
   if (page.visual === "terminal") {
-    return <DeviceStage width={720} height={470} label="Fenlow upload transfer preview"><TerminalWindow /></DeviceStage>;
+    return (
+      <DeviceStage width={720} height={470} label="Fenlow upload transfer preview">
+        <TerminalWindow />
+      </DeviceStage>
+    );
   }
   const product = PRODUCTS.find((item) => item.id === page.slug);
   return product ? <ProductCard product={product} /> : null;

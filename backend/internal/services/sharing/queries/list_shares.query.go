@@ -2,15 +2,17 @@ package queries
 
 import (
 	"context"
+	"time"
+
+	"github.com/google/uuid"
+
 	"fenlow/backend/internal/databases/sharingdbgen"
 	"fenlow/backend/internal/repositories"
 	"fenlow/backend/internal/services/workspaces"
-	"github.com/google/uuid"
-	"time"
 )
 
 type ShareSummary struct {
-	ID uuid.UUID `json:"id"`
+	ID        uuid.UUID `json:"id"`
 	ExpiresAt time.Time `json:"expiresAt"`
 	CreatedAt time.Time `json:"createdAt"`
 }
@@ -31,10 +33,10 @@ func ListShares(ctx context.Context, store *repositories.Store, workspaceID, act
 }
 
 type UploadRequestSummary struct {
-	ID uuid.UUID `json:"id"`
+	ID        uuid.UUID `json:"id"`
 	ExpiresAt time.Time `json:"expiresAt"`
-	MaxFiles int32 `json:"maxFiles"`
-	MaxBytes int64 `json:"maxBytes"`
+	MaxFiles  int32     `json:"maxFiles"`
+	MaxBytes  int64     `json:"maxBytes"`
 }
 
 func ListUploadRequests(ctx context.Context, store *repositories.Store, workspaceID, actorID uuid.UUID) ([]UploadRequestSummary, error) {

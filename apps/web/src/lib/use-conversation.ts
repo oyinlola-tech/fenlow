@@ -1,13 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { conversationHistory } from "./conversation-history.query";
+import { conversationHistory } from "./conversationHistory.query";
 import {
-  conversationSocketURL, decodeMessage, sendFrame,
-  type ChatFrame, type ChatMessage, type ConnectionState, type SendState,
+  conversationSocketURL,
+  decodeMessage,
+  sendFrame,
+  type ChatFrame,
+  type ChatMessage,
+  type ConnectionState,
 } from "./conversation-socket";
 
-export type PendingMessage = { clientId: string; body: string; replyTo?: string; files?: string[]; state: SendState };
+export type { PendingMessage } from "./conversation-actions";
+import { conversationActions, type PendingMessage } from "./conversation-actions";
 
 export function useConversation(workspace: string, conversation: string) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -39,15 +44,24 @@ export function useConversation(workspace: string, conversation: string) {
   const flush = useCallback(() => {
     for (const item of queue.current.values()) {
       if (item.state === "failed") continue;
-      sendFrame(socket.current, { type: "message.send", clientId: item.clientId, body: item.body, replyTo: item.replyTo, files: item.files });
+      sendFrame(socket.current, {
+        type: "message.send",
+        clientId: item.clientId,
+        body: item.body,
+        replyTo: item.replyTo,
+        files: item.files,
+      });
     }
   }, []);
 
   const updateCursor = useCallback(() => {
-    if (cursor.current > 0) sendFrame(socket.current, {
-      type: "cursor.update", deliveredSequence: cursor.current,
-      readSequence: document.visibilityState === "visible" && readVisible.current ? cursor.current : 0,
-    });
+    if (cursor.current > 0)
+      sendFrame(socket.current, {
+        type: "cursor.update",
+        deliveredSequence: cursor.current,
+        readSequence:
+          document.visibilityState === "visible" && readVisible.current ? cursor.current : 0,
+      });
   }, []);
 
   useEffect(() => {
@@ -79,7 +93,9 @@ export function useConversation(workspace: string, conversation: string) {
           after = next;
         }
         updateCursor();
-      })().finally(() => { syncing = null; });
+      })().finally(() => {
+        syncing = null;
+      });
       return syncing;
     }
 
@@ -91,13 +107,19 @@ export function useConversation(workspace: string, conversation: string) {
       ws.onmessage = (event) => {
         if (stopped) return;
         let frame: ChatFrame;
-        try { frame = JSON.parse(String(event.data)) as ChatFrame; } catch { return; }
+        try {
+          frame = JSON.parse(String(event.data)) as ChatFrame;
+        } catch {
+          return;
+        }
         if (frame.type === "connected") {
           attempts = 0;
           identity.current = frame.userId ?? "";
           setOwnId(identity.current);
           setConnection("connected");
-          void sync().then(flush).catch(() => ws.close());
+          void sync()
+            .then(flush)
+            .catch(() => ws.close());
         } else if (frame.type === "message.sent" && frame.message && frame.clientId) {
           const message = decodeMessage(frame.message);
           setOwnId(message.senderId);
@@ -105,7 +127,12 @@ export function useConversation(workspace: string, conversation: string) {
           queue.current.delete(frame.clientId);
           updateQueue();
           updateCursor();
-        } else if (["message.created", "message.edited", "message.deleted", "message.reactions"].includes(frame.type) && frame.message) {
+        } else if (
+          ["message.created", "message.edited", "message.deleted", "message.reactions"].includes(
+            frame.type,
+          ) &&
+          frame.message
+        ) {
           const message = decodeMessage(frame.message);
           const gap = message.sequence > cursor.current + 1;
           merge([message]);
@@ -139,10 +166,12 @@ export function useConversation(workspace: string, conversation: string) {
       };
       ws.onerror = () => ws.close();
     }
-    const online = () => { if (!socket.current || socket.current.readyState === WebSocket.CLOSED) {
-      if (retry) clearTimeout(retry);
-      connect();
-    } };
+    const online = () => {
+      if (!socket.current || socket.current.readyState === WebSocket.CLOSED) {
+        if (retry) clearTimeout(retry);
+        connect();
+      }
+    };
     const visible = () => updateCursor();
     window.addEventListener("online", online);
     document.addEventListener("visibilitychange", visible);
@@ -159,49 +188,39 @@ export function useConversation(workspace: string, conversation: string) {
     };
   }, [workspace, conversation, merge, flush, updateCursor, updateQueue]);
 
-  function send(body: string, replyTo?: string, files?: string[]) {
-    const clientId = crypto.randomUUID();
-    queue.current.set(clientId, { clientId, body, replyTo, files, state: "sending" });
-    updateQueue();
-    sendFrame(socket.current, { type: "typing.stop" });
-    typingSent.current = false;
-    sendFrame(socket.current, { type: "message.send", clientId, body, replyTo, files });
+  function getActions() {
+    return conversationActions({
+      getSocket: () => socket.current,
+      getQueue: () => queue.current,
+      getTyping: () => typingSent.current,
+      setTyping: (value) => {
+        typingSent.current = value;
+      },
+      setVisible: (value) => {
+        readVisible.current = value;
+      },
+      updateQueue,
+      updateCursor,
+      setMutationError,
+    });
   }
 
-  function retry(clientId: string) {
-    const item = queue.current.get(clientId);
-    if (!item) return;
-    queue.current.set(clientId, { ...item, state: "sending" });
-    updateQueue();
-    sendFrame(socket.current, { type: "message.send", clientId, body: item.body, replyTo: item.replyTo, files: item.files });
-  }
-
-  function react(messageId: string, reaction: string, add: boolean) {
-    setMutationError("");
-    if (!sendFrame(socket.current, { type: "reaction.set", messageId, reaction, add })) {
-      setMutationError("Reconnect before reacting.");
-    }
-  }
-
-  function mutate(messageId: string, body: string | null) {
-    setMutationError("");
-    if (!sendFrame(socket.current, { type: body === null ? "message.delete" : "message.edit", messageId, body: body ?? "" })) {
-      setMutationError("Reconnect before updating a message.");
-    }
-  }
-
-  function setComposerTyping(value: boolean) {
-    if (value && !typingSent.current) typingSent.current = sendFrame(socket.current, { type: "typing.start" });
-    if (!value && typingSent.current) {
-      sendFrame(socket.current, { type: "typing.stop" });
-      typingSent.current = false;
-    }
-  }
-
-  function setAtBottom(value: boolean) {
-    readVisible.current = value;
-    if (value) updateCursor();
-  }
-
-  return { messages, pending, connection, typing, receipts, delivered, ownId, mutationError, mutate, react, send, retry, setComposerTyping, setAtBottom };
+  return {
+    messages,
+    pending,
+    connection,
+    typing,
+    receipts,
+    delivered,
+    ownId,
+    mutationError,
+    send: (body: string, replyTo?: string, files?: string[]) =>
+      getActions().send(body, replyTo, files),
+    retry: (clientId: string) => getActions().retry(clientId),
+    react: (messageId: string, reaction: string, add: boolean) =>
+      getActions().react(messageId, reaction, add),
+    mutate: (messageId: string, body: string | null) => getActions().mutate(messageId, body),
+    setComposerTyping: (value: boolean) => getActions().setComposerTyping(value),
+    setAtBottom: (value: boolean) => getActions().setAtBottom(value),
+  };
 }

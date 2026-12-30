@@ -1,0 +1,28 @@
+name: Object recovery
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/operations/*objects.sh
+      - scripts/ci/test-object-recovery.sh
+      - .github/workflows/object-recovery.yml
+  pull_request:
+    paths:
+      - scripts/operations/*objects.sh
+      - scripts/ci/test-object-recovery.sh
+      - .github/workflows/object-recovery.yml
+
+permissions:
+  contents: read
+
+jobs:
+  recovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install rclone
+        run: sudo apt-get update && sudo apt-get install -y rclone
+      - name: Exercise encrypted object recovery
+        run: bash scripts/ci/test-object-recovery.sh

@@ -1,4 +1,6 @@
-.cta-footer .footer-brand .logo-word { color: #fff7f2; }
+.cta-footer .footer-brand .logo-word {
+  color: #fff7f2;
+}
 
 .site-header-bg {
   background: var(--surface-primary);

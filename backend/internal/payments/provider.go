@@ -6,24 +6,24 @@ import (
 )
 
 type CheckoutRequest struct {
-	Reference string
-	Email string
-	Currency string
+	Reference   string
+	Email       string
+	Currency    string
 	AmountMinor int64
-	SuccessURL string
+	SuccessURL  string
 }
 
 type Checkout struct {
-	ID string
-	URL string
+	ID      string
+	URL     string
 	Sandbox bool
 }
 
 type PaidEvent struct {
-	ID string
-	CheckoutID string
-	Reference string
-	Currency string
+	ID          string
+	CheckoutID  string
+	Reference   string
+	Currency    string
 	AmountMinor int64
 }
 

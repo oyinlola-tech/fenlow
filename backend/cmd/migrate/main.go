@@ -2,12 +2,14 @@ package main
 
 import (
 	"context"
-	"fenlow/backend/database"
+	"log"
+	"os"
+
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/riverqueue/river/riverdriver/riverpgxv5"
 	"github.com/riverqueue/river/rivermigrate"
-	"log"
-	"os"
+
+	"fenlow/backend/database"
 )
 
 func main() {

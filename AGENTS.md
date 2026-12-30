@@ -13,3 +13,5 @@ Use centralized permissions, limits, errors and configuration. Enforce authoriza
 Preserve Afterimage design patterns and use shared semantic tokens. Keep light, dark and system preferences consistent.
 
 Run formatting, code generation, checks, tests and builds in GitHub Actions. The user has requested no local verification, dependency installs or builds due to limited RAM and storage. Report any unverified work honestly.
+
+The web frontend is the visual source of truth for all applications. Read docs/design/web.md before changing UI. Reuse packages/design-system tokens, fonts, logo and theme controls. Keep Flutter token mappings and font assets synchronized with the shared web tokens; GitHub CI checks this mapping. Preserve the Afterimage web composition and use native layouts for mobile. Document visual changes and review responsive, light, dark and system states in GitHub.

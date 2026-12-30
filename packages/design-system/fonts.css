@@ -1,0 +1,29 @@
+@font-face {
+  font-family: "Inter Tight";
+  src: url("./fonts/InterTight.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Newsreader";
+  src: url("./fonts/Newsreader.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  src: url("./fonts/GeistMono.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --font-sans-family: "Inter Tight";
+  --font-serif-family: "Newsreader";
+  --font-mono-family: "Geist Mono";
+}

@@ -11,19 +11,24 @@ part 'register_request.g.dart';
 /// RegisterRequest
 ///
 /// Properties:
-/// * [email] 
 /// * [name] 
+/// * [email] 
 /// * [password] 
+/// * [turnstileToken] - Required for web requests. Native clients use verified device attestation.
 @BuiltValue()
 abstract class RegisterRequest implements Built<RegisterRequest, RegisterRequestBuilder> {
-  @BuiltValueField(wireName: r'email')
-  String get email;
-
   @BuiltValueField(wireName: r'name')
   String get name;
 
+  @BuiltValueField(wireName: r'email')
+  String get email;
+
   @BuiltValueField(wireName: r'password')
   String get password;
+
+  /// Required for web requests. Native clients use verified device attestation.
+  @BuiltValueField(wireName: r'turnstileToken')
+  String? get turnstileToken;
 
   RegisterRequest._();
 
@@ -48,14 +53,14 @@ class _$RegisterRequestSerializer implements PrimitiveSerializer<RegisterRequest
     RegisterRequest object, {
     FullType specifiedType = FullType.unspecified,
   }) sync* {
-    yield r'email';
-    yield serializers.serialize(
-      object.email,
-      specifiedType: const FullType(String),
-    );
     yield r'name';
     yield serializers.serialize(
       object.name,
+      specifiedType: const FullType(String),
+    );
+    yield r'email';
+    yield serializers.serialize(
+      object.email,
       specifiedType: const FullType(String),
     );
     yield r'password';
@@ -63,6 +68,13 @@ class _$RegisterRequestSerializer implements PrimitiveSerializer<RegisterRequest
       object.password,
       specifiedType: const FullType(String),
     );
+    if (object.turnstileToken != null) {
+      yield r'turnstileToken';
+      yield serializers.serialize(
+        object.turnstileToken,
+        specifiedType: const FullType(String),
+      );
+    }
   }
 
   @override
@@ -86,13 +98,6 @@ class _$RegisterRequestSerializer implements PrimitiveSerializer<RegisterRequest
       final key = serializedList[i] as String;
       final value = serializedList[i + 1];
       switch (key) {
-        case r'email':
-          final valueDes = serializers.deserialize(
-            value,
-            specifiedType: const FullType(String),
-          ) as String;
-          result.email = valueDes;
-          break;
         case r'name':
           final valueDes = serializers.deserialize(
             value,
@@ -100,12 +105,26 @@ class _$RegisterRequestSerializer implements PrimitiveSerializer<RegisterRequest
           ) as String;
           result.name = valueDes;
           break;
+        case r'email':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(String),
+          ) as String;
+          result.email = valueDes;
+          break;
         case r'password':
           final valueDes = serializers.deserialize(
             value,
             specifiedType: const FullType(String),
           ) as String;
           result.password = valueDes;
+          break;
+        case r'turnstileToken':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(String),
+          ) as String;
+          result.turnstileToken = valueDes;
           break;
         default:
           unhandled.add(key);

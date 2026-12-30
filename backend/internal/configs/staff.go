@@ -9,9 +9,9 @@ import (
 )
 
 type StaffConfig struct {
-	Key []byte
+	Key           []byte
 	SecurityEmail string
-	Origins []string
+	Origins       []string
 }
 
 func LoadStaff() (StaffConfig, error) {

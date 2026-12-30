@@ -1,16 +1,17 @@
 package configs
 
 import (
+	"os"
+
 	"fenlow/backend/internal/enums"
+	"fenlow/backend/internal/storage"
 	"fenlow/backend/internal/storage/providers/b2"
 	"fenlow/backend/internal/storage/providers/r2"
-	"fenlow/backend/internal/storage/providers/s3"
 	"fenlow/backend/internal/storage/routing"
-	"os"
 )
 
 func LoadStorage() (*routing.Router, error) {
-	var r2Client, b2Client *s3.Client
+	var r2Client, b2Client storage.Provider
 	var err error
 	if os.Getenv("R2_ACCOUNT_ID") != "" || os.Getenv("R2_BUCKET") != "" || os.Getenv("R2_ACCESS_KEY") != "" || os.Getenv("R2_SECRET_KEY") != "" {
 		r2Client, err = r2.New(os.Getenv("R2_ACCOUNT_ID"), os.Getenv("R2_BUCKET"), os.Getenv("R2_ACCESS_KEY"), os.Getenv("R2_SECRET_KEY"))

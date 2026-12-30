@@ -10,7 +10,7 @@ import (
 
 type ProcessMediaArgs struct {
 	WorkspaceID uuid.UUID `json:"workspaceId"`
-	MediaID uuid.UUID `json:"mediaId"`
+	MediaID     uuid.UUID `json:"mediaId"`
 }
 
 func (ProcessMediaArgs) Kind() string { return "process_media" }

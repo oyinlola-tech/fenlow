@@ -1,13 +1,15 @@
 package controllers
 
 import (
+	"net/http"
+
+	"github.com/go-chi/chi/v5"
+	"github.com/google/uuid"
+
 	"fenlow/backend/internal/dtos"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/services/administration/commands"
- "fenlow/backend/internal/services/administration/queries"
-	"github.com/go-chi/chi/v5"
-	"github.com/google/uuid"
-	"net/http"
+	"fenlow/backend/internal/services/administration/queries"
 )
 
 func (c *StaffController) actor(w http.ResponseWriter, r *http.Request) (uuid.UUID, bool) {
@@ -17,7 +19,7 @@ func (c *StaffController) actor(w http.ResponseWriter, r *http.Request) (uuid.UU
 	}
 	id, err := uuid.Parse(principal.ID)
 	if err != nil {
-		fail(w, appErrors.Forbidden)
+		fail(w, appErrors.ErrForbidden)
 		return uuid.Nil, false
 	}
 	return id, true
@@ -34,7 +36,7 @@ func (c *StaffController) StartSupport(w http.ResponseWriter, r *http.Request) {
 	}
 	workspace, err := uuid.Parse(input.WorkspaceID)
 	if err != nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return
 	}
 	result, err := commands.StartSupport(r.Context(), c.Service, actor, workspace, staffProof(input.Proof))
@@ -52,7 +54,7 @@ func (c *StaffController) Support(w http.ResponseWriter, r *http.Request) {
 	}
 	id, err := uuid.Parse(chi.URLParam(r, "id"))
 	if err != nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return
 	}
 	if r.Method == http.MethodDelete {

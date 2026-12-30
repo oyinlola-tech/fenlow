@@ -1,6 +1,6 @@
 flowchart TD
   W[Web client] --> G[Authenticated WebSocket gateway]
-  M[Mobile integration planned] -.-> G
+  M[Mobile client] --> G
   G --> A[Session and conversation authorization]
   A --> C[Messaging commands and queries]
   C --> P[(PostgreSQL messages cursors and notifications)]
@@ -9,6 +9,7 @@ flowchart TD
   D --> R[Redis Pub/Sub]
   R --> G
   G --> W
+  G --> M
   G --> E[Ephemeral presence and typing]
   D --> U[User notification channels]
   U --> N[Authenticated notification socket]

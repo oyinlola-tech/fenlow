@@ -1,9 +1,11 @@
 package dtos
 
 import (
-	"fenlow/backend/internal/databases/messagingdbgen"
-	"github.com/google/uuid"
 	"time"
+
+	"github.com/google/uuid"
+
+	"fenlow/backend/internal/databases/messagingdbgen"
 )
 
 type MessageRequest struct {
@@ -12,27 +14,27 @@ type MessageRequest struct {
 }
 
 type Attachment struct {
-	ID uuid.UUID `json:"id"`
-	Filename string `json:"filename"`
-	ContentType string `json:"contentType"`
-	SizeBytes int64 `json:"sizeBytes"`
+	ID          uuid.UUID `json:"id"`
+	Filename    string    `json:"filename"`
+	ContentType string    `json:"contentType"`
+	SizeBytes   int64     `json:"sizeBytes"`
 }
 
 type Reaction struct {
 	UserID uuid.UUID `json:"userId"`
-	Kind string `json:"kind"`
+	Kind   string    `json:"kind"`
 }
 
 type Message struct {
-	Attachments []Attachment `json:"attachments,omitempty"`
-	Reactions []Reaction `json:"reactions,omitempty"`
-	ReplyTo string `json:"replyTo,omitempty"`
-	ID        uuid.UUID `json:"id"`
-	ConversationID uuid.UUID `json:"conversationId"`
-	Sequence int64 `json:"sequence"`
-	SenderID  uuid.UUID `json:"senderId"`
-	Body      string    `json:"body"`
-	CreatedAt time.Time `json:"createdAt"`
+	Attachments    []Attachment `json:"attachments,omitempty"`
+	Reactions      []Reaction   `json:"reactions,omitempty"`
+	ReplyTo        string       `json:"replyTo,omitempty"`
+	ID             uuid.UUID    `json:"id"`
+	ConversationID uuid.UUID    `json:"conversationId"`
+	Sequence       int64        `json:"sequence"`
+	SenderID       uuid.UUID    `json:"senderId"`
+	Body           string       `json:"body"`
+	CreatedAt      time.Time    `json:"createdAt"`
 }
 
 func MessageFrom(row messagingdbgen.WorkspaceMessage) Message {

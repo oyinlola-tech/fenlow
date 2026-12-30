@@ -6,8 +6,12 @@ import 'package:go_router/go_router.dart';
 
 import '../core/fenlow_session.dart';
 import '../features/workspaces/workspace_screen.dart';
+import '../features/workspaces/native_registration_screen.dart';
+import '../features/workspaces/native_password_recovery.dart';
 import '../features/messages/workspace_messages.dart';
 import '../features/media/media_screen.dart';
+import '../features/billing/workspace_billing_screen.dart';
+import '../features/security/customer_security_screen.dart';
 import '../shared/fenlow_theme.dart';
 
 class FenlowApp extends ConsumerStatefulWidget {
@@ -24,9 +28,22 @@ class _FenlowAppState extends ConsumerState<FenlowApp> {
       GoRoute(
         path: '/',
         builder: (context, state) => WorkspaceScreen(
+          key: ValueKey(state.uri.toString()),
           themeMode: themeMode,
           onThemeChanged: changeTheme,
         ),
+      ),
+      GoRoute(
+        path: '/account-security',
+        builder: (context, state) => const CustomerSecurityScreen(),
+      ),
+      GoRoute(
+        path: '/register',
+        builder: (context, state) => const NativeRegistrationScreen(),
+      ),
+      GoRoute(
+        path: '/forgot-password',
+        builder: (context, state) => const NativePasswordRecovery(),
       ),
       GoRoute(
         path: '/workspaces/:id/media',
@@ -36,8 +53,14 @@ class _FenlowAppState extends ConsumerState<FenlowApp> {
         ),
       ),
       GoRoute(
+        path: '/workspaces/:id/billing',
+        builder: (context, state) =>
+            WorkspaceBillingScreen(workspaceId: state.pathParameters['id']!),
+      ),
+      GoRoute(
         path: '/workspaces/:id/messages',
-        builder: (context, state) => WorkspaceMessages(workspaceId: state.pathParameters['id']!),
+        builder: (context, state) =>
+            WorkspaceMessages(workspaceId: state.pathParameters['id']!),
       ),
     ],
   );
@@ -69,7 +92,9 @@ class _FenlowAppState extends ConsumerState<FenlowApp> {
     future: restored,
     builder: (context, snapshot) {
       if (snapshot.connectionState != ConnectionState.done) {
-        return const MaterialApp(home: Scaffold(body: Center(child: CircularProgressIndicator())));
+        return const MaterialApp(
+          home: Scaffold(body: Center(child: CircularProgressIndicator())),
+        );
       }
       return MaterialApp.router(
         title: 'Fenlow',

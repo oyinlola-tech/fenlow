@@ -28,9 +28,15 @@ class _WorkspaceMessagesState extends ConsumerState<WorkspaceMessages> {
   }
 
   Future<void> load() async {
-    setState(() { loading = true; error = null; });
+    setState(() {
+      loading = true;
+      error = null;
+    });
     try {
-      final result = await ref.read(sessionProvider).client.getDefaultApi()
+      final result = await ref
+          .read(sessionProvider)
+          .client
+          .getDefaultApi()
           .listConversations(id: widget.workspaceId);
       if (mounted) setState(() => conversations = result.data!.toList());
     } on DioException {
@@ -42,7 +48,10 @@ class _WorkspaceMessagesState extends ConsumerState<WorkspaceMessages> {
 
   Future<void> create() async {
     try {
-      final result = await ref.read(sessionProvider).client.getDefaultApi()
+      final result = await ref
+          .read(sessionProvider)
+          .client
+          .getDefaultApi()
           .listMembers(id: widget.workspaceId);
       if (!mounted) return;
       setState(() => members = result.data!.toList());
@@ -56,18 +65,29 @@ class _WorkspaceMessagesState extends ConsumerState<WorkspaceMessages> {
                 onPressed: () => Navigator.pop(context, member.id),
                 child: Text(member.name),
               ),
-            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
           ],
         ),
       );
       if (selected == null || !mounted) return;
-      await ref.read(sessionProvider).client.getDefaultApi().createConversation(
-        id: widget.workspaceId,
-        createConversationRequest: standardSerializers.deserializeWith(
-          CreateConversationRequest.serializer,
-          {'kind': 'direct', 'name': '', 'participants': [selected]},
-        )!,
-      );
+      await ref
+          .read(sessionProvider)
+          .client
+          .getDefaultApi()
+          .createConversation(
+            id: widget.workspaceId,
+            createConversationRequest: standardSerializers.deserializeWith(
+              CreateConversationRequest.serializer,
+              {
+                'kind': 'direct',
+                'name': '',
+                'participants': [selected],
+              },
+            )!,
+          );
       if (mounted) await load();
     } on DioException {
       if (mounted) setState(() => error = 'Could not create conversation.');
@@ -76,35 +96,63 @@ class _WorkspaceMessagesState extends ConsumerState<WorkspaceMessages> {
 
   @override
   Widget build(BuildContext context) {
-    final visible = conversations.where((item) => item.name.toLowerCase().contains(search.toLowerCase()));
+    final visible = conversations.where(
+      (item) => item.name.toLowerCase().contains(search.toLowerCase()),
+    );
     return Scaffold(
-      appBar: AppBar(title: const Text('Messages'), actions: [
-        IconButton(onPressed: create, icon: const Icon(Icons.edit), tooltip: 'New conversation'),
-      ]),
-      body: Column(children: [
-        Padding(padding: const EdgeInsets.all(16), child: TextField(
-          decoration: const InputDecoration(labelText: 'Search conversations'),
-          onChanged: (value) => setState(() => search = value),
-        )),
-        if (loading) const LinearProgressIndicator(),
-        if (error != null) TextButton(onPressed: load, child: Text(error!)),
-        if (!loading && visible.isEmpty) const Text('No conversations yet.'),
-        Expanded(child: RefreshIndicator(onRefresh: load, child: ListView(children: [
-          for (final item in visible)
-            ListTile(
-              leading: const CircleAvatar(child: Icon(Icons.forum)),
-              title: Text(item.name),
-              subtitle: Text(item.kind.toString()),
-              trailing: item.unread > 0 ? Text('${item.unread}') : null,
-              onTap: () async {
-                await Navigator.of(context).push(MaterialPageRoute<void>(
-                  builder: (_) => ConversationScreen(workspace: widget.workspaceId, conversation: item),
-                ));
-                if (mounted) await load();
-              },
+      appBar: AppBar(
+        title: const Text('Messages'),
+        actions: [
+          IconButton(
+            onPressed: create,
+            icon: const Icon(Icons.edit),
+            tooltip: 'New conversation',
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: TextField(
+              decoration: const InputDecoration(
+                labelText: 'Search conversations',
+              ),
+              onChanged: (value) => setState(() => search = value),
             ),
-        ]))),
-      ]),
+          ),
+          if (loading) const LinearProgressIndicator(),
+          if (error != null) TextButton(onPressed: load, child: Text(error!)),
+          if (!loading && visible.isEmpty) const Text('No conversations yet.'),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: load,
+              child: ListView(
+                children: [
+                  for (final item in visible)
+                    ListTile(
+                      leading: const CircleAvatar(child: Icon(Icons.forum)),
+                      title: Text(item.name),
+                      subtitle: Text(item.kind.toString()),
+                      trailing: item.unread > 0 ? Text('${item.unread}') : null,
+                      onTap: () async {
+                        await Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => ConversationScreen(
+                              workspace: widget.workspaceId,
+                              conversation: item,
+                            ),
+                          ),
+                        );
+                        if (mounted) await load();
+                      },
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

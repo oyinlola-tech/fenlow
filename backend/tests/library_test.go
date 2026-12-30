@@ -2,14 +2,16 @@ package tests
 
 import (
 	"context"
-	"fenlow/backend/internal/databases/dbgen"
 	"errors"
+	"testing"
+
+	"github.com/google/uuid"
+
+	"fenlow/backend/internal/databases/dbgen"
 	"fenlow/backend/internal/enums"
 	appErrors "fenlow/backend/internal/errors"
 	library "fenlow/backend/internal/services/library/commands"
 	libraryQueries "fenlow/backend/internal/services/library/queries"
-	"github.com/google/uuid"
-	"testing"
 )
 
 func TestLibraryAuthorizationAndLifecycle(t *testing.T) {
@@ -25,20 +27,20 @@ func TestLibraryAuthorizationAndLifecycle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := library.CreateContainer(ctx, store, ws.ID, uuid.New(), enums.Folder, "Private"); !errors.Is(err, appErrors.Forbidden) {
+	if _, err := library.CreateContainer(ctx, store, ws.ID, uuid.New(), enums.Folder, "Private"); !errors.Is(err, appErrors.ErrForbidden) {
 		t.Fatalf("nonmember creation: %v", err)
 	}
 	folder, err := library.CreateContainer(ctx, store, ws.ID, owner.ID, enums.Folder, "Originals")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := library.CreateContainer(ctx, store, ws.ID, owner.ID, enums.Folder, "originals"); !errors.Is(err, appErrors.Conflict) {
+	if _, err := library.CreateContainer(ctx, store, ws.ID, owner.ID, enums.Folder, "originals"); !errors.Is(err, appErrors.ErrConflict) {
 		t.Fatalf("duplicate folder: %v", err)
 	}
-	if _, err := libraryQueries.ListContainers(ctx, store, ws.ID, uuid.New(), enums.Folder); !errors.Is(err, appErrors.Forbidden) {
+	if _, err := libraryQueries.ListContainers(ctx, store, ws.ID, uuid.New(), enums.Folder); !errors.Is(err, appErrors.ErrForbidden) {
 		t.Fatalf("nonmember listing: %v", err)
 	}
-	if _, err := library.RenameContainer(ctx, store, ws.ID, owner.ID, folder.ID, enums.Collection, "Wrong kind"); !errors.Is(err, appErrors.NotFound) {
+	if _, err := library.RenameContainer(ctx, store, ws.ID, owner.ID, folder.ID, enums.Collection, "Wrong kind"); !errors.Is(err, appErrors.ErrNotFound) {
 		t.Fatalf("cross-kind rename: %v", err)
 	}
 	if _, err := library.RenameContainer(ctx, store, ws.ID, owner.ID, folder.ID, enums.Folder, "Edited"); err != nil {

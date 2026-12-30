@@ -3,15 +3,17 @@ package tests
 import (
 	"context"
 	"errors"
+	"strings"
+	"sync"
+	"testing"
+
+	"github.com/google/uuid"
+
 	"fenlow/backend/internal/databases/dbgen"
 	"fenlow/backend/internal/enums"
 	appErrors "fenlow/backend/internal/errors"
 	storage "fenlow/backend/internal/services/storage/commands"
 	"fenlow/backend/internal/services/storage/queries"
-	"github.com/google/uuid"
-	"strings"
-	"sync"
-	"testing"
 )
 
 func TestStorageReservationsAreAtomic(t *testing.T) {
@@ -46,7 +48,7 @@ func TestStorageReservationsAreAtomic(t *testing.T) {
 		switch {
 		case err == nil:
 			successes++
-		case errors.Is(err, appErrors.LimitReached):
+		case errors.Is(err, appErrors.ErrLimitReached):
 			rejected++
 		default:
 			t.Fatal(err)
@@ -59,7 +61,7 @@ func TestStorageReservationsAreAtomic(t *testing.T) {
 	if err != nil || usage.ReservedBytes != 1_500_000_000 {
 		t.Fatalf("usage: %v %v", usage, err)
 	}
-	if _, err := storage.ReserveStorage(ctx, store, ws.ID, uuid.New(), placement, 1, checksum); !errors.Is(err, appErrors.Forbidden) {
+	if _, err := storage.ReserveStorage(ctx, store, ws.ID, uuid.New(), placement, 1, checksum); !errors.Is(err, appErrors.ErrForbidden) {
 		t.Fatalf("nonmember reservation: %v", err)
 	}
 }

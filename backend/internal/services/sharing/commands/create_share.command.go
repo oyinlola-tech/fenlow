@@ -2,6 +2,11 @@ package commands
 
 import (
 	"context"
+	"time"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
 	"fenlow/backend/internal/constants"
 	"fenlow/backend/internal/databases/dbgen"
 	"fenlow/backend/internal/databases/sharingdbgen"
@@ -10,20 +15,17 @@ import (
 	"fenlow/backend/internal/repositories"
 	"fenlow/backend/internal/services/workspaces"
 	"fenlow/backend/internal/validators"
-	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
-	"time"
 )
 
 type ShareInput struct {
-	FileIDs []uuid.UUID `json:"fileIds"`
-	Password string `json:"password"`
-	ExpiresAt time.Time `json:"expiresAt"`
+	FileIDs   []uuid.UUID `json:"fileIds"`
+	Password  string      `json:"password"`
+	ExpiresAt time.Time   `json:"expiresAt"`
 }
 
 type CreatedShare struct {
-	ID uuid.UUID `json:"id"`
-	Token string `json:"token"`
+	ID        uuid.UUID `json:"id"`
+	Token     string    `json:"token"`
 	ExpiresAt time.Time `json:"expiresAt"`
 }
 
@@ -31,12 +33,12 @@ func CreateShare(ctx context.Context, store *repositories.Store, workspaceID, ac
 	now := time.Now().UTC()
 	if len(input.FileIDs) == 0 || len(input.FileIDs) > constants.MaxShareFiles ||
 		!input.ExpiresAt.After(now) || input.ExpiresAt.After(now.Add(constants.MaxShareDuration)) {
-		return CreatedShare{}, appErrors.Invalid
+		return CreatedShare{}, appErrors.ErrInvalid
 	}
 	seen := make(map[uuid.UUID]bool, len(input.FileIDs))
 	for _, id := range input.FileIDs {
 		if id == uuid.Nil || seen[id] {
-			return CreatedShare{}, appErrors.Invalid
+			return CreatedShare{}, appErrors.ErrInvalid
 		}
 		seen[id] = true
 	}
@@ -72,7 +74,7 @@ func CreateShare(ctx context.Context, store *repositories.Store, workspaceID, ac
 				return err
 			}
 			if count != 1 {
-				return appErrors.NotFound
+				return appErrors.ErrNotFound
 			}
 		}
 		return q.AddAuditLog(ctx, dbgen.AddAuditLogParams{WorkspaceID: workspaceID, ActorID: actorID, Action: "share.created"})

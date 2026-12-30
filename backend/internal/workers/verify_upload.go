@@ -2,20 +2,22 @@ package workers
 
 import (
 	"context"
+	"time"
+
+	"github.com/riverqueue/river"
+
 	"fenlow/backend/internal/jobs"
 	"fenlow/backend/internal/repositories"
 	"fenlow/backend/internal/services/uploads/commands"
 	"fenlow/backend/internal/storage/routing"
-	"github.com/riverqueue/river"
-	"time"
 )
 
 type VerifyUpload struct {
 	river.WorkerDefaults[jobs.VerifyUploadArgs]
-	Store *repositories.Store
-	Storage *routing.Router
+	Store      *repositories.Store
+	Storage    *routing.Router
 	MediaQueue *jobs.MediaQueue
-	Scanner commands.MalwareScanner
+	Scanner    commands.MalwareScanner
 }
 
 func (w *VerifyUpload) Timeout(_ *river.Job[jobs.VerifyUploadArgs]) time.Duration {

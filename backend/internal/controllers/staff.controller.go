@@ -1,16 +1,19 @@
 package controllers
 
 import (
+	"net/http"
+	"strings"
+
+	"github.com/go-chi/chi/v5"
+	"github.com/google/uuid"
+
 	"fenlow/backend/internal/dtos"
 	"fenlow/backend/internal/enums"
 	appErrors "fenlow/backend/internal/errors"
+	"fenlow/backend/internal/requestmeta"
 	"fenlow/backend/internal/services/administration"
 	"fenlow/backend/internal/services/administration/commands"
 	"fenlow/backend/internal/services/administration/queries"
-	"github.com/go-chi/chi/v5"
-	"github.com/google/uuid"
-	"net/http"
-	"strings"
 )
 
 type StaffController struct {
@@ -31,6 +34,9 @@ func (c *StaffController) principal(w http.ResponseWriter, r *http.Request) (adm
 		fail(w, err)
 		return administration.Principal{}, false
 	}
+	if meta := requestmeta.From(r.Context()); meta != nil {
+		meta.Actor, _ = uuid.Parse(principal.ID)
+	}
 	return principal, true
 }
 
@@ -43,6 +49,9 @@ func (c *StaffController) Login(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		fail(w, err)
 		return
+	}
+	if id, err := uuid.Parse(principal.ID); err == nil {
+		requestmeta.Authenticated(r.Context(), id)
 	}
 	respond(w, http.StatusOK, map[string]any{"token": token, "principal": principal})
 }
@@ -120,7 +129,7 @@ func (c *StaffController) Invite(w http.ResponseWriter, r *http.Request) {
 	}
 	actor, err := uuid.Parse(principal.ID)
 	if err != nil {
-		fail(w, appErrors.Forbidden)
+		fail(w, appErrors.ErrForbidden)
 		return
 	}
 	var input dtos.StaffInviteRequest
@@ -143,7 +152,7 @@ func (c *StaffController) Revoke(w http.ResponseWriter, r *http.Request) {
 	actor, actorErr := uuid.Parse(principal.ID)
 	target, targetErr := uuid.Parse(chi.URLParam(r, "id"))
 	if actorErr != nil || targetErr != nil {
-		fail(w, appErrors.Invalid)
+		fail(w, appErrors.ErrInvalid)
 		return
 	}
 	var input dtos.StaffProof
@@ -182,5 +191,3 @@ func (c *StaffController) Audit(w http.ResponseWriter, r *http.Request) {
 	}
 	respond(w, http.StatusOK, result)
 }
-
-

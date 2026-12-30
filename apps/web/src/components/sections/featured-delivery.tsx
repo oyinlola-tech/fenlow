@@ -42,12 +42,16 @@ export function FeaturedDelivery() {
         {open ? (
           <ReceiptPreview onClose={() => setOpen(false)} />
         ) : (
-          <><div className="featured-photo"><MediaIllustration variant={0} /></div>
-          <button type="button" className="featured-play" onClick={() => setOpen(true)}>
-            <Icon name="play" size={16} />
-            {FEATURED.action}
-            <span>{FEATURED.duration}</span>
-          </button></>
+          <>
+            <div className="featured-photo">
+              <MediaIllustration variant={0} />
+            </div>
+            <button type="button" className="featured-play" onClick={() => setOpen(true)}>
+              <Icon name="play" size={16} />
+              {FEATURED.action}
+              <span>{FEATURED.duration}</span>
+            </button>
+          </>
         )}
       </div>
     </section>

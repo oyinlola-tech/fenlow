@@ -23,7 +23,7 @@ func ReadNotification(ctx context.Context, store *repositories.Store, workspace,
 			return err
 		}
 		if !found {
-			return appErrors.NotFound
+			return appErrors.ErrNotFound
 		}
 		return nil
 	})
@@ -32,7 +32,7 @@ func ReadNotification(ctx context.Context, store *repositories.Store, workspace,
 func SetConversationMuted(ctx context.Context, store *repositories.Store, workspace, conversation, actor uuid.UUID, muted bool) error {
 	return store.Transaction(ctx, func(q *dbgen.Queries, tx pgx.Tx) error {
 		if _, err := q.LockWorkspace(ctx, workspace); errors.Is(err, pgx.ErrNoRows) {
-			return appErrors.Forbidden
+			return appErrors.ErrForbidden
 		} else if err != nil {
 			return err
 		}

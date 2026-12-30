@@ -3,43 +3,45 @@ package commands
 import (
 	"context"
 	"errors"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
 	"fenlow/backend/internal/databases/dbgen"
 	"fenlow/backend/internal/enums"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/repositories"
-	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
 )
 
 func ManageMember(ctx context.Context, store *repositories.Store, workspaceID, actorID, targetID uuid.UUID, role *enums.Role) error {
 	if role != nil && !role.Invitable() {
-		return appErrors.Invalid
+		return appErrors.ErrInvalid
 	}
 	return store.Transaction(ctx, func(q *dbgen.Queries, _ pgx.Tx) error {
 		if _, err := q.LockWorkspace(ctx, workspaceID); errors.Is(err, pgx.ErrNoRows) {
-			return appErrors.Forbidden
+			return appErrors.ErrForbidden
 		} else if err != nil {
 			return err
 		}
 		actor, err := q.GetMembership(ctx, dbgen.GetMembershipParams{WorkspaceID: workspaceID, UserID: actorID})
 		if errors.Is(err, pgx.ErrNoRows) {
-			return appErrors.Forbidden
+			return appErrors.ErrForbidden
 		}
 		if err != nil {
 			return err
 		}
 		if !enums.Role(actor.Role).CanInvite() {
-			return appErrors.Forbidden
+			return appErrors.ErrForbidden
 		}
 		target, err := q.GetMembership(ctx, dbgen.GetMembershipParams{WorkspaceID: workspaceID, UserID: targetID})
 		if errors.Is(err, pgx.ErrNoRows) {
-			return appErrors.NotFound
+			return appErrors.ErrNotFound
 		}
 		if err != nil {
 			return err
 		}
 		if target.Role == string(enums.Owner) {
-			return appErrors.Forbidden
+			return appErrors.ErrForbidden
 		}
 		if role == nil {
 			err = q.RemoveMember(ctx, dbgen.RemoveMemberParams{WorkspaceID: workspaceID, UserID: targetID})

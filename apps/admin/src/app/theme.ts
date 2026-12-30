@@ -12,10 +12,16 @@ export function readTheme(): ThemePreference {
 }
 
 export function applyTheme(theme: ThemePreference) {
-  const dark = theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+  const dark =
+    theme === "dark" ||
+    (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.dataset.theme = dark ? "dark" : "light";
 }
 
 export function saveTheme(theme: ThemePreference) {
-  try { localStorage.setItem(key, theme); } catch { return; }
+  try {
+    localStorage.setItem(key, theme);
+  } catch {
+    return;
+  }
 }

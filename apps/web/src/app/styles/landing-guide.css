@@ -20,7 +20,8 @@
   margin-bottom: 64px;
 }
 
-.landing-guide-grid article, .landing-questions details {
+.landing-guide-grid article,
+.landing-questions details {
   padding: 22px;
   border: 1px solid var(--stroke-primary);
   border-radius: 16px;

@@ -3,13 +3,15 @@ package tests
 import (
 	"context"
 	"errors"
+	"testing"
+	"time"
+
+	"github.com/google/uuid"
+
 	"fenlow/backend/internal/databases/dbgen"
 	appErrors "fenlow/backend/internal/errors"
 	sharing "fenlow/backend/internal/services/sharing/commands"
 	"fenlow/backend/internal/services/sharing/queries"
-	"github.com/google/uuid"
-	"testing"
-	"time"
 )
 
 func TestSharesRejectUnrelatedFiles(t *testing.T) {
@@ -28,10 +30,10 @@ func TestSharesRejectUnrelatedFiles(t *testing.T) {
 	_, err = sharing.CreateShare(ctx, store, ws.ID, owner.ID, sharing.ShareInput{
 		FileIDs: []uuid.UUID{uuid.New()}, ExpiresAt: time.Now().Add(time.Hour),
 	})
-	if !errors.Is(err, appErrors.NotFound) {
+	if !errors.Is(err, appErrors.ErrNotFound) {
 		t.Fatalf("unrelated file accepted: %v", err)
 	}
-	if _, err := queries.SharedFiles(ctx, store, "invalid", ""); !errors.Is(err, appErrors.NotFound) {
+	if _, err := queries.SharedFiles(ctx, store, "invalid", ""); !errors.Is(err, appErrors.ErrNotFound) {
 		t.Fatalf("invalid token accepted: %v", err)
 	}
 }

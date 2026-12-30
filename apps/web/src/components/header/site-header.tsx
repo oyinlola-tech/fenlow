@@ -36,17 +36,17 @@ export function SiteHeader() {
           <DesktopNav />
         </div>
         <div className="mobile-header-actions">
-        <ThemeToggle />
-        <button
-          type="button"
-          className="menu-button"
-          aria-expanded={mobileOpen}
-          aria-controls="mobile-menu"
-          onClick={() => setMobileOpen(true)}
-        >
-          <span className="sr-only">Open main menu</span>
-          <Icon name="menu" size={24} />
-        </button>
+          <ThemeToggle />
+          <button
+            type="button"
+            className="menu-button"
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-menu"
+            onClick={() => setMobileOpen(true)}
+          >
+            <span className="sr-only">Open main menu</span>
+            <Icon name="menu" size={24} />
+          </button>
         </div>
       </div>
       <MobileMenu open={mobileOpen} onClose={() => setMobileOpen(false)} />

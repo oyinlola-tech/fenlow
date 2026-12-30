@@ -7,17 +7,18 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"testing"
+	"time"
+
 	"fenlow/backend/internal/configs"
- "fenlow/backend/internal/databases/admindbgen"
- "fenlow/backend/internal/databases/dbgen"
+	"fenlow/backend/internal/databases/admindbgen"
+	"fenlow/backend/internal/databases/dbgen"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/lib"
 	"fenlow/backend/internal/repositories"
 	"fenlow/backend/internal/services/administration"
 	"fenlow/backend/internal/services/administration/commands"
 	"fenlow/backend/internal/services/administration/queries"
-	"testing"
-	"time"
 )
 
 func TestStaffSessionAndMFAIsolation(t *testing.T) {
@@ -52,7 +53,7 @@ func TestStaffSessionAndMFAIsolation(t *testing.T) {
 	if err != nil || token == "" || !principal.Has("super_admins.create") {
 		t.Fatalf("staff login failed: %v", err)
 	}
-	if _, _, err := commands.Login(ctx, service, user.Email, "a-long-password-123", code); !errors.Is(err, appErrors.Unauthenticated) {
+	if _, _, err := commands.Login(ctx, service, user.Email, "a-long-password-123", code); !errors.Is(err, appErrors.ErrUnauthenticated) {
 		t.Fatalf("replayed MFA accepted: %v", err)
 	}
 	if _, err := queries.StaffPrincipal(ctx, staffStore.Queries, token); err != nil {
@@ -61,7 +62,7 @@ func TestStaffSessionAndMFAIsolation(t *testing.T) {
 	if err := commands.Logout(ctx, service, token); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := queries.StaffPrincipal(ctx, staffStore.Queries, token); !errors.Is(err, appErrors.Unauthenticated) {
+	if _, err := queries.StaffPrincipal(ctx, staffStore.Queries, token); !errors.Is(err, appErrors.ErrUnauthenticated) {
 		t.Fatalf("revoked token accepted: %v", err)
 	}
 	if _, err := store.Pool.Exec(ctx, "DELETE FROM staff_audit_events"); err == nil {

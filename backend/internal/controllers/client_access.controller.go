@@ -1,10 +1,12 @@
 package controllers
 
 import (
-	"fenlow/backend/internal/services/client_access/commands"
-	"github.com/google/uuid"
 	"net/http"
 	"time"
+
+	"github.com/google/uuid"
+
+	"fenlow/backend/internal/services/client_access/commands"
 )
 
 func (c *WorkspaceController) recordAccess(w http.ResponseWriter, r *http.Request, token, action, outcome string, file uuid.UUID) bool {
@@ -16,10 +18,13 @@ func (c *WorkspaceController) recordAccess(w http.ResponseWriter, r *http.Reques
 		Token: token, SessionID: session, FileID: file, Action: action, Outcome: outcome,
 		Device: commands.DeviceType(r.UserAgent()),
 	})
-	if err != nil { fail(w, err); return false }
+	if err != nil {
+		fail(w, err)
+		return false
+	}
 	if id != uuid.Nil && outcome == "success" {
 		http.SetCookie(w, &http.Cookie{Name: "fenlow_access", Value: id.String(), Path: "/v1/shares/",
-			HttpOnly: true, Secure: c.SecureCookies, SameSite: http.SameSiteLaxMode, MaxAge: int((24*time.Hour).Seconds())})
+			HttpOnly: true, Secure: c.SecureCookies, SameSite: http.SameSiteLaxMode, MaxAge: int((24 * time.Hour).Seconds())})
 	}
 	return true
 }

@@ -25,6 +25,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - name: Check shared design tokens
+        run: python3 scripts/ci/check-design-tokens.py
       - uses: pnpm/setup@v3
         with:
           runtime: node@24
@@ -37,7 +39,9 @@ jobs:
         run: pnpm install --lockfile-only --no-frozen-lockfile
       - name: Generate API client
         run: |
-          curl --fail --location --retry 3 -o "$RUNNER_TEMP/openapi.jar" https://repo.maven.apache.org/maven2/org/openapitools/openapi-generator-cli/7.14.0/openapi-generator-cli-7.14.0.jar
+          artifact=org/openapitools/openapi-generator-cli/7.14.0/openapi-generator-cli-7.14.0.jar
+          curl --fail --location --retry 2 -o "$RUNNER_TEMP/openapi.jar" "https://repo.maven.apache.org/maven2/$artifact" ||
+            curl --fail --location --retry 3 -o "$RUNNER_TEMP/openapi.jar" "https://maven-central.storage-download.googleapis.com/maven2/$artifact"
           java -jar "$RUNNER_TEMP/openapi.jar" validate -i packages/api-contracts/openapi.json
           export OPENAPI_GENERATOR_JAR="$RUNNER_TEMP/openapi.jar"
           bash scripts/ci/generate-admin-client.sh
@@ -47,6 +51,13 @@ jobs:
           java -jar "$RUNNER_TEMP/openapi.jar" generate -i packages/api-contracts/openapi.json -g dart-dio --additional-properties=pubName=fenlow_api_client,serializationLibrary=built_value -o "$RUNNER_TEMP/dart-client"
           rm -rf packages/dart-api-client/lib
           cp -R "$RUNNER_TEMP/dart-client/lib" packages/dart-api-client/lib
+      - name: Check committed API clients
+        run: |
+          git diff --exit-code -- packages/api-client/generated packages/dart-api-client/lib
+          if [ -n "$(git ls-files --others --exclude-standard packages/api-client/generated packages/dart-api-client/lib)" ]; then
+            echo "Generated API clients contain uncommitted files"
+            exit 1
+          fi
       - name: Generate staff SQL code
         run: |
           curl --fail --location --retry 3 -o "$RUNNER_TEMP/sqlc.tar.gz" https://github.com/sqlc-dev/sqlc/releases/download/v1.31.1/sqlc_1.31.1_linux_amd64.tar.gz
@@ -78,7 +89,7 @@ jobs:
   web:
     name: Web checks and build
     needs: prepare
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
@@ -93,6 +104,7 @@ jobs:
           install: false
           cache: true
       - run: pnpm install --frozen-lockfile
+      - run: node --experimental-strip-types --test apps/web/tests/upload-recovery.test.mjs
       - run: pnpm --filter fenlow-web typecheck
       - run: pnpm --filter fenlow-web lint
       - run: pnpm --filter fenlow-web exec prettier --check src ../../packages/design-system/src ../../packages/design-system/tokens.css
@@ -115,6 +127,15 @@ jobs:
             sleep 2
           done
           node scripts/ci/signup-browser.cjs
+          node scripts/ci/web-design-matrix.cjs
+          pnpm --filter fenlow-admin dev > "$RUNNER_TEMP/fenlow-admin.log" 2>&1 &
+          admin=$!
+          trap 'kill "$server" "$admin" || true' EXIT
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:1420 > /dev/null; then break; fi
+            sleep 2
+          done
+          node scripts/ci/admin-design-browser.cjs || { cat "$RUNNER_TEMP/fenlow-admin.log"; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -148,7 +169,7 @@ jobs:
       - name: Check Go imports
         run: |
           go install golang.org/x/tools/cmd/goimports@latest
-          files="$(find . -name '*.go' ! -path '*/dbgen/*' ! -path '*/admindbgen/*' ! -path '*/librarydbgen/*' ! -path '*/messagingdbgen/*' ! -path '*/storagedbgen/*' ! -path '*/sharingdbgen/*' ! -path '*/billingdbgen/*' -print0 | xargs "$(go env GOPATH)/bin/goimports" -l -local fenlow/backend)"
+          files="$(find . -name '*.go' ! -path '*/dbgen/*' ! -path '*/admindbgen/*' ! -path '*/librarydbgen/*' ! -path '*/messagingdbgen/*' ! -path '*/storagedbgen/*' ! -path '*/sharingdbgen/*' ! -path '*/billingdbgen/*' -print0 | xargs -0 "$(go env GOPATH)/bin/goimports" -l -local fenlow/backend)"
           if [ -n "$files" ]; then printf '%s\n' "$files"; exit 1; fi
       - uses: golangci/golangci-lint-action@v9
         with:
@@ -202,6 +223,10 @@ jobs:
           go-version-file: backend/go.mod
           cache-dependency-path: backend/go.sum
       - run: go test -race ./...
+      - name: Exercise realtime fanout across gateways
+        env:
+          FENLOW_WS_LOAD_CONNECTIONS: '16'
+        run: go test -race ./tests -run '^TestRealtimeLoad$' -count=1 -timeout=3m -v
       - name: Verify repeatable migrations
         run: |
           go run ./cmd/migrate
@@ -224,6 +249,7 @@ jobs:
         run: |
           python3 scripts/ci/check-repository.py
           python3 scripts/ci/check-admin-contract.py
+          python3 scripts/ci/check-route-contract.py
       - name: Verify foundation SQL generation
         run: |
           curl --fail --location --retry 3 -o "$RUNNER_TEMP/sqlc.tar.gz" https://github.com/sqlc-dev/sqlc/releases/download/v1.31.1/sqlc_1.31.1_linux_amd64.tar.gz
@@ -272,6 +298,13 @@ jobs:
         if: ${{ !cancelled() && steps.mobile-dependencies.outcome == 'success' }}
         working-directory: apps/mobile
         run: flutter test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-auth-visuals
+          path: apps/mobile/visual-artifacts
+          if-no-files-found: ignore
+          retention-days: 3
       - name: Build Android APK
         id: android-build
         if: ${{ !cancelled() && steps.mobile-dependencies.outcome == 'success' }}

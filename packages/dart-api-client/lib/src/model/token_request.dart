@@ -12,10 +12,15 @@ part 'token_request.g.dart';
 ///
 /// Properties:
 /// * [token] 
+/// * [turnstileToken] - Required for web requests. Native clients use verified device attestation.
 @BuiltValue()
 abstract class TokenRequest implements Built<TokenRequest, TokenRequestBuilder> {
   @BuiltValueField(wireName: r'token')
   String get token;
+
+  /// Required for web requests. Native clients use verified device attestation.
+  @BuiltValueField(wireName: r'turnstileToken')
+  String? get turnstileToken;
 
   TokenRequest._();
 
@@ -45,6 +50,13 @@ class _$TokenRequestSerializer implements PrimitiveSerializer<TokenRequest> {
       object.token,
       specifiedType: const FullType(String),
     );
+    if (object.turnstileToken != null) {
+      yield r'turnstileToken';
+      yield serializers.serialize(
+        object.turnstileToken,
+        specifiedType: const FullType(String),
+      );
+    }
   }
 
   @override
@@ -74,6 +86,13 @@ class _$TokenRequestSerializer implements PrimitiveSerializer<TokenRequest> {
             specifiedType: const FullType(String),
           ) as String;
           result.token = valueDes;
+          break;
+        case r'turnstileToken':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(String),
+          ) as String;
+          result.turnstileToken = valueDes;
           break;
         default:
           unhandled.add(key);

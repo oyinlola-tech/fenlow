@@ -1,21 +1,21 @@
-# Fenlow architecture
+# Fenlow delivery plan
 
-The web and mobile apps serve customers. Fenlow Admin is a separate Tauri desktop app for internal staff. All three use the Go API and shared contracts. Staff authorization uses a distinct session store and permission registry.
+## Implemented foundations
 
-## Responsibilities
+The web, Flutter and staff desktop applications share the Go API and OpenAPI contracts. The backend is a modular monolith with separate API, migration and worker executables. PostgreSQL holds durable state, River schedules jobs, and Redis supports ephemeral coordination. The staff desktop uses a separate authorization boundary.
 
-Services own commands, queries and authorization. Controllers translate HTTP. Repositories own persistence. PostgreSQL stores durable state and River jobs. Redis handles rate limiting and temporary coordination. Storage and payment providers remain behind adapters.
+Workspace membership controls access to media, conversations and billing. Uploads reserve quota before issuing provider instructions. Verification checks the original content before publishing media. R2 is the default placement and B2 is available through the storage adapter. Guest links grant scoped access. Provider size reconciliation records discrepancies for investigation.
 
-## Phases
+Messaging uses authenticated realtime connections, durable history and an outbox. Message encryption is server-managed. The current design does not provide end-to-end encryption.
 
-1. Establish repository rules, shared design tokens and GitHub quality gates.
-2. Implement staff MFA, restricted sessions, permission assignment and immutable auditing.
-3. Add the desktop operations experience and authorized customer search.
-4. Add purpose-limited, expiring support access with visible attribution and revocation.
-5. Connect verified platform metrics, provider health, billing and incident operations.
-6. Complete media transfers, guest delivery, upload requests and mobile navigation.
-7. Verify provider sandboxes, recovery procedures and release security.
+## Release gates
 
-## Dependencies and risks
+- Validate R2 and B2 multipart, CORS, checksums, lifecycle rules and recovery against real sandbox buckets.
+- Validate Bachs checkout, signatures, settlement, refunds and account eligibility against the provider contract and sandbox. Keep paid access tied to verified payment events.
+- Verify native background transfers on iOS and Android and configure push delivery for each platform.
+- Validate staff MFA, recent authentication, explicit reasons and immutable audits for sensitive actions.
+- Review source classification, trusted proxy handling and Turnstile enforcement against forged client claims.
+- Complete an independent review and cross-platform interoperability testing before enabling end-to-end encryption.
+- Review light, dark and system screenshots against the web design reference and exercise responsive layouts.
 
-Tauri builds require native platform dependencies and signing for distribution. Staff provisioning requires a verified identity, a secure MFA enrollment process and a security notification destination. Provider health and revenue must remain unavailable until backed by real integrations. Support access must never expose passwords, tokens, private media or conversations by default.
+Run checks, generation, builds and tests in GitHub Actions. Provider sandbox and device validation remain separate release activities.

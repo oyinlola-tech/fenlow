@@ -2,15 +2,19 @@ package repositories
 
 import (
 	"context"
-	"fenlow/backend/internal/databases/dbgen"
+
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"fenlow/backend/internal/databases/dbgen"
+	"fenlow/backend/internal/lib"
 )
 
 type Store struct {
-	MessageKey []byte
-	Pool    *pgxpool.Pool
-	Queries *dbgen.Queries
+	MessageKey  []byte
+	MessageKeys *lib.MessageKeys
+	Pool        *pgxpool.Pool
+	Queries     *dbgen.Queries
 }
 
 func New(pool *pgxpool.Pool) *Store {
@@ -27,4 +31,11 @@ func (s *Store) Transaction(ctx context.Context, run func(*dbgen.Queries, pgx.Tx
 		return err
 	}
 	return tx.Commit(ctx)
+}
+
+func (s *Store) ConversationKeys() *lib.MessageKeys {
+	if s.MessageKeys != nil {
+		return s.MessageKeys
+	}
+	return lib.LegacyMessageKeys(s.MessageKey)
 }

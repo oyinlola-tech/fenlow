@@ -1,0 +1,44 @@
+name: Storage provider sandbox
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: Type SANDBOX to use the dedicated sandbox buckets
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  provider:
+    if: inputs.confirmation == 'SANDBOX'
+    environment: provider-sandbox
+    strategy:
+      fail-fast: false
+      matrix:
+        provider: [r2, b2]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - name: Check dedicated provider bucket
+        working-directory: backend
+        env:
+          FENLOW_RUN_PROVIDER_SANDBOX: '1'
+          FENLOW_SANDBOX_WEB_ORIGIN: ${{ secrets.SANDBOX_WEB_ORIGIN }}
+          FENLOW_SANDBOX_PROVIDER: ${{ matrix.provider }}
+          R2_ACCOUNT_ID: ${{ secrets.SANDBOX_R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.SANDBOX_R2_BUCKET }}
+          R2_ACCESS_KEY: ${{ secrets.SANDBOX_R2_ACCESS_KEY }}
+          R2_SECRET_KEY: ${{ secrets.SANDBOX_R2_SECRET_KEY }}
+          B2_REGION: ${{ secrets.SANDBOX_B2_REGION }}
+          B2_BUCKET: ${{ secrets.SANDBOX_B2_BUCKET }}
+          B2_ACCESS_KEY: ${{ secrets.SANDBOX_B2_ACCESS_KEY }}
+          B2_SECRET_KEY: ${{ secrets.SANDBOX_B2_SECRET_KEY }}
+        run: go test -count=1 -run '^TestProviderSandboxMultipart$' ./internal/storage/providers/s3

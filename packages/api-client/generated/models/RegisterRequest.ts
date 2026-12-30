@@ -24,27 +24,33 @@ export interface RegisterRequest {
      * @type {string}
      * @memberof RegisterRequest
      */
-    email: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof RegisterRequest
-     */
     name: string;
     /**
      * 
      * @type {string}
      * @memberof RegisterRequest
      */
+    email: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof RegisterRequest
+     */
     password: string;
+    /**
+     * Required for web requests. Native clients use verified device attestation.
+     * @type {string}
+     * @memberof RegisterRequest
+     */
+    turnstileToken?: string;
 }
 
 /**
  * Check if a given object implements the RegisterRequest interface.
  */
 export function instanceOfRegisterRequest(value: object): value is RegisterRequest {
-    if (!('email' in value) || value['email'] === undefined) return false;
     if (!('name' in value) || value['name'] === undefined) return false;
+    if (!('email' in value) || value['email'] === undefined) return false;
     if (!('password' in value) || value['password'] === undefined) return false;
     return true;
 }
@@ -59,9 +65,10 @@ export function RegisterRequestFromJSONTyped(json: any, ignoreDiscriminator: boo
     }
     return {
         
-        'email': json['email'],
         'name': json['name'],
+        'email': json['email'],
         'password': json['password'],
+        'turnstileToken': json['turnstileToken'] == null ? undefined : json['turnstileToken'],
     };
 }
 
@@ -76,9 +83,10 @@ export function RegisterRequestToJSONTyped(value?: RegisterRequest | null, ignor
 
     return {
         
-        'email': value['email'],
         'name': value['name'],
+        'email': value['email'],
         'password': value['password'],
+        'turnstileToken': value['turnstileToken'],
     };
 }
 

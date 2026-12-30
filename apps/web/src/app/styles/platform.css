@@ -30,13 +30,13 @@
 }
 
 .orb-outer {
-  background: linear-gradient(to bottom, #f3ede4, #faf7f2 70%);
-  border: 1px solid #ede5d8;
+  background: linear-gradient(to bottom, var(--surface-tertiary), var(--surface-secondary) 70%);
+  border: 1px solid var(--stroke-primary);
 }
 
 .orb-white {
   background: var(--surface-primary);
-  border: 1px solid #ede5d8;
+  border: 1px solid var(--stroke-primary);
 }
 
 .orb-spokes {
@@ -45,7 +45,7 @@
   width: 100%;
   height: 100%;
   fill: none;
-  stroke: #ede5d8;
+  stroke: var(--stroke-hover);
   stroke-width: 1.5;
 }
 
@@ -58,7 +58,7 @@
 }
 
 .orb-core {
-  background: var(--accent-500);
+  background: var(--accent-600);
 }
 
 .orb-node-inner {
@@ -119,7 +119,7 @@
   height: calc(var(--p) * 34);
   border-radius: 50%;
   background: var(--surface-primary);
-  box-shadow: 0 0 0 calc(var(--p) * 5) rgb(255 255 255 / 0.5);
+  box-shadow: 0 0 0 calc(var(--p) * 5) var(--stroke-hover);
 }
 
 .is-ops .orb-node-icon svg {
@@ -133,7 +133,7 @@
   padding: calc(var(--p) * 3) calc(var(--p) * 8);
   border-radius: calc(var(--p) * 6);
   background: var(--content-primary);
-  color: #fff;
+  color: var(--content-invert);
   font-size: calc(var(--p) * 12);
   opacity: 0;
   transition: opacity 0.2s var(--ease);
@@ -151,7 +151,7 @@
 }
 
 .orb-ops-label {
-  color: var(--accent-500);
+  color: var(--accent-700);
   font-size: calc(var(--p) * 16);
   font-weight: 500;
 }
@@ -167,7 +167,7 @@
   flex-direction: column;
   align-items: center;
   gap: calc(var(--p) * 6);
-  color: #fff;
+  color: var(--primary-foreground);
   font-size: calc(var(--p) * 15);
   font-weight: 500;
   transform: translate(-50%, -50%);
@@ -204,8 +204,8 @@
 .orb-marquee-row span {
   padding: calc(var(--p) * 8) calc(var(--p) * 12);
   border-radius: calc(var(--p) * 6);
-  background: rgb(255 255 255 / 0.16);
-  color: #fff;
+  background: color-mix(in srgb, var(--primary-foreground) 12%, transparent);
+  color: var(--primary-foreground);
   font-size: calc(var(--p) * 13);
 }
 

@@ -4,24 +4,26 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"net/http"
+	"strings"
+	"time"
+
+	"github.com/google/uuid"
+	"github.com/gorilla/websocket"
+	"github.com/redis/go-redis/v9"
+
 	"fenlow/backend/internal/constants"
 	"fenlow/backend/internal/middleware"
 	"fenlow/backend/internal/repositories"
 	auth "fenlow/backend/internal/services/auth/queries"
 	"fenlow/backend/internal/services/messaging/queries"
-	"github.com/google/uuid"
-	"github.com/gorilla/websocket"
-	"github.com/redis/go-redis/v9"
-	"net/http"
-	"strings"
-	"time"
 )
 
 type Gateway struct {
-	Store *repositories.Store
-	Redis *redis.Client
+	Store  *repositories.Store
+	Redis  *redis.Client
 	Origin string
-	slots chan struct{}
+	slots  chan struct{}
 }
 
 func New(store *repositories.Store, cache *redis.Client, origin string) *Gateway {
@@ -60,7 +62,9 @@ func (g *Gateway) ServeConversation(w http.ResponseWriter, r *http.Request, work
 	}
 	upgrader := websocket.Upgrader{CheckOrigin: func(*http.Request) bool { return true }, HandshakeTimeout: constants.MessageSocketWriteTimeout}
 	conn, err := upgrader.Upgrade(w, r, nil)
-	if err != nil { return }
+	if err != nil {
+		return
+	}
 	defer func() { _ = conn.Close() }()
 	ctx, cancel := context.WithCancel(r.Context())
 	defer cancel()
@@ -79,17 +83,23 @@ func readFrames(ctx context.Context, cancel context.CancelFunc, conn *websocket.
 	defer cancel()
 	for {
 		var frame ClientFrame
-		if err := conn.ReadJSON(&frame); err != nil { return }
+		if err := conn.ReadJSON(&frame); err != nil {
+			return
+		}
 		select {
 		case frames <- frame:
-		case <-ctx.Done(): return
-		default: return
+		case <-ctx.Done():
+			return
+		default:
+			return
 		}
 	}
 }
 
 func writeFrame(conn *websocket.Conn, value any) error {
-	if err := conn.SetWriteDeadline(time.Now().Add(constants.MessageSocketWriteTimeout)); err != nil { return err }
+	if err := conn.SetWriteDeadline(time.Now().Add(constants.MessageSocketWriteTimeout)); err != nil {
+		return err
+	}
 	return conn.WriteJSON(value)
 }
 

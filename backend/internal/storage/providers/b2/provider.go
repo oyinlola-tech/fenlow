@@ -1,8 +1,9 @@
 package b2
 
 import (
-	"fenlow/backend/internal/storage/providers/s3"
 	"regexp"
+
+	"fenlow/backend/internal/storage/providers/s3"
 )
 
 var regionPattern = regexp.MustCompile(`^[a-z]{2}-[a-z]+-[0-9]{3}$`)

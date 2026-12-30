@@ -32,10 +32,10 @@ func TestMessageReactionsAreScopedAndIdempotent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := commands.SetMessageReaction(ctx, store, ws.ID, ws.ID, uuid.New(), message.ID, "like", true); !errors.Is(err, appErrors.Forbidden) {
+	if err := commands.SetMessageReaction(ctx, store, ws.ID, ws.ID, uuid.New(), message.ID, "like", true); !errors.Is(err, appErrors.ErrForbidden) {
 		t.Fatalf("unauthorized reaction: %v", err)
 	}
-	if err := commands.SetMessageReaction(ctx, store, ws.ID, ws.ID, user.ID, message.ID, "invalid", true); !errors.Is(err, appErrors.Invalid) {
+	if err := commands.SetMessageReaction(ctx, store, ws.ID, ws.ID, user.ID, message.ID, "invalid", true); !errors.Is(err, appErrors.ErrInvalid) {
 		t.Fatalf("invalid reaction: %v", err)
 	}
 	for range 2 {

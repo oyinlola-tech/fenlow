@@ -4,6 +4,17 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val releaseStore = System.getenv("FENLOW_ANDROID_KEYSTORE")
+val releaseStorePassword = System.getenv("FENLOW_ANDROID_KEYSTORE_PASSWORD")
+val releaseAlias = System.getenv("FENLOW_ANDROID_KEY_ALIAS")
+val releaseKeyPassword = System.getenv("FENLOW_ANDROID_KEY_PASSWORD")
+val releaseSigning = listOf(releaseStore, releaseStorePassword, releaseAlias, releaseKeyPassword)
+    .all { !it.isNullOrBlank() }
+
+if (!releaseSigning && gradle.startParameter.taskNames.any { it.contains("release", ignoreCase = true) }) {
+    throw GradleException("Fenlow release signing credentials are required")
+}
+
 android {
     namespace = "io.fenlow.fenlow_mobile"
     compileSdk = flutter.compileSdkVersion
@@ -29,11 +40,22 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (releaseSigning) {
+            create("fenlowRelease") {
+                storeFile = file(releaseStore!!)
+                storePassword = releaseStorePassword
+                keyAlias = releaseAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            if (releaseSigning) {
+                signingConfig = signingConfigs.getByName("fenlowRelease")
+            }
         }
     }
 }
@@ -46,4 +68,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    implementation("com.google.android.play:integrity:1.7.0")
 }

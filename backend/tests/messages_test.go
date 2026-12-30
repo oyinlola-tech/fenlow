@@ -3,12 +3,14 @@ package tests
 import (
 	"context"
 	"errors"
+	"testing"
+
+	"github.com/google/uuid"
+
 	"fenlow/backend/internal/databases/dbgen"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/services/messaging/commands"
 	"fenlow/backend/internal/services/messaging/queries"
-	"github.com/google/uuid"
-	"testing"
 )
 
 func TestWorkspaceMessagesAreScopedAndIdempotent(t *testing.T) {
@@ -34,13 +36,13 @@ func TestWorkspaceMessagesAreScopedAndIdempotent(t *testing.T) {
 	if err != nil || retry.ID != first.ID {
 		t.Fatalf("retry: %v %v", retry, err)
 	}
-	if _, err := commands.SendMessage(ctx, store, ws.ID, user.ID, clientID, "Changed"); !errors.Is(err, appErrors.Conflict) {
+	if _, err := commands.SendMessage(ctx, store, ws.ID, user.ID, clientID, "Changed"); !errors.Is(err, appErrors.ErrConflict) {
 		t.Fatalf("conflicting retry: %v", err)
 	}
-	if _, err := commands.SendMessage(ctx, store, ws.ID, uuid.New(), uuid.New(), "Private"); !errors.Is(err, appErrors.Forbidden) {
+	if _, err := commands.SendMessage(ctx, store, ws.ID, uuid.New(), uuid.New(), "Private"); !errors.Is(err, appErrors.ErrForbidden) {
 		t.Fatalf("nonmember send: %v", err)
 	}
-	if _, err := queries.ListMessages(ctx, store, ws.ID, uuid.New()); !errors.Is(err, appErrors.Forbidden) {
+	if _, err := queries.ListMessages(ctx, store, ws.ID, uuid.New()); !errors.Is(err, appErrors.ErrForbidden) {
 		t.Fatalf("nonmember read: %v", err)
 	}
 	rows, err := queries.ListMessages(ctx, store, ws.ID, user.ID)

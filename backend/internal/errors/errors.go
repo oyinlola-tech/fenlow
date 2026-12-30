@@ -3,13 +3,13 @@ package errors
 import "errors"
 
 var (
-	Invalid         = errors.New("invalid request")
-	Unauthenticated = errors.New("authentication required")
-	Forbidden       = errors.New("access denied")
-	NotFound        = errors.New("resource not found")
-	Conflict        = errors.New("resource already exists")
-	LimitReached    = errors.New("workspace limit reached")
-	Unavailable     = errors.New("service unavailable")
-	MFARequired     = errors.New("second factor required")
-	PasskeyRequired = errors.New("passkey verification required")
+	ErrInvalid         = errors.New("invalid request")
+	ErrUnauthenticated = errors.New("authentication required")
+	ErrForbidden       = errors.New("access denied")
+	ErrNotFound        = errors.New("resource not found")
+	ErrConflict        = errors.New("resource already exists")
+	ErrLimitReached    = errors.New("workspace limit reached")
+	ErrUnavailable     = errors.New("service unavailable")
+	ErrMFARequired     = errors.New("second factor required")
+	ErrPasskeyRequired = errors.New("passkey verification required")
 )
