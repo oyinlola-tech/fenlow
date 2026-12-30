@@ -107,7 +107,8 @@ class _WorkspaceBillingScreenState
               trailing: const Icon(Icons.chevron_right),
               onTap: () => showDialog<void>(
                 context: context,
-                builder: (_) => NativeUploadLimits(workspaceId: widget.workspaceId),
+                builder: (_) =>
+                    NativeUploadLimits(workspaceId: widget.workspaceId),
               ),
             ),
             Text('Invoices', style: Theme.of(context).textTheme.titleLarge),
