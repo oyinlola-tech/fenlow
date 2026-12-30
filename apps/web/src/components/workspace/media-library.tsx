@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useMediaPages } from "../../lib/use-media-pages";
 import { transferFile } from "../../lib/media-transfer";
+import { cancelWorkspaceUpload } from "../../lib/cancel-upload";
 import { MediaResults } from "./media-results";
 
 export function MediaLibrary({
@@ -16,6 +17,8 @@ export function MediaLibrary({
   const [message, setMessage] = useState("");
   const [progress, setProgress] = useState<number | null>(null);
   const controller = useRef<AbortController | null>(null);
+  const [interruptedFile, setInterruptedFile] = useState<File | null>(null);
+  const [canceling, setCanceling] = useState(false);
 
   return (
     <div className="console-overview">
@@ -29,6 +32,7 @@ export function MediaLibrary({
             if (!(file instanceof File) || controller.current) return;
             const abort = new AbortController();
             controller.current = abort;
+            setInterruptedFile(null);
             setProgress(0);
             setMessage("Preparing and uploading…");
             try {
@@ -37,7 +41,8 @@ export function MediaLibrary({
               form.reset();
               await refresh();
             } catch {
-              setMessage("Upload paused or failed. Select the same file to retry.");
+              setInterruptedFile(file);
+              setMessage("Upload paused or failed. Resume the same file or cancel the upload.");
             } finally {
               controller.current = null;
               setProgress(null);
@@ -52,12 +57,33 @@ export function MediaLibrary({
               name="file"
               accept="image/jpeg,image/png,image/gif,image/webp,image/heic,video/mp4,video/quicktime"
               required
-              disabled={progress !== null}
+              disabled={progress !== null || canceling}
             />
           </label>
-          <button className="console-button" disabled={progress !== null}>
+          <button className="console-button" disabled={progress !== null || canceling}>
             Upload or resume
           </button>
+          {interruptedFile && progress === null && (
+            <button
+              type="button"
+              className="console-button"
+              disabled={canceling}
+              onClick={async () => {
+                setCanceling(true);
+                try {
+                  await cancelWorkspaceUpload(workspaceId, interruptedFile);
+                  setInterruptedFile(null);
+                  setMessage("Upload recovery resolved. Refresh to see any completed file.");
+                } catch {
+                  setMessage("Could not cancel the upload. Please try again.");
+                } finally {
+                  setCanceling(false);
+                }
+              }}
+            >
+              {canceling ? "Canceling…" : "Cancel upload"}
+            </button>
+          )}
           {progress !== null && (
             <>
               <progress max={100} value={progress} />
