@@ -18,7 +18,8 @@ export function UploadLimits({ workspaceId }: { workspaceId: string }) {
     let active = true;
     setReady(false);
     setError("");
-    api.getUploadLimits({ id: workspaceId })
+    api
+      .getUploadLimits({ id: workspaceId })
       .then((limits) => {
         if (!active) return;
         setFiles(limits.monthlyMaxFiles?.toString() ?? "");
