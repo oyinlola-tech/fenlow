@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/fenlow_session.dart';
+import 'native_upload_limits.dart';
 
 typedef BillingSnapshot = ({BillingOverview billing, StorageUsage usage});
 
@@ -100,6 +101,14 @@ class _WorkspaceBillingScreenState
             ListTile(
               title: const Text('Monthly cap'),
               subtitle: Text(money(billing.monthlyCapMinor, billing.currency)),
+            ),
+            ListTile(
+              title: const Text('Monthly upload limits'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => showDialog<void>(
+                context: context,
+                builder: (_) => NativeUploadLimits(workspaceId: widget.workspaceId),
+              ),
             ),
             Text('Invoices', style: Theme.of(context).textTheme.titleLarge),
             if (billing.invoices.isEmpty) const Text('No invoices yet.'),
