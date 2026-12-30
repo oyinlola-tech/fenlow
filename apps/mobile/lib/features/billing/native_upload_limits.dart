@@ -35,8 +35,10 @@ class _NativeUploadLimitsState extends ConsumerState<NativeUploadLimits> {
 
   Future<void> load() async {
     try {
-      final security = (await api.getV1AuthSecurity()).data!;
-      final limits = (await api.getUploadLimits(id: widget.workspaceId)).data!;
+      final client = api;
+      final workspace = widget.workspaceId;
+      final security = (await client.getV1AuthSecurity()).data!;
+      final limits = (await client.getUploadLimits(id: workspace)).data!;
       if (!mounted) return;
       setState(() {
         passkey = security.passkeyEnabled;
@@ -59,15 +61,18 @@ class _NativeUploadLimitsState extends ConsumerState<NativeUploadLimits> {
       message = null;
     });
     try {
-      await api.postV1AuthSecurityVerifySensitive(
+      final client = api;
+      final workspace = widget.workspaceId;
+      await client.postV1AuthSecurityVerifySensitive(
         postV1AuthSecurityPasskeyBeginRequest: PostV1AuthSecurityPasskeyBeginRequest(
           (b) => b
             ..password = password.text
             ..code = code.text,
         ),
       );
-      await api.setUploadLimits(
-        id: widget.workspaceId,
+      if (!mounted) return;
+      await client.setUploadLimits(
+        id: workspace,
         getUploadLimits200Response: GetUploadLimits200Response(
           (b) => b
             ..monthlyMaxFiles = parse(files.text)
