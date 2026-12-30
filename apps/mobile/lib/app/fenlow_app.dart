@@ -27,8 +27,11 @@ class _FenlowAppState extends ConsumerState<FenlowApp> {
     routes: [
       GoRoute(
         path: '/',
-        builder: (context, state) =>
-            WorkspaceScreen(key: ValueKey(state.uri.toString()), themeMode: themeMode, onThemeChanged: changeTheme),
+        builder: (context, state) => WorkspaceScreen(
+          key: ValueKey(state.uri.toString()),
+          themeMode: themeMode,
+          onThemeChanged: changeTheme,
+        ),
       ),
       GoRoute(
         path: '/account-security',

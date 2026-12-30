@@ -18,7 +18,8 @@ class CustomerSecurityScreen extends ConsumerStatefulWidget {
       _CustomerSecurityScreenState();
 }
 
-class _CustomerSecurityScreenState extends ConsumerState<CustomerSecurityScreen> {
+class _CustomerSecurityScreenState
+    extends ConsumerState<CustomerSecurityScreen> {
   final form = GlobalKey<FormState>();
   final password = TextEditingController();
   final next = TextEditingController();
@@ -112,7 +113,11 @@ class _CustomerSecurityScreenState extends ConsumerState<CustomerSecurityScreen>
         if (context.mounted) context.go('/?signedOut=1');
       }
     } on Exception {
-      if (mounted) setState(() => message = 'Could not update security. Check your details and try again.');
+      if (mounted)
+        setState(
+          () => message =
+              'Could not update security. Check your details and try again.',
+        );
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -130,29 +135,46 @@ class _CustomerSecurityScreenState extends ConsumerState<CustomerSecurityScreen>
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 480),
               child: current == null
-                  ? Column(children: [
-                      if (message == null) const CircularProgressIndicator(),
-                      if (message != null) Text(message!),
-                      if (message != null)
-                        TextButton(onPressed: load, child: const Text('Retry')),
-                    ])
+                  ? Column(
+                      children: [
+                        if (message == null) const CircularProgressIndicator(),
+                        if (message != null) Text(message!),
+                        if (message != null)
+                          TextButton(
+                            onPressed: load,
+                            child: const Text('Retry'),
+                          ),
+                      ],
+                    )
                   : Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         if (message != null) Text(message!),
-                        Text('Authenticator app',
-                            style: Theme.of(context).textTheme.titleLarge),
-                        Text(current.authenticatorEnabled
-                            ? 'Enabled'
-                            : 'Add Google Authenticator or another TOTP app.'),
+                        Text(
+                          'Authenticator app',
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                        Text(
+                          current.authenticatorEnabled
+                              ? 'Enabled'
+                              : 'Add Google Authenticator or another TOTP app.',
+                        ),
                         if (current.passkeyEnabled)
-                          const Text('Use Fenlow web to verify your passkey and manage these settings.')
+                          const Text(
+                            'Use Fenlow web to verify your passkey and manage these settings.',
+                          )
                         else if (action == null) ...[
                           FilledButton(
-                            onPressed: () => select(current.authenticatorEnabled
-                                ? SecurityAction.disable : SecurityAction.enable),
-                            child: Text(current.authenticatorEnabled
-                                ? 'Disable authenticator' : 'Set up authenticator'),
+                            onPressed: () => select(
+                              current.authenticatorEnabled
+                                  ? SecurityAction.disable
+                                  : SecurityAction.enable,
+                            ),
+                            child: Text(
+                              current.authenticatorEnabled
+                                  ? 'Disable authenticator'
+                                  : 'Set up authenticator',
+                            ),
                           ),
                           OutlinedButton(
                             onPressed: () => select(SecurityAction.password),
@@ -165,42 +187,74 @@ class _CustomerSecurityScreenState extends ConsumerState<CustomerSecurityScreen>
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 if (secret != null) ...[
-                                  const Text('Enter this setup key in your authenticator app.'),
+                                  const Text(
+                                    'Enter this setup key in your authenticator app.',
+                                  ),
                                   SelectableText(secret!),
                                 ],
                                 if (action != SecurityAction.confirm)
-                                  SecurityPasswordField(controller: password, label: 'Current password'),
+                                  SecurityPasswordField(
+                                    controller: password,
+                                    label: 'Current password',
+                                  ),
                                 if (action == SecurityAction.password) ...[
-                                  SecurityPasswordField(controller: next, label: 'New password', isNew: true),
+                                  SecurityPasswordField(
+                                    controller: next,
+                                    label: 'New password',
+                                    isNew: true,
+                                  ),
                                   TextFormField(
                                     controller: confirmation,
                                     obscureText: true,
-                                    decoration: const InputDecoration(labelText: 'Confirm password'),
-                                    validator: (value) => value != next.text ? 'Passwords do not match' : null,
+                                    decoration: const InputDecoration(
+                                      labelText: 'Confirm password',
+                                    ),
+                                    validator: (value) => value != next.text
+                                        ? 'Passwords do not match'
+                                        : null,
                                   ),
                                 ],
                                 if (action == SecurityAction.confirm ||
                                     action == SecurityAction.disable ||
-                                    (action == SecurityAction.password && current.authenticatorEnabled))
+                                    (action == SecurityAction.password &&
+                                        current.authenticatorEnabled))
                                   TextFormField(
                                     controller: code,
                                     keyboardType: TextInputType.number,
-                                    autofillHints: const [AutofillHints.oneTimeCode],
-                                    decoration: const InputDecoration(labelText: 'Authenticator code'),
-                                    validator: (value) => !RegExp(r'^\d{6}$').hasMatch(value ?? '')
-                                        ? 'Enter a six-digit code' : null,
+                                    autofillHints: const [
+                                      AutofillHints.oneTimeCode,
+                                    ],
+                                    decoration: const InputDecoration(
+                                      labelText: 'Authenticator code',
+                                    ),
+                                    validator: (value) =>
+                                        !RegExp(r'^\d{6}$')
+                                            .hasMatch(value ?? '')
+                                        ? 'Enter a six-digit code'
+                                        : null,
                                   ),
                                 const SizedBox(height: 16),
-                                FilledButton(onPressed: busy ? null : submit, child: const Text('Continue')),
-                                TextButton(onPressed: busy ? null : () => select(null), child: const Text('Cancel')),
+                                FilledButton(
+                                  onPressed: busy ? null : submit,
+                                  child: const Text('Continue'),
+                                ),
+                                TextButton(
+                                  onPressed: busy ? null : () => select(null),
+                                  child: const Text('Cancel'),
+                                ),
                               ],
                             ),
                           ),
                         const SizedBox(height: 16),
-                        Text('Passkeys', style: Theme.of(context).textTheme.titleLarge),
-                        Text(current.passkeyEnabled
-                            ? 'A passkey is registered.'
-                            : 'Manage passkey enrollment in Fenlow web.'),
+                        Text(
+                          'Passkeys',
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                        Text(
+                          current.passkeyEnabled
+                              ? 'A passkey is registered.'
+                              : 'Manage passkey enrollment in Fenlow web.',
+                        ),
                       ],
                     ),
             ),

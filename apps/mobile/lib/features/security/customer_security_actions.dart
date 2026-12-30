@@ -11,7 +11,8 @@ class CustomerSecurityActions {
       (await session.client.getDefaultApi().getV1AuthSecurity()).data!;
 
   Future<String> beginAuthenticator(String password) async {
-    final response = await session.client.getDefaultApi()
+    final response = await session.client
+        .getDefaultApi()
         .postV1AuthSecurityAuthenticatorBegin(
           postV1AuthSecurityAuthenticatorBeginRequest:
               PostV1AuthSecurityAuthenticatorBeginRequest(
