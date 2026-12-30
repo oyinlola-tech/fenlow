@@ -13,7 +13,7 @@ ON CONFLICT (workspace_id) DO UPDATE SET
 -- name: WorkspaceUploadLimitExceeded :one
 SELECT COALESCE((
     SELECT (l.monthly_max_files IS NOT NULL AND count(r.id) >= l.monthly_max_files)
-        OR (l.monthly_max_bytes IS NOT NULL AND COALESCE(sum(r.size_bytes), 0) + sqlc.arg(requested_bytes)::numeric > l.monthly_max_bytes)
+        OR (l.monthly_max_bytes IS NOT NULL AND COALESCE(sum(r.size_bytes), 0) + sqlc.arg(requested_bytes)::bigint > l.monthly_max_bytes)
     FROM workspace_upload_limits l
     LEFT JOIN storage_reservations r ON r.workspace_id = l.workspace_id
         AND r.created_at >= date_trunc('month', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'

@@ -7,6 +7,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
+	"fenlow/backend/internal/databases/billingdbgen"
 	"fenlow/backend/internal/databases/dbgen"
 	appErrors "fenlow/backend/internal/errors"
 	"fenlow/backend/internal/repositories"
@@ -33,10 +34,10 @@ func SetUploadLimits(ctx context.Context, store *repositories.Store, workspace, 
 		if err := billing.RequireSensitiveSession(ctx, tx, actor, session); err != nil {
 			return err
 		}
-		if _, err := tx.Exec(ctx, `INSERT INTO workspace_upload_limits(workspace_id,monthly_max_files,monthly_max_bytes)
-			VALUES ($1,$2,$3) ON CONFLICT (workspace_id) DO UPDATE SET
-			monthly_max_files=EXCLUDED.monthly_max_files,monthly_max_bytes=EXCLUDED.monthly_max_bytes,updated_at=now()`,
-			workspace, limits.MonthlyMaxFiles, limits.MonthlyMaxBytes); err != nil {
+		if err := billingdbgen.New(tx).SetWorkspaceUploadLimits(ctx, billingdbgen.SetWorkspaceUploadLimitsParams{
+			WorkspaceID: workspace, MonthlyMaxFiles: billing.NullableLimit(limits.MonthlyMaxFiles),
+			MonthlyMaxBytes: billing.NullableLimit(limits.MonthlyMaxBytes),
+		}); err != nil {
 			return err
 		}
 		return q.AddAuditLog(ctx, dbgen.AddAuditLogParams{WorkspaceID: workspace, ActorID: actor, Action: "billing.upload_limits_updated"})

@@ -40,7 +40,6 @@ jobs:
           echo "497ae4fcdfa64c5b0c311ffe4c2bd991e43991e82e5367792ed78bc2dca27354  $RUNNER_TEMP/sqlc.tar.gz" | sha256sum --check
           tar -xzf "$RUNNER_TEMP/sqlc.tar.gz" -C "$RUNNER_TEMP" sqlc
           SQLC_BIN="$RUNNER_TEMP/sqlc" bash scripts/ci/generate-sql.sh
-          cat backend/internal/databases/billingdbgen/upload_limits.sql.go
           (cd backend && go mod tidy)
           go install golang.org/x/tools/cmd/goimports@latest
           find backend -name '*.go' ! -path '*/dbgen/*' ! -path '*/admindbgen/*' ! -path '*/librarydbgen/*' ! -path '*/messagingdbgen/*' ! -path '*/storagedbgen/*' ! -path '*/sharingdbgen/*' ! -path '*/billingdbgen/*' -print0 | xargs -0 "$(go env GOPATH)/bin/goimports" -w -local fenlow/backend
