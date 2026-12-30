@@ -6,9 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/fenlow_session.dart';
 import 'customer_security_actions.dart';
-import 'security_password_field.dart';
-
-enum SecurityAction { enable, confirm, disable, password }
+import 'security_action_form.dart';
 
 class CustomerSecurityScreen extends ConsumerStatefulWidget {
   const CustomerSecurityScreen({super.key});
@@ -181,69 +179,18 @@ class _CustomerSecurityScreenState
                             child: const Text('Change password'),
                           ),
                         ] else
-                          Form(
-                            key: form,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                if (secret != null) ...[
-                                  const Text(
-                                    'Enter this setup key in your authenticator app.',
-                                  ),
-                                  SelectableText(secret!),
-                                ],
-                                if (action != SecurityAction.confirm)
-                                  SecurityPasswordField(
-                                    controller: password,
-                                    label: 'Current password',
-                                  ),
-                                if (action == SecurityAction.password) ...[
-                                  SecurityPasswordField(
-                                    controller: next,
-                                    label: 'New password',
-                                    isNew: true,
-                                  ),
-                                  TextFormField(
-                                    controller: confirmation,
-                                    obscureText: true,
-                                    decoration: const InputDecoration(
-                                      labelText: 'Confirm password',
-                                    ),
-                                    validator: (value) => value != next.text
-                                        ? 'Passwords do not match'
-                                        : null,
-                                  ),
-                                ],
-                                if (action == SecurityAction.confirm ||
-                                    action == SecurityAction.disable ||
-                                    (action == SecurityAction.password &&
-                                        current.authenticatorEnabled))
-                                  TextFormField(
-                                    controller: code,
-                                    keyboardType: TextInputType.number,
-                                    autofillHints: const [
-                                      AutofillHints.oneTimeCode,
-                                    ],
-                                    decoration: const InputDecoration(
-                                      labelText: 'Authenticator code',
-                                    ),
-                                    validator: (value) =>
-                                        !RegExp(r'^\d{6}$')
-                                            .hasMatch(value ?? '')
-                                        ? 'Enter a six-digit code'
-                                        : null,
-                                  ),
-                                const SizedBox(height: 16),
-                                FilledButton(
-                                  onPressed: busy ? null : submit,
-                                  child: const Text('Continue'),
-                                ),
-                                TextButton(
-                                  onPressed: busy ? null : () => select(null),
-                                  child: const Text('Cancel'),
-                                ),
-                              ],
-                            ),
+                          SecurityActionForm(
+                            formKey: form,
+                            action: action,
+                            password: password,
+                            next: next,
+                            confirmation: confirmation,
+                            code: code,
+                            secret: secret,
+                            authenticatorEnabled: current.authenticatorEnabled,
+                            busy: busy,
+                            onSubmit: submit,
+                            onCancel: () => select(null),
                           ),
                         const SizedBox(height: 16),
                         Text(
