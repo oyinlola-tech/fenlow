@@ -1,11 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { fenlowFetch } from "../../lib/fenlow-fetch";
-import { workspaceRequest } from "../../lib/workspace-http";
+import { ResponseError } from "@fenlow/api-client";
+import { api } from "../../lib/api-client";
 import { SensitiveVerification } from "./sensitive-verification";
-
-type Limits = { monthlyMaxFiles: number | null; monthlyMaxBytes: number | null };
 
 export function UploadLimits({ workspaceId }: { workspaceId: string }) {
   const [files, setFiles] = useState("");
@@ -20,7 +18,7 @@ export function UploadLimits({ workspaceId }: { workspaceId: string }) {
     let active = true;
     setReady(false);
     setError("");
-    workspaceRequest<Limits>(workspaceId, "billing/upload-limits")
+    api.getUploadLimits({ id: workspaceId })
       .then((limits) => {
         if (!active) return;
         setFiles(limits.monthlyMaxFiles?.toString() ?? "");
@@ -52,27 +50,17 @@ export function UploadLimits({ workspaceId }: { workspaceId: string }) {
     }
     setBusy(true);
     try {
-      const base = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-      const response = await fenlowFetch(
-        `${base}/v1/workspaces/${encodeURIComponent(workspaceId)}/billing/upload-limits`,
-        {
-          method: "PUT",
-          credentials: "include",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(limits),
-        },
-      );
-      if (response.status === 403) {
-        const body = await response.json().catch(() => null);
+      await api.setUploadLimits({ id: workspaceId, getUploadLimits200Response: limits });
+      setVerify(false);
+      setMessage("Upload limits saved.");
+    } catch (error) {
+      if (error instanceof ResponseError && error.response.status === 403) {
+        const body = await error.response.json().catch(() => null);
         if (body?.error === "sensitive_verification_required") {
           setVerify(true);
           return;
         }
       }
-      if (!response.ok) throw new Error("Unable to save");
-      setVerify(false);
-      setMessage("Upload limits saved.");
-    } catch {
       setError("Could not save upload limits.");
     } finally {
       setBusy(false);
