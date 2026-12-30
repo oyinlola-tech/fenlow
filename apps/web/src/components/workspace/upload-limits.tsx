@@ -84,7 +84,8 @@ export function UploadLimits({ workspaceId }: { workspaceId: string }) {
       <h2>Monthly upload limits</h2>
       <p className="console-muted">
         Optional limits apply to all upload reservations, including guest uploads, in UTC.
-        Interrupted or canceled reservations count toward the month. Leave a field empty for no limit.
+        Interrupted or canceled reservations count toward the month. Leave a field empty for no
+        limit.
       </p>
       {error && <p role="alert">{error}</p>}
       {message && <p role="status">{message}</p>}
@@ -106,11 +107,23 @@ export function UploadLimits({ workspaceId }: { workspaceId: string }) {
         >
           <label>
             Maximum files per month
-            <input type="number" min="1" step="1" value={files} onChange={(e) => setFiles(e.target.value)} />
+            <input
+              type="number"
+              min="1"
+              step="1"
+              value={files}
+              onChange={(e) => setFiles(e.target.value)}
+            />
           </label>
           <label>
             Maximum bytes per month
-            <input type="number" min="1" step="1" value={bytes} onChange={(e) => setBytes(e.target.value)} />
+            <input
+              type="number"
+              min="1"
+              step="1"
+              value={bytes}
+              onChange={(e) => setBytes(e.target.value)}
+            />
           </label>
           <button className="console-button" disabled={!ready || busy}>
             {busy ? "Saving…" : "Save limits"}
